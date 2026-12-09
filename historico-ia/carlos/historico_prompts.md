@@ -433,3 +433,20 @@ Ao ler no enunciado o que se pede para o README, a linha do anexo com o código 
 - `AMBIENTE.local.md` (local, fora do Git): estado do Audio Studio, da memória e do disco.
 
 **Objetivo:** Retomar o trabalho depois de reposto o limite de utilização: fechar o registo da etapa E6 e seguir para as etapas seguintes.
+
+### Prompt 6 — 22:15
+
+**Prompt:**
+
+> j ai liberer un peu d espace et c'est bon y a mon tel
+
+**Tradução (PT):**
+
+> Libertei um pouco de espaço e já está, o meu telemóvel está ligado.
+
+**Resposta (resumo):** O Claude confirmou o espaço (7,6 GB livres, acima do limite combinado de 5 GB) e foi ver o telemóvel. O Mac reconhece o Honor pela porta USB (aparece como aparelho da HONOR), mas o `adb`, a ferramenta que instala e conduz a aplicação, não o vê: o telemóvel não está a expor a ligação de depuração. Reiniciou o serviço do `adb` e esperou mais de um minuto, sem mudança. Não é coisa que se resolva do lado do Mac: explicou ao Carlos o que ativar no telemóvel (a depuração USB e, nos Honor, a opção que a mantém ligada no modo «só carregar») e ficou à espera, com a lista do que vai verificar no aparelho já preparada.
+
+**Modificações:** Só este registo.
+
+**Objetivo:** Retomar as verificações que dependem do telemóvel: aspeto final, som, religação e casos de erro.
+
