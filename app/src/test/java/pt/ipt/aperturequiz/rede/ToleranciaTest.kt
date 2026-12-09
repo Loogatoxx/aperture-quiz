@@ -105,6 +105,11 @@ class ToleranciaTest {
             val lida = lerMensagem("""{"t":"round_start","d":{"round_idx":0,"time_s":$naRonda,"challenge":{"type":"multiple_choice","prompt":"P","time_s":20,"options":[{"id":"a","text":"A"}]}}}""") as MensagemServidor.InicioRonda
             assertEquals("time_s = $naRonda", 20.0, lida.tempoS!!, 0.0)
         }
+        // Uma duração absurda (mais de um dia) não vira um prazo: a ronda fica sem contagem local.
+        for (absurda in listOf("1e18", "86401", "1e300")) {
+            val lida = lerMensagem("""{"t":"round_start","d":{"round_idx":0,"time_s":$absurda,"challenge":{"type":"multiple_choice","prompt":"P","options":[{"id":"a","text":"A"}]}}}""") as MensagemServidor.InicioRonda
+            assertNull("time_s = $absurda", lida.tempoS)
+        }
         val asDuas = lerMensagem("""{"t":"round_start","d":{"round_idx":0,"time_s":45.0,"challenge":{"type":"multiple_choice","prompt":"P","time_s":20,"options":[{"id":"a","text":"A"}]}}}""") as MensagemServidor.InicioRonda
         assertEquals(45.0, asDuas.tempoS!!, 0.0)
     }

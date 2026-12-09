@@ -41,6 +41,28 @@ sealed interface Resultado<out T> {
 }
 
 /**
+ * Os pedidos HTTP de que a aplicação precisa. É uma interface (uma lista de funções sem o código
+ * delas) para o jogo poder ser testado com respostas de ensaio, sem rede; a versão verdadeira é
+ * [ApiQuiz].
+ */
+interface PedidosQuiz {
+    /** Os níveis com que se pode criar uma sala de teste. */
+    suspend fun niveis(): Resultado<List<Nivel>>
+
+    /** Cria uma sala de teste e devolve o código dela. */
+    suspend fun criarSala(idDoNivel: String, codigoDeCriacao: String?): Resultado<String>
+
+    /** Fase da sala e jogadores. */
+    suspend fun sala(codigo: String): Resultado<InfoSala>
+
+    /** Arranca o jogo. */
+    suspend fun arrancar(codigo: String): Resultado<Unit>
+
+    /** A classificação de uma sala, para quando a ligação cai no fim da partida. */
+    suspend fun classificacaoFinal(codigo: String): Resultado<InfoSala>
+}
+
+/**
  * Os pedidos HTTP ao servidor do Quiz Arena.
  *
  * Todas as funções são `suspend`: quem as chama fica à espera sem bloquear nenhuma thread, e a rede
@@ -50,9 +72,9 @@ sealed interface Resultado<out T> {
 class ApiQuiz(
     private val cliente: OkHttpClient,
     private val base: HttpUrl = Servidor.endereco,
-) {
+) : PedidosQuiz {
     /** `GET /api/levels`: os níveis com que se pode criar uma sala de teste. */
-    suspend fun niveis(): Resultado<List<Nivel>> = pedir("GET", "levels") { corpo ->
+    override suspend fun niveis(): Resultado<List<Nivel>> = pedir("GET", "levels") { corpo ->
         val lista = JsonQuiz.parseToJsonElement(corpo) as? JsonArray ?: return@pedir null
         JsonQuiz.decodeFromJsonElement(ListaTolerante(NivelDto.serializer()), lista).mapNotNull { it.paraNivel() }
     }
@@ -61,7 +83,7 @@ class ApiQuiz(
      * `POST /api/sessions`: cria uma sala de teste e devolve o código dela (5 caracteres).
      * O código de criação só é enviado se o jogador o tiver escrito.
      */
-    suspend fun criarSala(idDoNivel: String, codigoDeCriacao: String?): Resultado<String> {
+    override suspend fun criarSala(idDoNivel: String, codigoDeCriacao: String?): Resultado<String> {
         val pedido = buildJsonObject {
             put("level_id", idDoNivel)
             if (!codigoDeCriacao.isNullOrBlank()) put("code", codigoDeCriacao.trim())
@@ -72,12 +94,12 @@ class ApiQuiz(
     }
 
     /** `GET /api/sessions/{code}`: fase da sala e jogadores. Uma resposta sem `code` não é uma sala. */
-    suspend fun sala(codigo: String): Resultado<InfoSala> = pedir("GET", "sessions", codigo) { corpo ->
+    override suspend fun sala(codigo: String): Resultado<InfoSala> = pedir("GET", "sessions", codigo) { corpo ->
         JsonQuiz.decodeFromString(SalaDto.serializer(), corpo).paraInfoSala().takeIf { it.codigo != null }
     }
 
     /** `POST /api/sessions/{code}/start`: arranca o jogo. Qualquer resposta 2xx é sucesso. */
-    suspend fun arrancar(codigo: String): Resultado<Unit> = pedir("POST", "sessions", codigo, "start", corpo = "") { }
+    override suspend fun arrancar(codigo: String): Resultado<Unit> = pedir("POST", "sessions", codigo, "start", corpo = "") { }
 
     /**
      * A classificação de uma sala, para quando a ligação cai no fim da partida. Quem a usa tem de
@@ -89,7 +111,7 @@ class ApiQuiz(
      * já recebido. Uma tentativa a cada endereço, sem repetições; se a primeira falhar por não
      * haver ligação, não vale a pena fazer a segunda.
      */
-    suspend fun classificacaoFinal(codigo: String): Resultado<InfoSala> {
+    override suspend fun classificacaoFinal(codigo: String): Resultado<InfoSala> {
         val direta = pedir("GET", "sessions", codigo, "results") { corpo ->
             JsonQuiz.decodeFromString(ResultadosDto.serializer(), corpo).paraInfoSala()
         }

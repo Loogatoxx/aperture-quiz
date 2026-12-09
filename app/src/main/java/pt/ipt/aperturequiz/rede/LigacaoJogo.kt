@@ -40,6 +40,24 @@ const val FECHO_SALA_INEXISTENTE: Int = 4004
 const val FECHO_NORMAL: Int = 1000
 
 /**
+ * Uma ligação a uma sala, vista por quem a usa. É uma interface para o jogo poder ser testado com
+ * ligações de ensaio, sem rede; a versão verdadeira é [LigacaoJogo].
+ */
+interface Ligacao {
+    /** Os eventos desta ligação, por ordem. Acaba depois de [EventoLigacao.Fechada] ou [EventoLigacao.Falhou]. */
+    val eventos: Flow<EventoLigacao>
+
+    /** Envia uma mensagem já em texto JSON. Devolve `false` se a ligação já não aceitar envios. */
+    fun enviar(mensagem: String): Boolean
+
+    /** Fecho voluntário, com o código 1000 do enunciado. */
+    fun fechar()
+
+    /** Larga a ligação sem cerimónia. */
+    fun cancelar()
+}
+
+/**
  * Uma ligação WebSocket a uma sala. Cada instância serve para uma ligação: para religar cria-se outra.
  *
  * As mensagens chegam numa thread do OkHttp, são convertidas aí mesmo e entregues por [eventos],
@@ -54,7 +72,7 @@ class LigacaoJogo(
     private val cliente: OkHttpClient,
     codigoDaSala: String,
     base: HttpUrl = Servidor.endereco,
-) {
+) : Ligacao {
     // Sem limite de tamanho: perder um `round_start` seria pior do que guardar algumas mensagens.
     private val canal = Channel<EventoLigacao>(Channel.UNLIMITED)
 
@@ -63,8 +81,7 @@ class LigacaoJogo(
     private val tranca = Any()
     private var terminou = false
 
-    /** Os eventos desta ligação. Acaba depois de [EventoLigacao.Fechada] ou [EventoLigacao.Falhou]. */
-    val eventos: Flow<EventoLigacao> = canal.receiveAsFlow()
+    override val eventos: Flow<EventoLigacao> = canal.receiveAsFlow()
 
     private val socket: WebSocket = cliente.newWebSocket(
         // O código da sala vai na query string (?code=), como exige o enunciado, nunca no caminho.
@@ -124,10 +141,10 @@ class LigacaoJogo(
      * Envia uma mensagem já em texto JSON (ver [MensagensCliente]). Devolve `false` se a ligação já
      * não aceitar envios.
      */
-    fun enviar(mensagem: String): Boolean = socket.send(mensagem)
+    override fun enviar(mensagem: String): Boolean = socket.send(mensagem)
 
     /** Fecho voluntário, com o código 1000 do enunciado. O servidor confirma e chega [EventoLigacao.Fechada]. */
-    fun fechar() {
+    override fun fechar() {
         socket.close(FECHO_NORMAL, null)
     }
 
@@ -136,7 +153,7 @@ class LigacaoJogo(
      * ligação de rede, o que se entrega às threads do OkHttp para nunca acontecer na thread de quem
      * chama (que pode ser a principal).
      */
-    fun cancelar() {
+    override fun cancelar() {
         try {
             cliente.dispatcher.executorService.execute { socket.cancel() }
         } catch (erro: RejectedExecutionException) {

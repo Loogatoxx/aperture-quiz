@@ -1,7 +1,7 @@
 package pt.ipt.aperturequiz.rede
 
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -87,7 +87,7 @@ fun lerMensagem(texto: String): MensagemServidor {
                     indice = ronda.roundIdx,
                     total = ronda.totalRounds.comoInteiro()?.takeIf { it > 0 },
                     // A duração vem em dois sítios; manda a da ronda e, se essa não servir, a do desafio.
-                    tempoS = ronda.timeS.comoNumero()?.takeIf { it > 0 } ?: ronda.challenge.timeS.comoNumero()?.takeIf { it > 0 },
+                    tempoS = ronda.timeS.comoDuracao() ?: ronda.challenge.timeS.comoDuracao(),
                     desafio = ronda.challenge.paraDesafio(),
                 )
             }
@@ -125,6 +125,12 @@ fun lerMensagem(texto: String): MensagemServidor {
         MensagemServidor.Ilegivel(tipo, erro.message ?: "dados inesperados")
     }
 }
+
+/** Uma ronda com mais de um dia só pode ser engano: fica sem prazo, e acaba quando o servidor disser. */
+const val DURACAO_MAXIMA_DA_RONDA_S: Double = 86_400.0
+
+/** A duração de uma ronda em segundos, ou `null` se não for um número positivo e plausível. */
+private fun JsonElement?.comoDuracao(): Double? = comoNumero()?.takeIf { it > 0 && it <= DURACAO_MAXIMA_DA_RONDA_S }
 
 /**
  * As mensagens que a aplicação envia, já em texto JSON. São montadas campo a campo, para levarem
