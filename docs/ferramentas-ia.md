@@ -67,9 +67,10 @@ Os scripts têm testes automáticos, que não chamam nenhuma IA (usam ferramenta
 ```
 ./scripts/testes/testar_bridges_e_commit.sh
 python3 scripts/testes/testar_exportador.py
+python3 scripts/testes/testar_captura.py
 ```
 
-Correm-se sempre que se mexe num script de `scripts/`. Os scripts foram revistos duas vezes pelo Codex na preparação do projeto; os registos dessas revisões estão em `historico-ia/bridges/codex/`.
+Correm-se sempre que se mexe num script de `scripts/`. O terceiro testa o script de captura do protocolo contra o servidor de ensaio, lançado nessa altura numa porta livre desta máquina; o servidor do docente nunca é contactado pelos testes. Os scripts foram revistos pelo Codex; os registos dessas revisões estão em `historico-ia/bridges/codex/`.
 
 ## Audio Studio
 

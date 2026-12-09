@@ -7,7 +7,7 @@ Datas de referência: partida completa a funcionar a **18 de dezembro de 2026**;
 | Etapa | O que é | Feito quando | Estado |
 |---|---|---|---|
 | E0 | **Preparação.** Repositório, regras, bridges, registos de IA, decisões. | O repositório privado existe, as duas bridges geraram uma imagem de teste e a sessão de preparação está registada. | Feito (2026-12-09) |
-| E1 | **Protocolo real.** Um script joga uma sessão de teste em cada nível publicado e grava todas as mensagens HTTP e WebSocket. | `docs/protocolo.md` descreve cada mensagem com um exemplo real e lista as diferenças face ao enunciado. | Por fazer |
+| E1 | **Protocolo real.** Um script joga uma sessão de teste em cada nível publicado e grava todas as mensagens HTTP e WebSocket. | `docs/protocolo.md` descreve cada mensagem com um exemplo real e lista as diferenças face ao enunciado. | Feito (2026-12-09), com dois pontos à espera da equipa (ver as notas) |
 | E2 | **Esqueleto Android.** Projeto Gradle na raiz, Kotlin + Compose, `minSdk` 26, ecrã na vertical, permissão de Internet, tráfego sem cifra só para o servidor. | A aplicação vazia compila num clone limpo e abre no Honor. | Por fazer |
 | E3 | **Rede e modelos.** Modelos de dados tolerantes, cliente HTTP (níveis, criação e estado da sala, arranque, resultados finais), cliente WebSocket com Flows, tratamento de erros. | Testes unitários passam com as mensagens reais gravadas na E1. | Por fazer |
 | E4 | **Fluxo do jogo com escolha múltipla.** Máquina de estados e ecrãs simples: entrada, lobby, ronda, espera, resultado, pódio. Um tipo de ronda desconhecido mostra «Tipo não suportado nesta versão». | Uma partida só de escolha múltipla joga-se do início ao fim no telemóvel. | Por fazer |
@@ -23,3 +23,16 @@ Datas de referência: partida completa a funcionar a **18 de dezembro de 2026**;
 - A E4 e a E5 fazem-se com ecrãs simples de propósito: primeiro o jogo funciona, depois ganha o aspeto final na E6. Assim um problema de protocolo nunca fica escondido atrás de um problema de design.
 - A geração dos assets da E6 pode arrancar em paralelo com a E3–E5, porque não depende do código.
 - O Pocophone F1 do Afonso tem de ser ligado por USB pelo menos uma vez antes da E8, para testar no aparelho mais antigo.
+
+## Pontos da E1 à espera da equipa
+
+1. **Pedidos inválidos ao servidor do docente.** A E1 só gravou o comportamento de um cliente normal. Os casos de erro (código de criação errado, sala inexistente, nome repetido, resposta repetida) não foram provocados no servidor real; o cenário `sondas` do script de captura fá-lo, com um pedido de cada, mas só se corre com autorização expressa da equipa. Sem ela, a aplicação segue o enunciado nesses casos e é testada contra o servidor de ensaio (`docs/protocolo.md`, secção 10).
+2. **Rondas `true_false`.** O nível «Fundamentos» tem uma. O enunciado não a descreve e manda mostrar «Tipo não suportado nesta versão» perante tipos desconhecidos; o servidor aceita respostas a essa ronda como a uma escolha múltipla. A equipa decide se a aplicação a trata como desconhecida (à letra do enunciado, e é o que faz por omissão) ou como escolha múltipla de duas opções.
+
+## O que a E1 mudou nas etapas seguintes
+
+- **E3:** os testes unitários usam as mensagens de `docs/capturas/`. Os modelos têm de aceitar o envelope sem `d`, `time_s` decimal e `correct_option` com cadeias vazias.
+- **E3 e E8:** a classificação final pede-se a `.../results` e, se falhar (o servidor real respondia 500), a `GET /api/sessions/{code}`.
+- **E4:** a ronda dura sempre `time_s`; `lobby` chega a meio do jogo e depois de ele acabar, já com os pontos de quem acertou; quem reentra não volta a receber `round_start` e regressa com 0 pontos; o pódio é ordenado na aplicação.
+- **E5:** arena quadrada, com a esfera a começar no centro; permanência de `hold_ms` sem acréscimos; `progress` a 12,5 Hz, parado logo que chega `round_end` e um quarto de segundo antes de o tempo local acabar.
+- **E8:** os casos de erro testam-se com `scripts/servidor_de_ensaio.py` (por `adb reverse`), não no servidor do docente. A ligação nunca se fecha por iniciativa da aplicação a meio de um jogo; se cair, religa-se um número limitado de vezes e mostra-se a pontuação que o servidor indicar.

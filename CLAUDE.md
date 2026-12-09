@@ -2,7 +2,7 @@
 
 Cliente Android (Kotlin + Jetpack Compose) do jogo Quiz Arena. Trabalho de grupo do TeSP TPSI (IPT) de Carlos Gameiro (28504) e Afonso Trindade (28292). Entrega antes do Natal de 2026; objetivo interno: partida completa a funcionar a 18 de dezembro.
 
-**Lê primeiro, por esta ordem:** `docs/decisoes.md`, `docs/plano.md`, `docs/enunciado/enunciado_v1.1.txt` (local, fora do Git), `docs/protocolo.md` (quando existir), `docs/direcao-artistica.md`, `docs/ferramentas-ia.md` e `AMBIENTE.local.md` (local: caminhos e estado desta máquina).
+**Lê primeiro, por esta ordem:** `docs/decisoes.md`, `docs/plano.md`, `docs/enunciado/enunciado_v1.1.txt` (local, fora do Git), `docs/protocolo.md` (o que o servidor real faz, medido; manda sobre o enunciado), `docs/direcao-artistica.md`, `docs/ferramentas-ia.md` e `AMBIENTE.local.md` (local: caminhos e estado desta máquina).
 
 ## 1. Regras deste projeto que substituem as preferências globais do Carlos
 
@@ -33,6 +33,7 @@ O registo contém só este projeto: nada de dados pessoais nem de notas sobre ou
 - Depois de criar ou alterar algo, lança verificadores independentes com tarefas distintas (erros no código, conformidade com o enunciado, coerência entre documentos), corrige o que encontrarem e diz ao Carlos o que apanharam. (Pedido permanente do Carlos.)
 - **O revisor nunca é o produtor.** Código e scripts escritos pelo Claude são revistos pelo Codex ou pelo Antigravity, através das bridges; o que uma bridge produz é verificado pelo Claude. Os subagentes do Claude servem para verificações internas em paralelo (procurar incoerências, conferir requisitos), mas não substituem a revisão por outra ferramenta.
 - A aplicação testa-se num telemóvel real ligado por USB (`adb`), não num emulador: o disco tem pouco espaço e o acelerómetro só se avalia a sério num aparelho.
+- **O servidor do docente não é nosso.** Nele só se joga como um cliente normal. Pedidos deliberadamente inválidos (o cenário `sondas` de `scripts/capturar_protocolo.py`) só com autorização expressa da equipa, e nunca em série. Os casos de erro testam-se contra `scripts/servidor_de_ensaio.py`, que corre nesta máquina.
 - O Carlos não vê o navegador integrado da aplicação Claude. Para lhe mostrar algo, abre-o no Mac dele (`open`) ou mostra uma captura do telemóvel (`adb exec-out screencap -p`).
 
 ## 5. Requisitos do enunciado que não podem falhar
@@ -51,14 +52,17 @@ O registo contém só este projeto: nada de dados pessoais nem de notas sobre ou
 - Ecrã inicial: nome do jogador e, à escolha, o código de uma sala existente (5 caracteres alfanuméricos) ou a criação de uma sala de teste a partir de um nível de `GET /api/levels`. Não há escolha de modo: as salas criadas na aplicação são sempre de teste.
 - `POST /api/sessions` leva `level_id` e, quando há código de criação, também `code`. A resposta 403 mostra «Código de criação inválido».
 - O botão «Começar Jogo» (`POST /api/sessions/{code}/start`) só aparece a quem criou a sala na própria aplicação.
-- Se a ligação cair no fim da partida, a classificação final recupera-se com `GET /api/sessions/{code}/results`.
+- Se a ligação cair no fim da partida, a classificação final recupera-se com `GET /api/sessions/{code}/results`. No servidor real esse endereço respondia 500 em dezembro de 2026: se falhar, usa-se `GET /api/sessions/{code}`, que traz os mesmos dados em `players`.
 
 **WebSocket**
 
 - Código da sala na query string (`?code=`), nunca no caminho do URL. `join` enviado logo após abrir, com um nome que não pode ser vazio nem ter só espaços.
 - Fecho voluntário com o código 1000; fecho 4004 = sala inexistente.
 - Tipos de mensagem desconhecidos são ignorados; eventos com `round_idx` diferente da ronda atual são descartados em silêncio.
-- Mensagens `error` do servidor aparecem como aviso discreto (Snackbar), sem fechar a ligação nem bloquear a interface.
+- O campo `d` do envelope é opcional (o `pong` real vem sem ele) e `time_s` é decimal (`20.0`).
+- `lobby` volta a ser difundido sempre que alguém entra, também a meio do jogo e depois de ele acabar: nunca muda de ecrã, nunca altera pontuações visíveis durante uma ronda (já traz os pontos de quem acertou, antes de `round_end`) e é ignorado depois de `game_over`, tal como `player_left`. A fase da sala lê-se em `state.status` (`lobby`, `active`, `finished`).
+- **Quem perde a ligação perde os pontos**: o servidor trata quem reentra com o mesmo nome como um jogador novo. A aplicação nunca fecha o WebSocket por iniciativa própria a meio de um jogo, e sair pede confirmação.
+- Mensagens `error` do servidor aparecem como aviso discreto (Snackbar), sem fechar a ligação nem bloquear a interface. A exceção são os erros que chegam antes de `state` (sala cheia, por exemplo): a entrada falhou, e a aplicação volta ao início com a mensagem certa.
 
 **Escolha múltipla**
 
@@ -72,12 +76,13 @@ O registo contém só este projeto: nada de dados pessoais nem de notas sobre ou
 - Nós pela ordem de `energy_points`; `hold_ms` contado no telemóvel e contínuo (sair do nó reinicia a contagem). Depois do último nó, a meta também exige permanência.
 - `progress` a 10–15 Hz, com `round_idx`, `x`, `y`, `active` (lista ordenada dos `id` já ativados) e `done`.
 - `circuit_result` enviado uma única vez, só ao concluir a meta (`completed = true`), com `activated` inteiro (nunca uma lista) e `elapsed_ms`. Se o tempo acabar antes, não se envia nada: o servidor fecha a ronda e pontua os nós validados.
-- No `round_end` de um circuito, `correct_option` traz `id` e `text` a `null` e as listas vazias: os modelos de dados têm de o aceitar.
+- No `round_end` de um circuito, `correct_option` traz as listas vazias e `id` e `text` sem valor (`null` no enunciado, cadeias vazias no servidor real): os modelos de dados têm de aceitar as duas formas.
+- A arena é quadrada: posição e raio em píxeis são a coordenada normalizada vezes o lado. Um nó conta quando o centro da esfera está dentro do círculo.
 
 **Resultados e erros**
 
-- Pontuações: mostrar apenas o que o servidor envia; nunca recalcular.
-- Tipo de ronda desconhecido: mostrar «Tipo não suportado nesta versão».
+- Pontuações: mostrar apenas o que o servidor envia; nunca recalcular. As listas ordenam-se por pontos antes de serem mostradas (o `game_over` real não vem ordenado).
+- Tipo de ronda desconhecido: mostrar «Tipo não suportado nesta versão». O nível «Fundamentos» tem uma ronda `true_false`, que o enunciado não prevê; enquanto a equipa não decidir o contrário, é tratada como tipo desconhecido.
 - Mensagens em português de Portugal para sala inexistente, sala cheia (`room full`), sessão terminada, sessão expirada e código de criação inválido; sem retentativas infinitas e sempre com um caminho de volta ao início.
 - No fim (`game_over`), o pódio tem um botão para sair de forma limpa: fecha o WebSocket com o código 1000 e volta ao início.
 
@@ -87,7 +92,7 @@ O registo contém só este projeto: nada de dados pessoais nem de notas sobre ou
 - Pasta `historico-ia/` com o registo integral (secção 3).
 - Nenhum segredo, token ou palavra-passe no repositório.
 
-**Quando o enunciado e o servidor real não coincidem, manda o servidor.** Já se confirmou que `GET /api/levels` devolve `title` e `rounds` onde o enunciado diz `name` e `rounds_count`. Os modelos de dados têm de aceitar as duas formas, e cada mensagem deve ser confirmada contra o servidor real (`docs/protocolo.md`).
+**Quando o enunciado e o servidor real não coincidem, manda o servidor.** As diferenças medidas estão em `docs/protocolo.md` (secção 2) e as mensagens reais em `docs/capturas/`. Exemplos: `GET /api/levels` devolve `title` e `rounds` onde o enunciado diz `name` e `rounds_count`; criar uma sala devolve 200 e não 201; a ronda dura sempre `time_s`, mesmo com todos a responder. Os modelos de dados aceitam as duas formas e são testados contra as mensagens reais.
 
 ## 6. Segredos
 

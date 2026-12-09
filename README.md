@@ -2,7 +2,7 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: preparação.** O repositório, o método de trabalho e as ferramentas estão prontos. A aplicação Android ainda não tem código. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
+> **Estado em 9 de dezembro de 2026: protocolo medido (etapa E1 de 9).** O repositório, o método de trabalho e as ferramentas estão prontos, e o comportamento real do servidor está medido e documentado. A aplicação Android ainda não tem código. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
 
 ## Equipa
 
@@ -51,6 +51,21 @@ Esta tabela é a lista do que falta. Quando o projeto terminar, os requisitos qu
 
 A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md).
 
+## O servidor real
+
+Antes de escrever a aplicação, a equipa jogou sessões de teste contra o servidor do docente com jogadores simulados e gravou todas as mensagens ([`docs/capturas/`](docs/capturas/)). O resultado está em [`docs/protocolo.md`](docs/protocolo.md): cada mensagem com um exemplo real, as diferenças face ao enunciado e os comportamentos sobre os quais o enunciado nada diz. Os que mais pesam na aplicação:
+
+- criar uma sala devolve 200 (e não 201) e a lista de níveis usa `title` e `rounds` (e não `name` e `rounds_count`);
+- o `pong` vem sem o campo `d` e `time_s` vem como número decimal;
+- cada ronda dura sempre o tempo todo, mesmo que todos já tenham respondido;
+- a classificação de `game_over` não vem ordenada por pontos;
+- `GET /api/sessions/{code}/results` respondia 500; a aplicação recorre a `GET /api/sessions/{code}`;
+- o nível «Fundamentos» tem uma ronda de um tipo que o enunciado não descreve (`true_false`);
+- quem perde a ligação e volta a entrar com o mesmo nome regressa com 0 pontos, por isso a aplicação faz tudo para manter a ligação durante o jogo;
+- os pontos de quem acerta já vêm nas listas de jogadores antes do fim da ronda, por isso a aplicação não mostra pontuações a meio de uma ronda.
+
+Quando o enunciado e o servidor não coincidem, a aplicação segue o servidor, e os modelos de dados aceitam as duas formas.
+
 ## Como compilar
 
 A preencher quando o projeto Android existir. O objetivo é o do enunciado: clonar o repositório, abrir a pasta no Android Studio e executar, sem passos manuais nem dependências fora do Git.
@@ -65,12 +80,20 @@ aperture-quiz/
 ├── docs/
 │   ├── decisoes.md        decisões tomadas e porquê
 │   ├── plano.md           etapas do trabalho e estado de cada uma
+│   ├── protocolo.md       o que o servidor real faz, mensagem a mensagem
+│   ├── capturas/          mensagens reais gravadas em sessões de teste
 │   ├── direcao-artistica.md   direção visual e sonora
 │   └── ferramentas-ia.md  que ferramenta de IA faz o quê
 ├── historico-ia/          registo integral da utilização de IA
-└── scripts/               bridges para outras IA, commits da equipa, exportação das conversas,
-                           limpeza de termos reservados e os testes destes scripts
+└── scripts/               captura do protocolo e servidor de ensaio, bridges para outras IA,
+                           commits da equipa, exportação das conversas, limpeza de termos
+                           reservados e os testes destes scripts
 ```
+
+Dois scripts servem diretamente o desenvolvimento da aplicação:
+
+- `scripts/capturar_protocolo.py` joga sessões de teste contra o servidor real e grava as mensagens. Precisa do código de criação de salas na variável de ambiente `QUIZ_ARENA_CODIGO`; o código nunca fica escrito nas capturas.
+- `scripts/servidor_de_ensaio.py` é uma imitação local do servidor, feita a partir das capturas, para testar os casos de erro (sala cheia, sala inexistente, sessão terminada) sem incomodar o servidor do docente.
 
 O projeto Android (Gradle) vai ficar na raiz do repositório, para abrir diretamente no Android Studio.
 

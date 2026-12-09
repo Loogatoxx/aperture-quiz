@@ -1,0 +1,28 @@
+{
+ "captura": {
+  "cenario": "niveis",
+  "nivel": null,
+  "plano": null,
+  "sondas": null,
+  "inicio_utc": "2026-12-09T15:14:23Z",
+  "servidor": "http://quiz-arena.pmonteiro.ovh",
+  "script": "scripts/capturar_protocolo.py",
+  "jogadores": {
+   "A": "Ana Teste",
+   "B": "Zé Teste",
+   "C": "Caio Teste",
+   "L": "Lia Teste",
+   "F": "Fim Teste"
+  },
+  "completa": true
+ },
+ "resumo": {
+  "ws_enviadas_por_tipo": {},
+  "ws_recebidas_por_tipo": {},
+  "ritmos": []
+ },
+ "condensada": true,
+ "eventos": [
+  {"ms": 265, "quem": "http", "tipo": "http", "pedido": {"metodo": "GET", "caminho": "/api/levels", "cabecalhos": {"Content-Type": "application/json"}, "corpo": null}, "resposta": {"estado": 200, "razao": "OK", "tipo_de_conteudo": "application/json", "corpo": [{"id": "basics", "title": "Fundamentos", "kind": "normal", "status": "published", "rounds": 3, "tags": []}, {"id": "sensors", "title": "Sensores", "kind": "normal", "status": "published", "rounds": 3, "tags": []}]}, "duracao_ms": 265, "porque": "lista de níveis publicados"}
+ ]
+}

@@ -28,6 +28,15 @@ Entregar antes do Natal de 2026 o **Aperture Quiz**: uma aplicação Android nat
 | 16 | Registo de IA | Prompts guardados tal como foram escritos, com tradução para português quando necessário. O registo só contém este projeto e omite dados pessoais e o código de criação de salas. | O enunciado pede o registo integral; o docente tem de o conseguir ler. |
 | 17 | Bibliotecas de rede | OkHttp e kotlinx.serialization. | São as que o enunciado sugere. |
 | 18 | Enunciado contra servidor | Quando não coincidem, manda o servidor real. | Já se encontraram dois campos com nomes diferentes dos do enunciado (ver abaixo). |
+| 19 | Arena do circuito | Quadrada. Posição e raio em píxeis são a coordenada normalizada vezes o lado; um nó conta quando o centro da esfera está dentro do círculo. (Decisão técnica do Claude, 2026-12-09.) | É a leitura direta do enunciado e não deixa dúvida sobre a que dimensão o raio se refere. Confirmado no servidor real: paragens a 80 % do raio, na horizontal e na vertical, foram aceites com a pontuação completa. |
+| 20 | Tempo de permanência | `hold_ms` tal como vem do servidor, sem acréscimos. (Decisão técnica do Claude, 2026-12-09.) | O cliente web do docente soma 2 segundos, mas o enunciado não, e o servidor aceitou e pontuou nós declarados cerca de 1,2 s depois de a esfera lá chegar, com `hold_ms` de 1 s. |
+| 21 | Classificação final por HTTP | Pede-se a `.../results`, como manda o enunciado; se falhar, a `GET /api/sessions/{code}`. O pódio recebido em `game_over` nunca é trocado por esta lista. (Decisão técnica do Claude, 2026-12-09.) | No servidor real, `.../results` respondeu 500 em todas as partidas de teste (cinco, no fim do dia). O outro endereço funciona, mas só traz quem está na sala nesse instante: quem já saiu não aparece. |
+| 22 | Uso do servidor do docente | Só como um cliente normal. Pedidos deliberadamente inválidos só com autorização expressa da equipa; os casos de erro testam-se num servidor de ensaio local. (2026-12-09.) | O servidor não é da equipa e é partilhado pela turma. |
+| 23 | Rondas `true_false` | **Por decidir pela equipa.** Por omissão, a aplicação trata-as como tipo desconhecido. | O enunciado só pede dois tipos e manda mostrar «Tipo não suportado nesta versão» nos restantes; o servidor tem uma ronda destas no nível «Fundamentos» e aceita respostas como numa escolha múltipla. |
+| 24 | Ligação durante o jogo | A aplicação nunca fecha a ligação por iniciativa própria a meio de um jogo; sair pede confirmação; se a rede cair, religa um número limitado de vezes e mostra a pontuação que o servidor indicar. (Decisão técnica do Claude, 2026-12-09.) | Medido no servidor real: quem perde a ligação e reentra com o mesmo nome volta com 0 pontos. |
+| 25 | Pontuações a meio da ronda | Durante uma ronda, a aplicação não mostra pontuações; depois do fim do jogo, ignora entradas e saídas de jogadores. (Decisão técnica do Claude, 2026-12-09.) | O servidor atribui os pontos logo que aceita a resposta e já os envia nas listas de jogadores antes de `round_end`; mostrá-los revelaria quem acertou. Uma sala terminada continua a receber entradas, que não podem mexer no pódio. |
+| 26 | Lista de níveis | Mostra todos os níveis recebidos, exceto os que tragam um estado diferente de `published`. (Decisão técnica do Claude, 2026-12-09.) | É o que o enunciado pede. O cliente web do docente esconde ainda os níveis de um certo género (`boss`), mas nada no enunciado nem nas capturas o justifica. |
+| 27 | Posição inicial da esfera | No centro da arena (`0.5, 0.5`). (Decisão técnica do Claude, 2026-12-09.) | É onde o servidor coloca cada jogador no início de um circuito. |
 
 ## Fora do âmbito
 
@@ -43,6 +52,8 @@ Verificado a 9 de dezembro de 2026, só com pedidos de leitura:
 - `GET /api/levels` devolve, para cada nível, os campos `id`, `title`, `kind`, `status`, `rounds` e `tags`. O enunciado descreve `name`, `description` e `rounds_count`. Seguir o enunciado à letra deixaria a lista de níveis sem nomes.
 - Nesse dia havia dois níveis publicados, «Fundamentos» e «Sensores», com 3 rondas cada.
 - O docente tem um cliente web de referência no endereço do servidor, em que a inclinação é emulada com setas. Serve para comparar comportamentos, não como modelo visual.
+
+Nesse mesmo dia, mais tarde, cinco partidas de teste com jogadores simulados deram a medição completa, que está em [`protocolo.md`](protocolo.md): cada mensagem com um exemplo real, os tempos entre rondas, as diferenças face ao enunciado e os comportamentos que o enunciado não descreve. As mensagens gravadas estão em [`capturas/`](capturas/).
 
 ## Critério de sucesso
 
