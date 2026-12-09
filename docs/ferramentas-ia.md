@@ -68,13 +68,14 @@ Os scripts têm testes automáticos, que não chamam nenhuma IA (usam ferramenta
 ./scripts/testes/testar_bridges_e_commit.sh
 python3 scripts/testes/testar_exportador.py
 python3 scripts/testes/testar_captura.py
+python3 scripts/testes/testar_gerar_sons.py
 ```
 
 Correm-se sempre que se mexe num script de `scripts/`. O terceiro testa o script de captura do protocolo contra o servidor de ensaio, lançado nessa altura numa porta livre desta máquina; o servidor do docente nunca é contactado pelos testes. Os scripts foram revistos pelo Codex; os registos dessas revisões estão em `historico-ia/bridges/codex/`.
 
 ## Audio Studio
 
-Corre no Mac, sem conta nem custos. Ocupa vários gigabytes de memória enquanto os modelos estão carregados, por isso descarregam-se no fim de cada sessão de geração. O servidor está declarado no `.mcp.json` da pasta do projeto, que é local e não vai para o Git; a aplicação Claude pede para o aprovar na primeira sessão.
+Corre no Mac, sem conta nem custos. Ocupa vários gigabytes de memória enquanto os modelos estão carregados, por isso descarregam-se no fim de cada sessão de geração. **Até 9 de dezembro de 2026 não foi usado:** o modelo (5,9 GB) ainda não estava no disco e não havia espaço para o descarregar. Os sons da aplicação são, por agora, calculados por `scripts/gerar_sons.py` (ver `historico-ia/geracoes.md`). O servidor está declarado no `.mcp.json` da pasta do projeto, que é local e não vai para o Git; a aplicação Claude pede para o aprovar na primeira sessão.
 
 ## Outras ferramentas possíveis
 

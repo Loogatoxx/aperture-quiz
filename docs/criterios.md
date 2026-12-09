@@ -2,7 +2,7 @@
 
 O enunciado (secção 9.2) avalia cinco critérios. Esta página diz, para cada um, o que a aplicação faz, onde está no código e como foi verificado. Atualiza-se no fim de cada etapa; o que ainda não está verificado vem assinalado como tal.
 
-Estado a 9 de dezembro de 2026, depois da etapa E6 (237 testes unitários; telemóvel de teste: Honor Magic8 Lite, Android 16). O que se diz «no Honor» foi verificado nas etapas E4 e E5, antes de a aplicação ganhar o aspeto final; desde então o telemóvel não voltou a estar ligado, e o aspeto final só foi visto em imagens desenhadas a partir das pré-visualizações dos ecrãs.
+Estado a 9 de dezembro de 2026, depois da etapa E7 (257 testes unitários; telemóvel de teste: Honor Magic8 Lite, Android 16). O que se diz «no Honor» foi verificado nas etapas E4 e E5, antes de a aplicação ganhar o aspeto final; desde então o telemóvel não voltou a estar ligado: o aspeto final só foi visto em imagens desenhadas a partir das pré-visualizações dos ecrãs, e o som (etapa E7) ainda não foi ouvido num telemóvel.
 
 ## 1. Fluxo global e autonomia
 

@@ -82,7 +82,7 @@ Os valores exatos escolhem-se com contraste medido (texto normal com razão mín
 - faixa de fundo curta, em ciclo, com volume baixo;
 - efeitos: tocar numa opção, resposta enviada, nó ativado, tempo de permanência a decorrer, meta concluída, fim de ronda (certo e errado), pódio.
 
-Formato `.ogg`, volume normalizado entre ficheiros. Gerados localmente com o Audio Studio (modelo Stable Audio); a licença do modelo tem de ser confirmada e citada no README antes da entrega.
+Formato `.ogg`, volume normalizado entre ficheiros. Gerados localmente com o Audio Studio (modelo Stable Audio); a licença do modelo tem de ser confirmada e citada no README antes da entrega. *(Esta era a proposta. O que se fez, e porquê foi diferente, está mais abaixo, em «O que ficou na etapa E7».)*
 
 ## Como se produz um asset
 
@@ -118,6 +118,28 @@ As imagens entram na aplicação no tamanho a que são desenhadas: as peças do 
 
 Duas notas sobre os fundos. O pedido previa quatro imagens a cores (papel e céu, para os ecrãs e para a arena), mas o gerador de imagens do Antigravity esgotou a quota depois das duas de papel. Em vez de esperar pelas duas de céu, o traço das de papel foi separado do papel (tudo o que é mais escuro do que o tom do papel passa a traço com transparência) e a aplicação pinta-o, com a cor de traço de cada tema, por cima da cor de fundo. Fica uma imagem para os dois temas, como as restantes, e tanto a cor de base como a do traço são da paleta, com o contraste medido. As imagens originais ficam em `rascunhos/e6/`, fora do Git.
 
-Estão também geradas, mas ainda fora da aplicação, `icone_som.png` e `icone_sem_som.png`, para o botão de som da etapa E7.
+Do mesmo lote de ícones vieram `icone_som.png` e `icone_sem_som.png`, que entraram na aplicação com o interruptor de som da etapa E7.
 
 O que é desenhado pela aplicação, e não por imagens: as linhas pontilhadas entre os nós, os números de ordem dos nós (cada um sobre um pequeno disco da cor do fundo, para se ler sem as linhas da carta por trás), o disco da cor do fundo que separa a esfera do que lhe fica por baixo, a barra do tempo e as quatro paredes da arena.
+
+## O que ficou na etapa E7 (som)
+
+A proposta de som acima fechou-se assim (9 de dezembro de 2026), com uma diferença: os sons não vieram do Audio Studio, mas de um script do projeto que os calcula (decisão n.º 51). Ainda ninguém os ouviu num telemóvel.
+
+| Ficheiro (`app/src/main/res/raw/`) | Quando toca | Como soa |
+|---|---|---|
+| `som_toque.wav` | Ao tocar numa opção | Um toque seco e muito curto |
+| `som_enviado.wav` | Quando o servidor confirma que recebeu a resposta; e ao ligar o som no ecrã inicial | Duas notas rápidas a subir, baixinho |
+| `som_no.wav` | Quando um nó do circuito fica ativado | Uma nota de sino, mais aguda de nó para nó |
+| `som_meta.wav` | Quando o circuito é concluído | Quatro notas a subir, que ficam a soar juntas |
+| `som_certo.wav` | No fim da ronda, com a resposta certa | Duas notas claras, a segunda mais aguda |
+| `som_errado.wav` | No fim da ronda, com a resposta errada ou o circuito por concluir | Duas notas a descer, graves e abafadas |
+| `som_podio.wav` | Quando o jogo acaba e aparece o pódio | Uma subida mais comprida, que acaba num acorde |
+| `musica_fundo.wav` | Nas esperas: lobby, entre rondas e pódio | Acordes lentos com sinos soltos por cima; 24 segundos, em ciclo |
+
+Cada momento tem um som só: uma resposta confirmada no mesmo instante em que é dada soa uma vez, e um circuito concluído não volta a soar no fim da ronda (já soou quando a meta ficou feita).
+
+O que a proposta previa e não entrou: um som durante o tempo de permanência num nó. O anel a encher já o mostra, e um som contínuo por cima da ronda cansava.
+
+Todos os sons usam as mesmas cinco notas, para soarem bem uns com os outros, e a música é o mais baixo de todos. Quando há som e quando não há está na decisão n.º 52.
+
