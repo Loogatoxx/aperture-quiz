@@ -2,7 +2,7 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: rede e modelos prontos (etapa E3 de 9).** O projeto Android existe, compila num clone limpo e abre no telemóvel, mas ainda só mostra um ecrã provisório. Por baixo já está a parte que fala com o servidor (pedidos HTTP, ligação WebSocket e leitura de todas as mensagens), testada contra as mensagens reais gravadas na etapa E1. Faltam os ecrãs e o jogo propriamente dito. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
+> **Estado em 9 de dezembro de 2026: joga-se uma partida de escolha múltipla (etapa E4 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se no lobby, responde-se às perguntas, vê-se a correção e a classificação de cada ronda e chega-se ao pódio; foi jogado num telemóvel real contra o servidor do docente. Os ecrãs ainda têm o aspeto de base do Android: o aspeto final é de outra etapa. O Circuito de Energia ainda não se joga. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
 
 ## Equipa
 
@@ -29,13 +29,13 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 | Requisito do enunciado | Estado |
 |---|---|
 | Projeto 100 % Kotlin e Jetpack Compose, sem WebView | Feito: compila num clone limpo e abre no telemóvel |
-| Ligação HTTP e WebSocket ao servidor, fora da thread principal | Feito e testado sem telemóvel (69 testes com as mensagens reais); falta ligá-la aos ecrãs |
-| Entrar numa sala por código e criar sala de teste | Por fazer |
-| Lobby com lista de jogadores e arranque do jogo | Por fazer |
-| Ronda de escolha múltipla | Por fazer |
+| Ligação HTTP e WebSocket ao servidor, fora da thread principal | Feito |
+| Entrar numa sala por código e criar sala de teste | Feito; verificado no telemóvel contra o servidor real |
+| Lobby com lista de jogadores e arranque do jogo | Feito; verificado no telemóvel contra o servidor real |
+| Ronda de escolha múltipla | Feito; verificado no telemóvel contra o servidor real |
 | Ronda de Circuito de Energia com acelerómetro | Por fazer |
-| Ecrãs de espera, resultado da ronda e pódio | Por fazer |
-| Mensagens de erro em português e saída limpa | Por fazer |
+| Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto de base; o aspeto final é da etapa de direção artística |
+| Mensagens de erro em português e saída limpa | Feito para sala inexistente, sessão terminada, código de criação inválido e quebras de ligação (verificado no telemóvel contra o servidor de ensaio); sala cheia e sessão expirada só em testes automáticos, por agora |
 | Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
 | Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
 
@@ -98,6 +98,32 @@ Pela linha de comandos, com o JDK que vem no Android Studio:
 
 Os testes não precisam de telemóvel nem de rede: usam as mensagens reais do servidor guardadas em `docs/capturas/` e um servidor de ensaio que corre dentro do próprio teste.
 
+## Como a aplicação está organizada
+
+O jogo é uma **máquina de estados**: em cada momento a aplicação está num estado (ecrã inicial, a entrar, lobby, ronda, fim de ronda, pódio) e só muda de estado quando acontece alguma coisa (o jogador toca num botão, chega uma mensagem do servidor, acaba um prazo).
+
+- **`jogo/Redutor.kt`** tem as regras todas numa função que não faz mais nada: recebe o estado e o que aconteceu, devolve o estado seguinte e a lista do que há a fazer (enviar uma mensagem, abrir a ligação). Como não toca na rede nem no ecrã, testa-se sem telemóvel, repetindo as partidas reais gravadas em `docs/capturas/`.
+- **`jogo/MotorJogo.kt`** executa o que essa função manda: faz os pedidos HTTP, abre e fecha o WebSocket e trata dos temporizadores. Os acontecimentos entram numa fila e são tratados um de cada vez.
+- **`ui/`** desenha o estado. Não há navegação com histórico: o ecrã é uma função do estado do jogo.
+
+## Como testar os casos de erro sem incomodar o servidor do docente
+
+`scripts/servidor_de_ensaio.py` imita o servidor no computador. Com o telemóvel ligado por USB:
+
+```bash
+python3 scripts/servidor_de_ensaio.py --porta 8080
+```
+
+```bash
+adb reverse tcp:8080 tcp:8080
+```
+
+```bash
+adb shell am start -n pt.ipt.aperturequiz/.MainActivity --es servidor http://127.0.0.1:8080
+```
+
+O último comando só funciona nas versões de desenvolvimento da aplicação; a versão final só conhece o endereço do enunciado.
+
 ## Estrutura do repositório
 
 ```
@@ -110,8 +136,10 @@ aperture-quiz/
 │       ├── main/java/pt/ipt/aperturequiz/
 │       │   ├── modelo/    os dados do jogo como a aplicação os usa (níveis, salas, desafios, pontuações)
 │       │   ├── rede/      pedidos HTTP, ligação WebSocket e leitura das mensagens do servidor
-│       │   └── ui/        ecrãs e tema (Jetpack Compose)
+│       │   ├── jogo/      as regras do jogo: os estados, o que faz passar de um a outro e o motor que os põe a andar
+│       │   └── ui/        ecrãs (um por estado do jogo), componentes e tema, em Jetpack Compose
 │       ├── main/res/      textos, ícone e configuração de rede
+│       ├── debug/         só nas versões de desenvolvimento: autorização para falar com o servidor de ensaio
 │       └── test/          testes unitários, feitos com as mensagens reais
 ├── gradle/                versões das bibliotecas (libs.versions.toml) e o Gradle do projeto
 ├── build.gradle.kts, settings.gradle.kts, gradlew    o projeto Gradle, na raiz
