@@ -68,3 +68,65 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - Etapa E1 do plano: gravar o protocolo real do servidor.
 - Ligar o Pocophone F1 do Afonso por USB quando houver um ecrã para ver.
 - O Afonso tem de aceitar o convite do GitHub para o repositório.
+
+---
+
+## Quarta-feira, 9 de dezembro de 2026 — Protocolo real (etapa E1)
+
+**Contexto.** Sessão 02, aberta pelo Claude da sessão de preparação a pedido do Carlos, na pasta do projeto, em Fable 5.2 com esforço «max». A meio, o Carlos pediu que o trabalho corresse em «ultracode»; o Claude verificou que «max» é o nível mais alto que consegue ver e definir, e disse-o. O Afonso não participou.
+
+**O que se fez**
+
+- Fechada a transcrição da sessão 01 e criada a ficha desta sessão. O exportador passou a reconhecer o «pedido de abertura» de uma sessão aberta por outra, que não é um prompt da equipa.
+- Lido o cliente web de referência do docente, para comparar comportamentos.
+- Escrito o script de captura (`scripts/capturar_protocolo.py`): joga sessões de teste com jogadores simulados e grava todos os pedidos HTTP e mensagens WebSocket. Não depende de nenhuma biblioteca externa.
+- Jogadas cinco partidas de teste no servidor real (quinze rondas): duas partidas completas, uma com saídas e reentradas, uma com circuitos incompletos e paragens na borda dos nós, e uma com uma quebra de rede a meio de um circuito.
+- Escrito um servidor de ensaio local (`scripts/servidor_de_ensaio.py`), modelado nas capturas.
+- Escrito `docs/protocolo.md` e atualizadas as regras do projeto, o plano, as decisões e o README.
+- Enquanto as revisões corriam: esqueleto Android da E2 e rascunho da rede e dos modelos da E3 (por publicar).
+
+**O que o servidor real mostrou**
+
+- Criar uma sala devolve 200 (o enunciado diz 201); o arranque devolve o objeto da sessão com o estado `running`.
+- A lista de níveis usa `title` e `rounds`; o `pong` vem sem o campo `d`; `time_s` vem como número decimal.
+- Cada ronda dura sempre o tempo todo, mesmo que todos respondam; entre rondas passam 8 segundos.
+- `game_over` não vem ordenado por pontos.
+- `GET .../results` respondeu 500 nas cinco partidas.
+- O nível «Fundamentos» tem uma ronda de um tipo que o enunciado não descreve (`true_false`).
+- As listas de jogadores já trazem os pontos de quem acertou antes de a ronda acabar.
+- Quem perde a ligação deixa de existir na sala: se reentrar com o mesmo nome, volta com 0 pontos.
+- No circuito, o servidor aceitou nós declarados cerca de 1,2 s depois de a esfera lá chegar (o cliente web espera 3 s) e paragens a 80 % do raio. Completar valeu 200 pontos ao primeiro e 180 ao segundo; dois nós sem concluir valeram 20.
+
+**Decisões** (técnicas, do Claude; estão em `docs/decisoes.md`, n.os 19 a 27)
+
+- Arena quadrada, com a esfera a começar no centro; um nó conta quando o centro da esfera está dentro do círculo.
+- Tempo de permanência igual a `hold_ms`, sem os dois segundos a mais do cliente web.
+- A classificação final pede-se a `.../results` e, se falhar, à sala; o pódio recebido em `game_over` nunca é trocado por essa lista.
+- A aplicação nunca fecha a ligação por iniciativa própria a meio de um jogo, e sair pede confirmação.
+- A meio de uma ronda não se mostram pontuações; depois do fim do jogo ignoram-se entradas e saídas.
+- No servidor do docente só se joga como um cliente normal; os erros testam-se no servidor de ensaio.
+
+**Verificação**
+
+- **Scripts, pelo Codex** (`gpt-6.2-astra`, esforço `xhigh`), em duas passagens. A primeira encontrou 28 problemas (6 altos). Os mais importantes: o código de criação podia ir parar ao nome de um ficheiro se fosse passado num argumento, ou ficar numa captura se o servidor o devolvesse como número; os jogadores simulados podiam enviar `progress` depois do fim da ronda e, depois de um atraso, duas mensagens seguidas (acima dos 15 Hz); o cenário de sondas arrancava uma sala «inexistente» que, por azar, podia existir e ser de outra equipa; o cliente WebSocket aceitava tramas que a norma proíbe; o exportador podia confundir um aviso automático com o pedido de abertura. O script de captura foi reescrito. A segunda passagem deu 18 dos 28 como resolvidos e 10 como parcialmente resolvidos, e apontou mais 19 pontos (4 altos): pedidos HTTP que não se conseguiam cancelar, a captura que se perdia se o resumo falhasse, a retoma do circuito depois de uma reentrada falhada e um identificador errado na ficha que podia tirar um prompt à contagem da equipa. Foram todos corrigidos e cobertos por testes; esta última ronda de correções foi verificada pelos testes e não por uma terceira passagem.
+- **Documento do protocolo, pelo Antigravity** (`gemini-4-neon-xhigh`): 20 achados (5 altos). Confirmou os 26 exemplos JSON nas capturas e apanhou afirmações sem prova. A mais grave era minha: eu tinha escrito que quem reentra «mantém a pontuação», quando todas as reentradas gravadas tinham sido com 0 pontos. Fiz uma partida para o medir e era o contrário: os pontos perdem-se. Apanhou também que as listas de jogadores revelam quem acertou antes do fim da ronda, e que três linhas da tabela de «diferenças» não eram diferenças.
+- **Testes automáticos dos scripts**: 267 casos (132 da captura e do servidor de ensaio, 52 do exportador, 83 das bridges e do commit). Os testes da captura correm contra o servidor de ensaio, nunca contra o servidor do docente.
+
+**Problemas encontrados**
+
+- O classificador de segurança da aplicação Claude recusou o cenário de pedidos deliberadamente inválidos ao servidor do docente, e também a leitura do ficheiro local de termos reservados. As duas recusas foram respeitadas. Os pedidos inválidos ficaram num cenário à parte, com um pedido de cada vez e pausas entre eles, que só corre com autorização da equipa.
+- `GET .../results` está avariado no servidor (500). A aplicação tem um recurso, mas esse recurso não devolve o pódio: devolve quem está na sala nesse instante.
+- O disco desceu de 8,3 GB para 7,1 GB livres com as primeiras compilações do Gradle. O limite combinado é 5 GB.
+
+**Conceitos novos desta etapa**
+
+- Captura de protocolo: gravar o que passa na rede entre um cliente e um servidor, para saber o que o servidor faz de facto e não o que a documentação diz.
+- Servidor de ensaio: uma imitação do servidor, a correr no próprio computador, para testar situações que não se devem provocar no servidor verdadeiro.
+
+**Ferramentas de IA.** Claude Code (Claude Fable 5.2) conduziu a sessão e escreveu os scripts e os documentos. O Codex (`gpt-6.2-astra`) reviu os scripts duas vezes; o Antigravity (`gemini-4-neon-xhigh`) reviu o documento do protocolo. As três chamadas estão em [`../bridges/INDICE.md`](../bridges/INDICE.md).
+
+**Por fazer**
+
+- A equipa decide: autorizar ou não as sondas de pedidos inválidos; como tratar as rondas `true_false`; avisar ou não o docente de que `.../results` responde 500.
+- Etapa E2: publicar o esqueleto Android e confirmar que compila num clone limpo.
+- Etapa E3: rede e modelos, com revisão do Codex antes do commit.

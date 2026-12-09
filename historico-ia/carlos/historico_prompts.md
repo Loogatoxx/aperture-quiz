@@ -189,3 +189,88 @@ Transcrição integral: [`2026-12-09_sessao-01_preparacao.md`](../conversas/2026
 **Modificações:** Nenhuma (resposta dada sem interromper o trabalho em curso).
 
 **Objetivo:** Dar ao Carlos uma ideia clara do avanço e do que faltava.
+
+---
+
+## Sessão 02 — 9 de dezembro de 2026 — Desenvolvimento da aplicação
+
+Transcrição integral: [`2026-12-09_sessao-02_desenvolvimento.md`](../conversas/2026-12-09_sessao-02_desenvolvimento.md)
+
+Esta sessão foi aberta pelo Claude da sessão 01, a pedido do Carlos (prompt 12 da sessão 01: «podes fazer nova sessao e mete tudo em Fable 5.2 Max Ultra Code»). Por isso o primeiro texto não foi escrito pelo Carlos: é o pedido de abertura redigido pelo Claude. Fica registado aqui por inteiro, porque é ele que define o trabalho desta sessão.
+
+### Prompt 1 — 13:41 — pedido de abertura (redigido pelo Claude da sessão 01, a pedido do Carlos)
+
+**Prompt:**
+
+<details><summary>Texto integral do pedido de abertura (os rótulos em inglês são acrescentados pela aplicação)</summary>
+
+> Background (from the session that started this one):
+> Esta sessão foi aberta pela sessão de preparação (sessão 01) a pedido expresso do Carlos, que escreveu: «podes fazer nova sessao e mete tudo em Fable 5.2 Max Ultra Code». Na sessão 01 o Claude leu o enunciado, fez oito perguntas ao Carlos e ficou decidido: entrega antes do Natal de 2026; telemóveis de teste Honor Magic8 Lite (Carlos) e Pocophone F1 (Afonso), logo `minSdk` 26; não há defesa oral; o Claude dirige o projeto e escreve o código; o autor de cada commit é quem escreveu o prompt e o outro entra sempre como coautor; estética inspirada no nível «Aperture» do Geometry Dash, com dois temas (carta celeste em papel e céu noturno); gráficos gerados pelas bridges e não desenhados em código; som e música gerados de raiz; repositório privado `Loogatoxx/aperture-quiz`, com o Afonso (`Afonso4538`) convidado; autonomia total no Git. Foram criados e publicados (3 commits em `main`): `README.md`, `CLAUDE.md`, `AGENTS.md`, a pasta `docs/`, os scripts (bridges para o Codex e o Antigravity, commit de equipa, exportação das conversas e limpeza de termos reservados, com 115 testes automáticos) e os registos de IA em `historico-ia/`. As duas bridges foram testadas com geração de imagem real. Já se sabe que o servidor real difere do enunciado (`GET /api/levels` devolve `title` e `rounds` em vez de `name` e `rounds_count`): quando não coincidem, manda o servidor. Ficheiros locais que existem nesta pasta e não vão para o Git: o enunciado em `docs/enunciado/`, as imagens de referência em `referencias/aperture/`, `AMBIENTE.local.md`, `.mcp.json` (servidor de áudio) e `historico-ia/redigir.local.txt` (lista de termos reservados, obrigatória para os scripts).
+>
+> Task:
+> **Tarefa.** És o responsável técnico do Aperture Quiz: o cliente Android (Kotlin + Jetpack Compose) do jogo Quiz Arena, trabalho de grupo do Carlos Gameiro e do Afonso Trindade (TeSP, IPT), a entregar antes do Natal de 2026. A preparação (etapa E0) está feita e publicada no repositório privado `Loogatoxx/aperture-quiz`; ainda não existe código Android. O teu trabalho é construir a aplicação etapa a etapa, segundo `docs/plano.md`, com o rigor de um projeto a sério: o Carlos pediu esforço máximo e nenhum erro.
+>
+> **Antes de mais nada**
+>
+> 1. Lê `CLAUDE.md` por inteiro. Tem as regras do projeto, que substituem as preferências globais do Carlos: tudo em português de Portugal (ele escreve em francês; respondes em português), autonomia total no Git (commit e push de cada etapa verificada, sempre com `./scripts/commit_equipa.sh`), registo de IA obrigatório, verificação antes de cada commit, a lista dos requisitos do enunciado, segredos e direção artística.
+> 2. Lê depois, por esta ordem: `docs/decisoes.md`, `docs/plano.md`, `docs/enunciado/enunciado_v1.1.txt` (o enunciado completo; ficheiro local), `docs/direcao-artistica.md`, `docs/ferramentas-ia.md` e `AMBIENTE.local.md` (caminhos e estado desta máquina).
+> 3. Fecha o registo da sessão anterior: corre `python3 scripts/exportar_conversa.py historico-ia/conversas/2026-12-09_sessao-01_preparacao.json` (a sessão 01 continuou depois da última exportação), lê a parte nova e faz commit. Cria a ficha desta sessão em `historico-ia/conversas/` (`python3 scripts/exportar_conversa.py --listar` mostra o identificador). O primeiro texto desta sessão é este pedido, escrito pelo Claude da sessão 01 a pedido do Carlos: na ficha, indica isso no campo `autores` (prompt 1) em vez de o atribuíres ao Carlos. A partir daí, cada mensagem é do Carlos, salvo indicação em contrário. Acrescenta a entrada correspondente em `historico-ia/carlos/historico_prompts.md`.
+>
+> **Depois, pela ordem do plano**
+>
+> - **E1 — protocolo real.** Escreve um script (Python, em `scripts/`) que joga sessões de teste contra o servidor real, em cada nível publicado, com dois jogadores simulados, e grava todas as mensagens HTTP e WebSocket. Com isso escreve `docs/protocolo.md`: cada mensagem com um exemplo real e as diferenças face ao enunciado. Lê também o cliente web de referência do docente (na raiz do servidor) para perceberes como ele trata o circuito (permanência nos nós e na meta, ritmo do `progress`); serve para comparar comportamentos, não para copiar código. O código de criação de salas está no anexo do enunciado: passa-o ao script pela variável de ambiente `QUIZ_ARENA_CODIGO` e nunca o escrevas em ficheiros seguidos pelo Git, commits, registos ou pedidos às bridges. O servidor é do docente e é partilhado pela turma: cria só as salas de teste necessárias, sem carga nem séries de pedidos inválidos.
+> - **E2 a E5 — a aplicação a funcionar**, com ecrãs simples: projeto Gradle na raiz, rede e modelos com testes unitários sobre as mensagens reais da E1, fluxo completo com escolha múltipla e depois o Circuito de Energia com acelerómetro.
+> - **E6 e E7 — direção artística e som**: assets gerados pelas bridges (`scripts/agy_bridge.sh` e `scripts/codex_bridge.sh`), dois temas, som com o servidor MCP `audio-studio` (o Carlos tem de o aprovar na aplicação quando for pedido). A geração de assets pode começar em paralelo com a E3–E5.
+> - **E8 e E9 — robustez e entrega.**
+>
+> **Como trabalhar**
+>
+> - Uma etapa só fica feita depois de verificada e com o seu commit; no fim de cada uma atualiza `docs/plano.md`, o README, o histórico de prompts e o diário.
+> - O revisor nunca é o produtor: o código que escreves é revisto pelo Codex ou pelo Antigravity, através das bridges, antes de fechares a etapa; corriges os achados e dizes ao Carlos o que apanharam.
+> - A aplicação testa-se num telemóvel real por `adb`. Não há emulador: o disco tem cerca de 7 GB livres; vigia-o e avisa o Carlos se descer abaixo de 5 GB. O Honor do Carlos esteve ligado por USB, mas às 13:30 já não aparecia em `adb devices`: confirma e pede-lhe que o ligue quando chegares à E2.
+> - O Carlos não vê o navegador integrado: mostra-lhe as coisas no Mac dele (`open`) ou com capturas do telemóvel.
+> - Só perguntas ao Carlos o que for mesmo decisão dele; explica o porquê das escolhas técnicas e define os termos novos numa linha.
+> - Se mexeres nos scripts de `scripts/`, corre os testes de `scripts/testes/`.
+> - Termina cada resposta com as duas linhas da skill `auto-power` (ver `CLAUDE.md`, secção 8).
+>
+> **Feito quando** um clone limpo do repositório compila no Android Studio sem passos manuais, uma partida completa com os dois tipos de ronda se joga do início ao pódio nos dois telemóveis contra o servidor real, os cinco critérios de avaliação do enunciado estão verificados um a um, e o README e a pasta `historico-ia/` estão completos. Objetivo intermédio: partida completa a funcionar a 18 de dezembro.
+>
+> Começa agora pelos três primeiros pontos e segue para a E1 sem esperar por confirmação.
+>
+> Shared notes folder for this group of sessions (outside the repo; read siblings' notes there, leave hand-over notes or large findings there instead of pasting them into messages): /Users/carlos/Library/Application Support/Claude/side-session-notes/local_4710363e-b660-40bb-8fd8-6efee20d2661
+
+</details>
+
+**Resposta (resumo):** (Resposta longa, ainda em curso; este resumo cobre a etapa E1 e é completado em cada commit de fecho de etapa.) O Claude leu as regras, o enunciado e os documentos, voltou a exportar a transcrição da sessão 01 e criou a ficha desta sessão. Como o primeiro texto desta sessão veio de outra sessão e não do Carlos, ensinou o exportador a reconhecê-lo como «pedido de abertura», sem o contar como prompt da equipa. Depois fez a etapa E1:
+
+- Leu o cliente web de referência do docente, para comparar comportamentos (sem copiar código). Três diferenças importantes face ao enunciado: quem cria a sala entra como anfitrião sem nome, o tempo de permanência nos nós leva mais dois segundos e o raio dos nós mede-se pela altura de um tabuleiro de 9 por 5,2.
+- Escreveu `scripts/capturar_protocolo.py`, com um cliente WebSocket próprio (só biblioteca padrão), e jogou cinco partidas de teste no servidor real com dois jogadores simulados, quinze rondas ao todo. As mensagens ficaram em `docs/capturas/`.
+- O classificador de segurança da aplicação Claude bloqueou o cenário de pedidos deliberadamente inválidos ao servidor do docente. O Claude respeitou o bloqueio: separou os comportamentos normais de um cliente (reentradas, entrada tardia), que correu, dos pedidos inválidos (`sondas`), que ficaram à espera de autorização da equipa.
+- Escreveu `scripts/servidor_de_ensaio.py`, uma imitação local do servidor feita a partir das capturas, para testar o script e, mais tarde, os casos de erro da aplicação sem tocar no servidor do docente.
+- Escreveu `docs/protocolo.md`: cada mensagem com um exemplo real, 18 diferenças face ao enunciado e 11 comportamentos que o enunciado não descreve.
+
+Descobertas que mudam a aplicação: criar uma sala devolve 200 e não 201; o `pong` vem sem `d` e `time_s` é decimal; cada ronda dura sempre o tempo todo; `game_over` não vem ordenado; `GET .../results` responde 500; o nível «Fundamentos» tem uma ronda `true_false`; o servidor já mostra nas listas os pontos de quem acertou antes do fim da ronda; e quem perde a ligação e reentra com o mesmo nome volta com 0 pontos.
+
+Revisões independentes: o Codex reviu os scripts em duas passagens (28 achados e depois 19) e o Antigravity reviu o documento contra as capturas (20 achados). Tudo o que era pertinente foi corrigido; os pormenores estão no diário.
+
+Em paralelo, enquanto as revisões corriam, o Claude preparou o esqueleto Android da etapa E2 (compila e abre no Honor) e um rascunho da rede e dos modelos da etapa E3, com 57 testes unitários sobre as mensagens reais. Ainda não estão publicados.
+
+**Modificações:** Criados `docs/protocolo.md`, `docs/capturas/` (seis capturas), `scripts/capturar_protocolo.py`, `scripts/servidor_de_ensaio.py` e `scripts/testes/testar_captura.py`. Alterados `scripts/exportar_conversa.py` e `scripts/testes/testar_exportador.py` (pedido de abertura), `CLAUDE.md`, `AGENTS.md`, `README.md`, `docs/plano.md`, `docs/decisoes.md`, `docs/ferramentas-ia.md` e `.gitignore`. Três chamadas às bridges registadas em `historico-ia/bridges/`.
+
+**Objetivo:** Fechar o registo da sessão de preparação e construir a aplicação etapa a etapa, começando pela captura do protocolo real do servidor (etapa E1).
+
+### Prompt 2 — 13:55
+
+**Prompt:**
+
+> je vien de voir tu etais pas en ultracode depuis le debut de cette session, ce n est pas grave le max fais deja l affaire mais assure toi de bien etre en ultracode lors de la realisation du E1 au E9
+
+**Tradução (PT):**
+
+> Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9.
+
+**Resposta (resumo):** Mensagem enviada enquanto o Claude trabalhava. O Claude consultou as definições da sessão: Fable 5.2 com esforço «max», o nível mais alto que consegue ver e definir (as opções ao seu alcance são low, medium, high, xhigh e max). «Ultracode» não aparece nessa lista, por isso não o pode ativar nem confirmar: se o menu do Carlos mostrar um nível acima de Max, é o Carlos que tem de o escolher no seletor da sessão. Acrescentou que o rigor não depende desse nível: cada etapa, da E1 à E9, só fecha depois de testada, revista por outra ferramenta e conferida contra o enunciado.
+
+**Modificações:** Nenhuma no código. Tradução acrescentada à ficha da sessão.
+
+**Objetivo:** Garantir o nível máximo de esforço do modelo durante todas as etapas.
