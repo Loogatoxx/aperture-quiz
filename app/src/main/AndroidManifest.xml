@@ -2,7 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- A única permissão da aplicação: falar com o servidor do Quiz Arena (HTTP e WebSocket). -->
+    <!--
+        A única permissão que a aplicação pede: falar com o servidor do Quiz Arena (HTTP e WebSocket).
+        No APK aparece mais uma linha, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, que não é um pedido:
+        é uma permissão privada que a biblioteca androidx.core declara para uso interno da própria
+        aplicação (ver o README, secção das permissões).
+    -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Não é uma permissão: declara que o Circuito de Energia precisa de um acelerómetro. -->
