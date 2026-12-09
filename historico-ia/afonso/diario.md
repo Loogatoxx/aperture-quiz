@@ -4,4 +4,4 @@ Uma entrada por dia de trabalho: contexto, o que se fez, decisões, problemas en
 
 ---
 
-Sem entradas até 9 de dezembro de 2026. A sessão de preparação foi conduzida pelo Carlos; o resumo desse dia está no [diário dele](../carlos/diario.md). A primeira entrada é acrescentada no primeiro dia em que o Afonso trabalhar no projeto.
+Sem entradas até 9 de dezembro de 2026. As duas sessões desse dia (a de preparação e a de desenvolvimento, etapas E1 a E7) foram conduzidas pelo Carlos; o resumo está no [diário dele](../carlos/diario.md). A primeira entrada é acrescentada no primeiro dia em que o Afonso trabalhar no projeto.

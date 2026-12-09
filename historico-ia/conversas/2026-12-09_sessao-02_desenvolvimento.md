@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 21:14
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 21:57
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -50,9 +50,9 @@ Dentro das respostas, os títulos foram descidos dois níveis para caberem na es
 >
 > Começa agora pelos três primeiros pontos e segue para a E1 sem esperar por confirmação.
 >
-> Shared notes folder for this group of sessions (outside the repo; read siblings' notes there, leave hand-over notes or large findings there instead of pasting them into messages): /Users/carlos/Library/Application Support/Claude/side-session-notes/local_4710363e-b660-40bb-8fd8-6efee20d2661
+> [A aplicação acrescentou aqui a indicação de uma pasta de notas partilhada entre sessões, no computador de quem a usa; não é reproduzida.]
 
-*Pedido de abertura: esta sessão foi aberta pela sessão `84795473-2988-42ee-9e17-63aec526437d`, e este texto foi redigido pelo Claude dessa sessão a pedido da equipa (está também na transcrição dessa sessão, no bloco «Sessão nova aberta»). Os rótulos em inglês que o enquadram («Background…», «Task:», «Shared notes folder…») são acrescentados pela aplicação.*
+*Pedido de abertura: esta sessão foi aberta pela sessão `84795473-2988-42ee-9e17-63aec526437d`, e este texto foi redigido pelo Claude dessa sessão a pedido da equipa (está também na transcrição dessa sessão, no bloco «Sessão nova aberta»). Os rótulos em inglês que o enquadram («Background…», «Task:») são acrescentados pela aplicação, tal como uma linha no fim com uma pasta de notas no computador de quem a usa, que não é reproduzida.*
 
 ### Resposta do Claude — 13:42
 
@@ -1651,3 +1651,157 @@ A segunda verificação deu 12 dos 15 por resolvidos e trouxe 7 pontos (1 médio
 > *Leitura de ficheiro: `InicioComCodigo_Dark.png`*
 
 > *Ação (Bash): Preenche o registo deste pedido (histórico e diário), exporta a transcrição e lê a parte nova*
+
+> *Ação (Bash): Faz os três commits da etapa do som (código, documentação e registo de IA) e publica-os*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Etapa E7 está publicada (commits 3801728, b3da61d, e0056ed). Sem telemóvel, vou pedir ao Antigravity a revisão cruzada da aplicação inteira contra o enunciado, requisito a requisito, como adiantamento da E8.
+
+> *Plano apresentado — Passos: Registar o pedido e ver os ecrãs redesenhados; Publicar o registo de IA da etapa E6; E9 adiantada: clone limpo, segredos, README e critérios; E7: sons, motor de som e interruptor; E7: duas revisões, correções e publicação; E8: revisão global contra o enunciado; E8: corrigir o que a revisão apanhar e publicar; E8: casos de erro no telemóvel (à espera do telemóvel).*
+
+> *Ação (Bash): Pede ao Antigravity a revisão cruzada da aplicação inteira contra o enunciado, requisito a requisito*
+
+> *Ação (Bash): Espera pela revisão global do Antigravity (sem tocar no repositório)*
+
+A revisão global da aplicação contra o enunciado ainda está a correr no Antigravity; continuo à espera, sem mexer no repositório.
+
+> *Ação (Bash): Continua à espera da revisão global*
+
+> *Ação (Bash): Vê o resultado da revisão global: requisitos que não cumprem ou deixam dúvida, e os títulos dos achados*
+
+> *Ação (Bash): Lê os cinco requisitos com dúvida e os quatro primeiros achados da revisão global*
+
+> *Ação (Bash): Lê os restantes achados da revisão global e as verificações específicas*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A revisão global não achou problemas críticos nem altos: os 36 requisitos estão cumpridos (5 com dúvidas) e há 13 achados de gravidade média ou baixa. Vou começar por ler as partes do jogo que eles afetam.
+
+> *Ação (Bash): Lê no redutor a saída da sala e a religação*
+
+> *Ação (Bash): Lê no redutor os erros do servidor, a conclusão do circuito e o resto da religação*
+
+> *Ação (Bash): Vê que testes e que código usam a religação, antes de a mudar*
+
+> *Ação (Bash): Vê as definições dos efeitos de verificação e de fecho, e os testes que dependem deles*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Vou aplicar as correções da revisão global ao jogo: primeiro verifico a sala por HTTP antes de religar, para não reentrar num jogo já terminado, depois recuso o resultado do circuito que o servidor rejeitou e faço a saída sempre com o código 1000.
+
+> *Ação (Bash): Aplica no redutor do jogo a verificação da sala antes de religar, a recusa do resultado do circuito e o fecho em regra ao sair*
+
+> *Ação (Bash): Corre os testes para ver quais dependiam do comportamento antigo da religação*
+
+> *Ação (Bash): Lê os quatro testes a acertar*
+
+> *Ação (Bash): Lê como o motor numera as ligações e os prazos, e os tempos-limite do cliente HTTP*
+
+> *Ação (Bash): Lê os comentários do evento e do efeito de verificação da sala, antes de lhes juntar o número da tentativa*
+
+> *Ação (Bash): Junta o número da tentativa à verificação da sala, acerta o prazo da ligação nova e atualiza os testes que dependiam do comportamento antigo*
+
+> *Ação (Bash): Acerta os imports e lê os auxiliares dos testes do redutor, para escrever os testes novos*
+
+> *Ação (Bash): Escreve os testes novos do redutor: sala vista antes de religar e resultado do circuito recusado*
+
+> *Ação (Bash): Corre os testes depois das mudanças na religação e no circuito*
+
+> *Ação (Bash): Vê em que linha falha o teste da religação*
+
+> *Ação (Bash): Acerta o último teste da religação e volta a correr os testes*
+
+> *Ação (Bash): Lê a classificação, os textos dos avisos, o acelerómetro e o formulário do ViewModel*
+
+> *Ação (Bash): Lê o carregamento dos níveis, as dependências do ViewModel, o manifesto e o pedido de saída*
+
+> *Ação (Bash): Aplica as correções da revisão global na interface e no sensor: bloqueio de ecrã, eixos do acelerómetro, avisos sem fila, confirmação ao sair do lobby e textos*
+
+> *Ação (Bash): Guarda o nome e o código para o caso de o Android fechar a aplicação, limpa o código de criação mais cedo, e acerta o lobby, o aviso e a classificação para letra grande*
+
+> *Ação (Bash): Escreve o teste dos eixos do sensor e pré-visualizações com letra grande; compila, testa e passa o lint*
+
+> *Ação (Bash): Acerta o teste dos eixos, corre tudo e desenha os ecrãs, agora também com letra grande*
+
+> *Ação (Bash): Vê o aviso novo do lint e prepara as três imagens com letra grande para as ver*
+
+> *Ação (Bash): Identifica o aviso do lint sobre a atividade não redimensionável*
+
+> *Ação (Bash): Assume no manifesto, com justificação, o aviso do lint sobre a atividade não redimensionável*
+
+> *Leitura de ficheiro: `grande_lobby.png`*
+
+> *Leitura de ficheiro: `grande_inicio.png`*
+
+> *Ação (Bash): Lê o seletor «Tenho um código / Criar sala» para igualar a altura das duas metades*
+
+> *Ação (Bash): Iguala a altura das duas metades do seletor e redesenha os ecrãs com letra grande*
+
+> *Leitura de ficheiro: `grande_inicio.png`*
+
+> *Leitura de ficheiro: `grande_podio.png`*
+
+> *Ação (Bash): Lê as passagens do registo e dos documentos que a revisão global apontou*
+
+> *Ação (Bash): Procura caminhos locais da máquina no registo e nos documentos*
+
+> *Ação (Bash): Vê como o exportador trata os textos automáticos da aplicação*
+
+> *Ação (Bash): Vê onde o exportador escreve o pedido de abertura de uma sessão*
+
+> *Ação (Bash): Lê o ponto do exportador onde o pedido de abertura é escrito e o teste que o cobre*
+
+> *Ação (Bash): Tira do registo o texto automático com um caminho da máquina (e ensina o exportador a fazê-lo), e atualiza os documentos com o que a revisão global mudou*
+
+> *Ação (Bash): Vê que verificação do exportador falhou*
+
+> *Ação (Bash): Depura a verificação que falhou no teste do exportador*
+
+> *Ação (Bash): Volta a correr o teste do exportador e lê a verificação em causa*
+
+> *Ação (Bash): Avalia cada condição da verificação que falha, uma a uma*
+
+> *Ação (Bash): Encontra onde o texto automático ainda aparece na transcrição de teste*
+
+> *Ação (Bash): Lê a nota que o exportador põe junto ao pedido de abertura*
+
+> *Ação (Bash): Acerta a nota do exportador e o teste, e corre todos os testes dos scripts*
+
+> *Ação (Bash): Regista as decisões 54 a 56 e estraga de propósito treze das regras novas para confirmar que os testes as apanham*
+
+> *Ação (Bash): Confirma construção, testes e lint e pede ao Antigravity a verificação das correções da revisão global*
+
+A verificação das correções da revisão global está a correr no Antigravity; enquanto corre não mexo no repositório. Vejo só se a construção e os testes passaram antes de ela arrancar.
+
+> *Ação (Bash): Espera pela verificação do Antigravity e lê o resultado da construção que a antecedeu*
+
+> *Ação (Bash): Lista os achados da verificação das correções e o estado dos treze anteriores*
+
+A verificação deu os 13 por resolvidos (alguns com ressalvas) e trouxe 9 pontos novos, sem críticos nem altos. Leio os pormenores para os corrigir.
+
+> *Ação (Bash): Lê os nove achados novos da verificação das correções*
+
+> *Ação (Bash): Lê como o motor faz os pedidos HTTP, como o redutor trata os pontos do circuito e o comentário dos eixos*
+
+> *Ação (Bash): Corrige os nove pontos da verificação: respostas atrasadas da verificação da sala, pontos do circuito depois de uma recusa, diálogo de saída, avisos, e o que se guarda no pódio*
+
+> *Ação (Bash): Vê o formato da mensagem de pontos do circuito nos testes e os imports dos testes do motor*
+
+> *Ação (Bash): Escreve os testes que faltavam (verificação pendurada, resposta de uma quebra anterior, jogo acabado, lobby, pontos depois de um erro) e corre tudo*
+
+> *Ação (Bash): Põe os testes do motor à escuta das passagens antes dos eventos e volta a correr tudo*
+
+> *Ação (Bash): Confirma com três erros propositados que os testes novos apanham as últimas correções, e volta a compilar e testar tudo*
+
+> *Ação (Bash): Vê o que está a ocupar o disco (pasta de trabalho temporária, construção, memória de troca)*
+
+> *Ação (Bash): Completa os documentos e o registo com a revisão global e corre os testes dos scripts*
+
+> *Ação (Bash): Faz os commits das correções da revisão global e da documentação*
+
+Agora repito as verificações da entrega sobre o commit novo (`8acbe59`): clone limpo a compilar do zero, APK, e procura de segredos em todo o histórico.
+
+> *Ação (Bash): Repete as verificações da entrega: clone limpo com as duas versões, testes, lint, permissões dos APK, procura de WebView e de segredos em todos os commits*
+
+> *Ação (Bash): Atualiza os critérios com as verificações repetidas, exporta a transcrição e lê a parte nova*

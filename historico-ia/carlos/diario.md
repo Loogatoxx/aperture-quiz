@@ -306,3 +306,26 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - O Carlos e o Afonso ouvirem a amostra dos sons e dizerem se gostam; se preferirem os do Stable Audio, libertar cerca de 8 GB e autorizar a descarga do modelo.
 - Jogar o nível «Sensores» no servidor real; decidir a visibilidade do repositório para a entrega.
 
+### Revisão global da aplicação (etapa E8, sem telemóvel) — 21:15 às 22:05
+
+**Feito**
+
+- Revisão cruzada pelo Antigravity: a aplicação inteira contra os 36 requisitos do enunciado e contra o que pode correr mal numa demonstração. Nada crítico nem alto; 13 achados médios e baixos, todos tratados.
+- Verificação das correções (mais 9 pontos, tratados). 275 testes a passar; 16 erros repostos de propósito, todos apanhados.
+
+**Decisões** (`docs/decisoes.md`, n.os 54 a 56; n.º 34 revista)
+
+- Antes de religar, ver por HTTP como está a sala; se o jogo acabou, pedir a classificação sem voltar a entrar.
+- Guardar o nome e o código da sala para o caso de o Android fechar a aplicação.
+- Pormenores de ecrã: sem ecrã dividido, botão de começar antes da lista, confirmação ao sair do lobby para quem criou a sala, nada cortado com letra grande, avisos sem fila.
+
+**Problemas encontrados**
+
+- Uma correção trouxe um problema novo que só a segunda leitura apanhou: a resposta atrasada de um pedido de uma quebra anterior podia estragar a religação seguinte.
+- O disco desceu para 4,5 GB livres (limite combinado: 5 GB) por causa da memória de troca do macOS.
+
+**Por fazer**
+
+- Tudo o que precisa de um telemóvel: ver e ouvir a aplicação, os casos de erro da E8 (sala cheia, sessão expirada, classificação no fim), o teste de esforço da interface, o nível «Sensores» no servidor real e o segundo telemóvel.
+- Antes da entrega: repetir as verificações da E9 sobre o último commit e decidir a visibilidade do repositório.
+

@@ -237,11 +237,11 @@ Esta sessão foi aberta pelo Claude da sessão 01, a pedido do Carlos (prompt 12
 >
 > Começa agora pelos três primeiros pontos e segue para a E1 sem esperar por confirmação.
 >
-> Shared notes folder for this group of sessions (outside the repo; read siblings' notes there, leave hand-over notes or large findings there instead of pasting them into messages): /Users/carlos/Library/Application Support/Claude/side-session-notes/local_4710363e-b660-40bb-8fd8-6efee20d2661
+> [A aplicação acrescentou aqui a indicação de uma pasta de notas partilhada entre sessões, no computador de quem a usa; não é reproduzida.]
 
 </details>
 
-**Resposta (resumo):** (Resposta longa, ainda em curso; este resumo cobre a etapa E1 e é completado em cada commit de fecho de etapa.) O Claude leu as regras, o enunciado e os documentos, voltou a exportar a transcrição da sessão 01 e criou a ficha desta sessão. Como o primeiro texto desta sessão veio de outra sessão e não do Carlos, ensinou o exportador a reconhecê-lo como «pedido de abertura», sem o contar como prompt da equipa. Depois fez a etapa E1:
+**Resposta (resumo):** (Resposta longa: este resumo cobre a etapa E1, feita em resposta a este pedido; o trabalho das etapas seguintes está resumido nos prompts que as desencadearam.) O Claude leu as regras, o enunciado e os documentos, voltou a exportar a transcrição da sessão 01 e criou a ficha desta sessão. Como o primeiro texto desta sessão veio de outra sessão e não do Carlos, ensinou o exportador a reconhecê-lo como «pedido de abertura», sem o contar como prompt da equipa. Depois fez a etapa E1:
 
 - Leu o cliente web de referência do docente, para comparar comportamentos (sem copiar código). Três diferenças importantes face ao enunciado: quem cria a sala entra como anfitrião sem nome, o tempo de permanência nos nós leva mais dois segundos e o raio dos nós mede-se pela altura de um tabuleiro de 9 por 5,2.
 - Escreveu `scripts/capturar_protocolo.py`, com um cliente WebSocket próprio (só biblioteca padrão), e jogou cinco partidas de teste no servidor real com dois jogadores simulados, quinze rondas ao todo. As mensagens ficaram em `docs/capturas/`.
@@ -404,7 +404,21 @@ O Codex ficou sem quota a meio da revisão do som (só voltava às 22:28), por i
 
 Os testes novos foram postos à prova: 29 regras do som e do motor estragadas de propósito, uma de cada vez, todas apanhadas (um dos testes teve de ser reforçado para apanhar a última). As últimas sete correções só foram conferidas pela compilação e pelos testes, não por uma terceira revisão.
 
-No fim: 257 testes da aplicação e 341 verificações dos scripts a passar, lint sem erros. **O som não foi ouvido num telemóvel**: a parte que fala com o Android só foi verificada por leitura, e os volumes e o gosto ficam por confirmar.
+Nesse ponto: 257 testes da aplicação e 341 verificações dos scripts a passar, lint sem erros. **O som não foi ouvido num telemóvel**: a parte que fala com o Android só foi verificada por leitura, e os volumes e o gosto ficam por confirmar.
+
+**Revisão global (E8, a parte que não precisa de telemóvel).** Com as etapas E1 a E7 publicadas, o Claude pediu ao Antigravity uma revisão diferente das anteriores: a aplicação inteira, conferida contra os 36 requisitos do enunciado, um a um, e contra o que pode correr mal numa demonstração (rede fraca, turma inteira na sala, telemóvel antigo). Resultado: os 36 requisitos cumprem (5 com dúvidas esclarecidas), nada crítico nem alto, e **13 achados (8 médios, 5 baixos), todos tratados**:
+
+- se a ligação caísse nos últimos segundos do jogo, a aplicação voltava a entrar numa sala já terminada (o servidor aceita) e ficava na classificação com zero pontos, sem nunca pedir a classificação final por HTTP. Agora, antes de cada tentativa de religar, vê por HTTP como está a sala; se o jogo acabou, pede a classificação e não volta a entrar;
+- se o servidor recusasse o resultado de um circuito concluído mesmo no fim do tempo, o ecrã dizia «Circuito concluído» na mesma;
+- com a rede fraca, vários erros seguidos do servidor ficavam em fila e desfilavam pelo ecrã durante a ronda seguinte;
+- com uma turma inteira no lobby, a lista de jogadores empurrava o botão «Começar Jogo» para fora do ecrã, e um gesto de voltar sem querer tirava da sala quem a criou, deixando todos sem ninguém que a pudesse começar (o botão passou para antes da lista, e quem criou a sala confirma antes de sair);
+- com a letra do telemóvel no tamanho máximo, o código da sala e a marca «(tu)» podiam ficar cortados (há agora pré-visualizações a 200 %, que o Claude viu);
+- se o Android fechasse a aplicação para libertar memória (o telemóvel mais antigo da equipa tem pouca), ela reabria vazia e sem explicação: agora reabre com o nome e o código escritos e um aviso;
+- e outros mais pequenos: ecrã dividido, eixos do sensor com o ecrã rodado, código de criação que podia ficar no campo, uma frase que acabava em dois pontos, a lista de níveis que não se atualizava, e pormenores do registo (uma linha automática da aplicação com um caminho deste computador foi tirada do histórico e da transcrição, e o exportador passou a tirá-la sozinho).
+
+A verificação destas correções pelo Antigravity deu os 13 por resolvidos, alguns com ressalvas, e trouxe 9 pontos novos (4 médios, 5 baixos), também tratados: o principal era a resposta atrasada de um pedido HTTP de uma quebra de ligação anterior poder estragar a religação seguinte (as respostas passaram a ser postas de parte pelo motor, como já acontecia com os prazos). Dezasseis das regras novas foram estragadas de propósito, uma de cada vez, e os testes apanharam todas. As últimas nove correções só foram conferidas pela compilação e pelos testes.
+
+No fim: 275 testes da aplicação e 342 verificações dos scripts a passar, lint sem erros. O disco do Mac desceu para 4,5 GB livres, abaixo do limite combinado de 5 GB: é a memória de troca do macOS (14 GB), não o projeto.
 
 Ao ler no enunciado o que se pede para o README, a linha do anexo com o código de criação de salas voltou a aparecer na saída de um comando do Claude (um filtro por palavras com acentos falhou). Não foi escrita em nenhum ficheiro, pedido ou commit, e a transcrição exportada não inclui saídas de comandos; ficou anotada, nas notas locais da máquina, a forma segura de ler essa parte do enunciado.
 
@@ -415,6 +429,7 @@ Ao ler no enunciado o que se pede para o README, a linha do anexo com o código 
 - `app/src/main/java/pt/ipt/aperturequiz/jogo/Sons.kt` (novo: que som em que momento, `DiretorDeSom`), `jogo/MotorJogo.kt` (`passagens`), `ui/som/SomDoTelemovel.kt` (novo), `ui/JogoViewModel.kt`, `ui/AppJogo.kt`, `ui/ecras/EcraInicial.kt` (interruptor de som), `MainActivity.kt`, `res/values/strings.xml`, `res/drawable-nodpi/icone_som.png` e `icone_sem_som.png`; pré-visualizações.
 - Testes: `jogo/SonsTest.kt` (novo, 20 testes) e um teste novo em `jogo/MotorJogoTest.kt`.
 - `historico-ia/geracoes.md` (os sons), `historico-ia/bridges/` (a verificação dos documentos pelo Codex, a revisão do som que o Codex não acabou, e as duas revisões do Antigravity); pedidos em `rascunhos/pedidos/` (fora do Git).
+- Revisão global: `jogo/Redutor.kt`, `Estados.kt`, `Eventos.kt`, `MotorJogo.kt` (religação com verificação da sala, resultado do circuito recusado, passagens para vários ouvintes), `jogo/circuito/Inclinacao.kt` e `AcelerometroDoTelemovel.kt` (eixos do ecrã), `ui/AppJogo.kt`, `ui/JogoViewModel.kt` (`SavedStateHandle`), `ui/ecras/EcrasDeSala.kt`, `EcraInicial.kt`, `EcraCircuito.kt`, `ui/componentes/Classificacao.kt`, `ui/Textos.kt`, `AndroidManifest.xml`, `strings.xml`, pré-visualizações com letra grande; testes novos em `RedutorTest`, `MotorJogoTest`, `PartidasReaisTest` e `EixosDoEcraTest`; `scripts/exportar_conversa.py` e o seu teste; `docs/decisoes.md` (n.º 34 revista, 54 a 56 novas), `docs/criterios.md`, `docs/plano.md`, `README.md`; `historico-ia/afonso/`.
 - `AMBIENTE.local.md` (local, fora do Git): estado do Audio Studio, da memória e do disco.
 
 **Objetivo:** Retomar o trabalho depois de reposto o limite de utilização: fechar o registo da etapa E6 e seguir para as etapas seguintes.

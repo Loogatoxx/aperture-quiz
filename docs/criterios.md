@@ -53,13 +53,13 @@ Estado a 9 de dezembro de 2026, depois da etapa E7 e da revisão global da E8 (2
 
 ## 6. Entrega (secção 9.1 do enunciado)
 
-Verificações da entrega já feitas uma vez, a 9 de dezembro de 2026. A compilação, a inspeção dos APK e a procura de segredos foram feitas sobre o commit `37f968c`; a organização do README é a do commit seguinte, que trouxe esta secção. **Repetem-se todas antes da entrega.**
+Verificações da entrega feitas a 9 de dezembro de 2026, duas vezes: sobre o commit `37f968c` (fim da etapa E6) e, de novo, sobre o commit `8acbe59` (com o som e as correções da revisão global). Os números abaixo são os da segunda. **Repetem-se todas antes da entrega, sobre o último commit.**
 
 | O que se pede | Como foi verificado |
 |---|---|
-| Projeto Gradle pronto a compilar, sem passos manuais | Clone novo do repositório, numa pasta vazia: `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` correu do princípio ao fim (237 testes, lint sem erros), só com o que está no Git |
+| Projeto Gradle pronto a compilar, sem passos manuais | Clone novo do repositório, numa pasta vazia: `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` correu do princípio ao fim (275 testes, lint sem erros), só com o que está no Git. Os dois APK (desenvolvimento e final) só têm a permissão `INTERNET` e a interna do `androidx.core` |
 | README com equipa, funcionalidades, arquitetura, requisitos por concluir, `minSdk` justificado e permissões comentadas | Secções com esses nomes no `README.md`, com ligações diretas logo no início; cada afirmação foi conferida contra o código por outra ferramenta (Codex), que apontou 14 imprecisões, todas corrigidas |
 | Registo integral da utilização de IA | Pasta `historico-ia/`: histórico de prompts e diário de cada elemento, transcrições das sessões e registo de cada pedido a outras ferramentas. Em curso até ao fim do trabalho |
-| Nenhum segredo no repositório | Nenhum ficheiro proibido (chaves, `local.properties`, `.env`, APK, ficheiros locais) está nem alguma vez esteve no Git; a ferramenta de termos reservados do projeto (`scripts/_redigir.py arvore`) passou pelos 26 commits do histórico e pelas mensagens de commit sem achados; procura por padrões de chaves, tokens e palavras-passe sem achados; os autores dos commits usam os endereços `noreply` do GitHub |
+| Nenhum segredo no repositório | Nenhum ficheiro proibido (chaves, `local.properties`, `.env`, APK, ficheiros locais) está nem alguma vez esteve no Git; a ferramenta de termos reservados do projeto (`scripts/_redigir.py arvore`) passou pelos 32 commits do histórico e pelas mensagens de commit sem achados; procura por padrões de chaves, tokens e palavras-passe sem achados; os autores dos commits usam os endereços `noreply` do GitHub |
 | Visibilidade do repositório | Privado, por agora. **Decisão por tomar pela equipa**: o docente tem de conseguir abri-lo (repositório público ou convite) |
 
