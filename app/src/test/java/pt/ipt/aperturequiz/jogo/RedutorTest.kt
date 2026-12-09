@@ -519,10 +519,59 @@ class RedutorTest {
     }
 
     @Test
+    fun `a posicao da esfera segue como progress, com os campos do enunciado`() {
+        val banco = noCircuito() // a ronda começou aos 1000 ms
+        val antes = banco.estado
+        assertEquals(
+            listOf(Efeito.EnviarPosicao("""{"t":"progress","d":{"round_idx":0,"x":0.5,"y":0.5,"active":[],"done":false}}""")),
+            banco.dar(Evento.Progresso(0, 0.5, 0.5, emptyList()), 1_080),
+        )
+        // A lista `active` leva os nós ativados, por ordem; as coordenadas vão com quatro casas.
+        assertEquals(
+            listOf(Efeito.EnviarPosicao("""{"t":"progress","d":{"round_idx":0,"x":0.2346,"y":0.2,"active":["e1"],"done":false}}""")),
+            banco.dar(Evento.Progresso(0, 0.234567, 0.2, listOf("e1")), 1_160),
+        )
+        // Pedir o envio não muda o estado: o ecrã não tem nada para redesenhar.
+        assertEquals(antes, banco.estado)
+    }
+
+    @Test
+    fun `progress deixa de seguir quando a ronda fecha para este jogador`() {
+        fun segue(banco: Banco, quandoMs: Long, indice: Int = 0) = banco.dar(Evento.Progresso(indice, 0.4, 0.4, emptyList()), quandoMs).isNotEmpty()
+
+        // Nos últimos 250 ms do tempo local (a ronda de 60 s começou aos 1000 ms).
+        val noFim = noCircuito()
+        assertTrue(segue(noFim, 61_000 - MARGEM_FINAL_DO_PROGRESS_MS - 1))
+        assertFalse(segue(noFim, 61_000 - MARGEM_FINAL_DO_PROGRESS_MS))
+        assertFalse(segue(noFim, 61_500))
+
+        // Depois de concluir (já seguiu o `circuit_result`).
+        val concluido = noCircuito()
+        concluido.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 9_000, tsMs = 1L), 9_000)
+        assertFalse(segue(concluido, 9_500))
+
+        // Depois de `round_end`, mesmo que a simulação ainda mande uma posição.
+        val acabada = noCircuito()
+        acabada.receber(fimDeCircuito(0, "Ana" to 0), 30_000)
+        assertFalse(segue(acabada, 30_050))
+
+        // De outra ronda, numa ronda de perguntas, ou sem ligação.
+        assertFalse(segue(noCircuito(indice = 1), 5_000, indice = 0))
+        assertFalse(segue(naPergunta(), 5_000))
+        val semLigacao = noCircuito().also { it.daLigacao(EventoLigacao.Falhou(null), 4_000) }
+        assertFalse(segue(semLigacao, 5_000))
+        // Ao religar na mesma ronda, volta a seguir.
+        semLigacao.dar(Evento.HoraDeReligar(1), 5_100)
+        semLigacao.daLigacao(EventoLigacao.Aberta, 5_200)
+        semLigacao.receber(state("active", 0, "Rui" to 0, "Ana" to 0), 5_300)
+        assertTrue(segue(semLigacao, 5_400))
+    }
+
+    @Test
     fun `ao concluir a meta - progress final e circuit_result, uma unica vez`() {
         val banco = noCircuito()
         banco.dar(Evento.NosAtivados(0, listOf("e1", "e2")), 9_000)
-        val efeitos = banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, tsMs = 1_796_000_000_000), 12_500)
+        val efeitos = banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 12_500, tsMs = 1_796_000_000_000), 12_500)
         assertEquals(
             listOf(
                 Efeito.PararCircuito,
@@ -534,7 +583,7 @@ class RedutorTest {
         )
         assertTrue(banco.ronda().fase is FaseDaRonda.CircuitoConcluido)
         // Nem uma segunda conclusão nem mais nós mudam o que já seguiu.
-        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L), 13_000))
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 13_000, tsMs = 1L), 13_000))
         assertEquals(emptyList<Efeito>(), banco.dar(Evento.NosAtivados(0, listOf("e1")), 13_000))
         assertEquals(2, banco.ronda().nosAtivados)
 
@@ -549,24 +598,24 @@ class RedutorTest {
         val banco = noCircuito()
         banco.dar(Evento.NosAtivados(0, listOf("e1")), 30_000)
         assertEquals(listOf(Efeito.PararCircuito), banco.dar(Evento.PrazoEsgotado(0), 61_000))
-        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L), 61_100))
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 61_100, tsMs = 1L), 61_100))
         assertTrue(banco.enviadas.isEmpty())
     }
 
     @Test
     fun `conclusoes de outra ronda ou fora de um circuito sao ignoradas`() {
         val circuito = noCircuito(indice = 1)
-        assertEquals(emptyList<Efeito>(), circuito.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L)))
+        assertEquals(emptyList<Efeito>(), circuito.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 0L, tsMs = 1L)))
         assertEquals(emptyList<Efeito>(), circuito.dar(Evento.NosAtivados(0, listOf("e1"))))
         val pergunta = naPergunta()
-        assertEquals(emptyList<Efeito>(), pergunta.dar(Evento.MetaConcluida(0, emptyList(), 0.5, 0.8, 1L)))
+        assertEquals(emptyList<Efeito>(), pergunta.dar(Evento.MetaConcluida(0, emptyList(), 0.5, 0.8, instanteMs = 0L, tsMs = 1L)))
         assertEquals(emptyList<Efeito>(), pergunta.dar(Evento.NosAtivados(0, listOf("e1"))))
     }
 
     @Test
     fun `os pontos de circuito de outra ronda nao entram nesta`() {
         val banco = noCircuito(indice = 1)
-        banco.dar(Evento.MetaConcluida(1, listOf("e1", "e2"), 0.5, 0.8, 1L), 9_000)
+        banco.dar(Evento.MetaConcluida(1, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 9_000, tsMs = 1L), 9_000)
         val antes = banco.estado
         assertEquals(emptyList<Efeito>(), banco.receber("""{"t":"circuit_score","d":{"round_idx":0,"points":200}}"""))
         assertEquals(antes, banco.estado)
@@ -577,7 +626,7 @@ class RedutorTest {
     @Test
     fun `os pontos do circuito que cheguem depois de round_end ainda entram no resultado`() {
         val banco = noCircuito()
-        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L), 59_900)
+        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 59_900, tsMs = 1L), 59_900)
         banco.receber(fimDeCircuito(0, "Ana" to 200))
         banco.receber("""{"t":"circuit_score","d":{"round_idx":0,"points":200}}""")
         assertEquals(200.0, (banco.estadoComo<EstadoJogo.FimDeRonda>().resultado.desfecho as Desfecho.Circuito).pontos!!, 0.0)
@@ -926,7 +975,7 @@ class RedutorTest {
         banco.dar(Evento.NosAtivados(0, listOf("e1", "e2")), 8_000)
         banco.daLigacao(EventoLigacao.Falhou(null), 9_000)
         // O jogador chega à meta enquanto a aplicação tenta religar.
-        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, tsMs = 77L), 10_000)
+        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 10_000, tsMs = 77L), 10_000)
         assertTrue(banco.ronda().fase is FaseDaRonda.CircuitoConcluido)
         banco.dar(Evento.HoraDeReligar(1), 10_500)
         banco.daLigacao(EventoLigacao.Aberta, 10_600)
@@ -961,27 +1010,65 @@ class RedutorTest {
         banco.dar(Evento.HoraDeReligar(1), 10_000)
         banco.daLigacao(EventoLigacao.Aberta, 10_100) // o join já seguiu pela ligação nova
         // A meta é concluída neste intervalo: ainda não se envia nada, apesar de haver ligação.
-        assertEquals(listOf<Efeito>(Efeito.PararCircuito), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, tsMs = 77L), 10_200))
+        assertEquals(listOf<Efeito>(Efeito.PararCircuito), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 10_200, tsMs = 77L), 10_200))
         banco.receber(state("active", 0, "Rui" to 0, "Ana" to 0), 10_300)
         assertEquals(1, banco.enviadas.count { it.contains("\"circuit_result\"") })
         assertEquals(1, banco.enviadas.count { it.contains("\"done\":true") })
-        // Uma segunda quebra antes de `circuit_score` não o faz seguir terceira vez... nem segunda.
+        // Uma segunda quebra antes de `circuit_score`: como não há confirmação, volta a seguir uma vez...
         banco.daLigacao(EventoLigacao.Falhou(null), 11_000)
         banco.dar(Evento.HoraDeReligar(1), 12_000)
         banco.daLigacao(EventoLigacao.Aberta, 12_100)
         banco.receber(state("active", 0, "Rui" to 0, "Ana" to 0), 12_200)
-        assertEquals(1, banco.enviadas.count { it.contains("\"circuit_result\"") })
+        assertEquals(2, banco.enviadas.count { it.contains("\"circuit_result\"") })
+        // ...e só uma: uma terceira quebra já não o repete.
+        banco.daLigacao(EventoLigacao.Falhou(null), 13_000)
+        banco.dar(Evento.HoraDeReligar(1), 14_000)
+        banco.daLigacao(EventoLigacao.Aberta, 14_100)
+        banco.receber(state("active", 0, "Rui" to 0, "Ana" to 0), 14_200)
+        assertEquals(2, banco.enviadas.count { it.contains("\"circuit_result\"") })
+    }
+
+    @Test
+    fun `quem conclui mesmo antes do fim conta, ainda que o aviso do temporizador passe a frente`() {
+        val banco = noCircuito() // começou aos 1000 ms; 60 s de ronda: acaba aos 61 000
+        // O temporizador avisa aos 61 000; a conclusão, feita aos 60 960, só é tratada depois.
+        banco.dar(Evento.PrazoEsgotado(0), 61_000)
+        assertEquals(FaseDaRonda.TempoEsgotado, banco.ronda().fase)
+        val efeitos = banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 60_960, tsMs = 9L), 61_002)
+        assertEquals(1, efeitos.count { it is Efeito.Enviar && it.mensagem.contains("\"circuit_result\"") })
+        // O tempo decorrido é o do instante da conclusão, não o do tratamento.
+        assertTrue(banco.enviadas.last().contains("\"elapsed_ms\":59960"))
+        assertTrue(banco.ronda().fase is FaseDaRonda.CircuitoConcluido)
+    }
+
+    @Test
+    fun `chegar a meta sem ligacao e nunca conseguir enviar nao conta como circuito concluido`() {
+        val banco = noCircuito()
+        banco.dar(Evento.NosAtivados(0, listOf("e1", "e2")), 50_000)
+        banco.daLigacao(EventoLigacao.Falhou(null), 55_000)
+        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 58_000, tsMs = 9L), 58_000)
+        val fase = banco.ronda().fase as FaseDaRonda.CircuitoConcluido
+        assertFalse(fase.enviada)
+        // A ligação só volta depois de o tempo acabar: o resultado já não segue.
+        banco.dar(Evento.PrazoEsgotado(0), 61_000)
+        banco.dar(Evento.HoraDeReligar(1), 62_000)
+        banco.daLigacao(EventoLigacao.Aberta, 62_100)
+        banco.receber(state("active", 0, "Rui" to 0, "Ana" to 0), 62_200)
+        assertTrue(banco.enviadas.none { it.contains("circuit_result") })
+        banco.receber(fimDeCircuito(0, "Rui" to 200, "Ana" to 20), 62_300)
+        // O ecrã não diz «Circuito concluído»: o servidor nunca soube.
+        assertEquals(Desfecho.Circuito(concluido = false, pontos = null, nosAtivados = 2, totalDeNos = 2), banco.estadoComo<EstadoJogo.FimDeRonda>().resultado.desfecho)
     }
 
     @Test
     fun `a meta concluida depois do prazo local ja nao e enviada, mesmo antes do aviso do temporizador`() {
         val banco = noCircuito() // começou aos 1000 ms; 60 s de ronda
-        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L), 61_000))
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 61_000, tsMs = 1L), 61_000))
         assertEquals(FaseDaRonda.AJogar, banco.ronda().fase)
         assertTrue(banco.enviadas.isEmpty())
         // Um instante antes ainda vai.
         val aTempo = noCircuito()
-        aTempo.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L), 60_999)
+        aTempo.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 60_999, tsMs = 1L), 60_999)
         assertEquals(1, aTempo.enviadas.count { it.contains("\"circuit_result\"") })
     }
 
@@ -1056,9 +1143,9 @@ class RedutorTest {
     @Test
     fun `os pontos de um circuito tambem contam para o aviso de pontos perdidos`() {
         val banco = noCircuito() // primeira ronda: ainda não houve nenhuma classificação
-        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, 1L), 9_000)
+        banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 9_000, tsMs = 1L), 9_000)
         banco.receber("""{"t":"circuit_score","d":{"round_idx":0,"points":200}}""", 9_100)
-        assertEquals(FaseDaRonda.CircuitoConcluido(Conclusao(listOf("e1", "e2"), 0.5, 0.8, 8_000, 1L), confirmada = true), banco.ronda().fase)
+        assertEquals(FaseDaRonda.CircuitoConcluido(Conclusao(listOf("e1", "e2"), 0.5, 0.8, 8_000, 1L), enviada = true, confirmada = true), banco.ronda().fase)
         banco.daLigacao(EventoLigacao.Falhou(null), 10_000)
         banco.dar(Evento.HoraDeReligar(1), 11_000)
         banco.daLigacao(EventoLigacao.Aberta, 11_100)

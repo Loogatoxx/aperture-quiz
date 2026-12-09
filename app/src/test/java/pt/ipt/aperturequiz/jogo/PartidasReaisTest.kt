@@ -179,7 +179,7 @@ class PartidasReaisTest {
                     val ts = campo(passo.texto, "ts").jsonPrimitive.content.toLong()
                     val todos = (ronda.desafio as DesafioCircuito).nos.map { it.id }
                     val antes = b.enviadas.size
-                    val efeitos = b.dar(Evento.MetaConcluida(ronda.indice, todos, x, y, ts))
+                    val efeitos = b.dar(Evento.MetaConcluida(ronda.indice, todos, x, y, instanteMs = b.agoraMs, tsMs = ts))
                     ultimosAtivos = emptyList()
                     // Primeiro o último progress, com done a true; depois o circuit_result, uma única vez.
                     val novas = b.enviadas.drop(antes)
@@ -191,7 +191,7 @@ class PartidasReaisTest {
                     val semTempo = Regex(""""elapsed_ms":\d+""")
                     assertEquals(passo.texto.replace(semTempo, ""), novas[1].replace(semTempo, ""))
                     // Uma segunda conclusão não volta a enviar nada.
-                    b.dar(Evento.MetaConcluida(ronda.indice, todos, x, y, ts))
+                    b.dar(Evento.MetaConcluida(ronda.indice, todos, x, y, instanteMs = b.agoraMs, tsMs = ts))
                     assertEquals(antes + 2, b.enviadas.size)
                 }
                 "answer" -> b.dar(Evento.EscolherOpcao(campo(passo.texto!!, "answer").jsonPrimitive.content))
@@ -210,7 +210,7 @@ class PartidasReaisTest {
         val fimDaPrimeira = passos.indexOfFirst { it.t == "round_end" }
         repetir(banco, passos.take(fimDaPrimeira)) { b, passo ->
             val ronda = (b.estado as? EstadoJogo.EmRonda)?.ronda ?: return@repetir
-            if (passo.t == "circuit_result") b.dar(Evento.MetaConcluida(ronda.indice, listOf("e1", "e2", "e3"), 0.85, 0.8, 1L))
+            if (passo.t == "circuit_result") b.dar(Evento.MetaConcluida(ronda.indice, listOf("e1", "e2", "e3"), 0.85, 0.8, instanteMs = b.agoraMs, tsMs = 1L))
         }
         // circuit_score traz os pontos da ronda; a aplicação só os guarda.
         val ronda = banco.estadoComo<EstadoJogo.EmRonda>().ronda
@@ -342,7 +342,7 @@ class PartidasReaisTest {
                             }
                         }
                         "circuit_result" -> {
-                            banco.dar(Evento.MetaConcluida(ronda.indice, listOf("e1", "e2", "e3"), 0.75, 0.8, 1L))
+                            banco.dar(Evento.MetaConcluida(ronda.indice, listOf("e1", "e2", "e3"), 0.75, 0.8, instanteMs = banco.agoraMs, tsMs = 1L))
                             ativos = emptyList()
                         }
                         "answer" -> banco.dar(Evento.EscolherOpcao(campo(passo.texto!!, "answer").jsonPrimitive.content))

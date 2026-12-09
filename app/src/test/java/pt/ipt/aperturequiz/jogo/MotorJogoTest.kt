@@ -385,10 +385,34 @@ class MotorJogoTest {
         cena.entrarNoLobby()
         cena.chega(CIRCUITO)
         assertEquals(listOf("parar", "iniciar 0"), cena.circuito.ordens)
-        cena.dar(Evento.MetaConcluida(0, listOf("e1"), 0.5, 0.8, tsMs = 5L))
+        cena.dar(Evento.MetaConcluida(0, listOf("e1"), 0.5, 0.8, instanteMs = 0L, tsMs = 5L))
         assertEquals("parar", cena.circuito.ordens.last())
         assertEquals(3, cena.ligacao.enviadas.size) // join, progress final e circuit_result
         assertTrue(cena.ligacao.enviadas[2].contains(""""activated":1"""))
+    }
+
+    @Test
+    fun `as posicoes do circuito nunca saem a mais de 15 por segundo, peca quem pedir`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.chega(CIRCUITO)
+        val instantes = mutableListOf<Long>()
+        // Uma simulação com pressa pede um envio de 10 em 10 ms durante três segundos.
+        repeat(300) {
+            val antes = cena.ligacao.enviadas.size
+            cena.dar(Evento.Progresso(0, 0.4, 0.4, emptyList()))
+            if (cena.ligacao.enviadas.size > antes) instantes += testScheduler.currentTime
+            cena.passam(10)
+        }
+        val intervalos = instantes.zipWithNext { a, b -> b - a }
+        assertTrue(intervalos.min() >= INTERVALO_MINIMO_ENTRE_PROGRESS_MS)
+        for (inicio in instantes) assertTrue(instantes.count { it >= inicio && it < inicio + 1_000 } <= 15)
+        // E saíram mesmo: pelo menos dez por segundo, como pede o enunciado.
+        assertTrue(instantes.size >= 30)
+        // A conclusão não fica à espera do intervalo: segue logo, com o último progress.
+        val antes = cena.ligacao.enviadas.size
+        cena.dar(Evento.MetaConcluida(0, listOf("e1"), 0.5, 0.8, instanteMs = testScheduler.currentTime, tsMs = 5L))
+        assertEquals(antes + 2, cena.ligacao.enviadas.size)
     }
 
     @Test

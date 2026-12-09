@@ -59,11 +59,17 @@ sealed interface Evento {
 
     // ---- O circuito
 
+    /** Onde está a esfera neste instante. Chega várias vezes por segundo, ao ritmo do `progress`. */
+    data class Progresso(val indiceDaRonda: Int, val x: Double, val y: Double, val ativos: List<String>) : Evento
+
     /** A esfera ativou mais um nó. `ativos` são os `id` já ativados, por ordem. */
     data class NosAtivados(val indiceDaRonda: Int, val ativos: List<String>) : Evento
 
-    /** A esfera cumpriu a permanência na meta, com todos os nós ativos. `tsMs` é a hora do relógio de parede. */
-    data class MetaConcluida(val indiceDaRonda: Int, val ativos: List<String>, val x: Double, val y: Double, val tsMs: Long) : Evento
+    /**
+     * A esfera cumpriu a permanência na meta, com todos os nós ativos. `instanteMs` é o momento em
+     * que isso aconteceu (relógio monotónico, o mesmo do jogo) e `tsMs` a hora do relógio de parede.
+     */
+    data class MetaConcluida(val indiceDaRonda: Int, val ativos: List<String>, val x: Double, val y: Double, val instanteMs: Long, val tsMs: Long) : Evento
 }
 
 /** O que a aplicação tem de fazer em consequência de uma transição. Quem os executa é o MotorJogo. */
@@ -77,6 +83,12 @@ sealed interface Efeito {
 
     /** Enviar uma mensagem (já em JSON) pela ligação atual. Sem ligação, não segue. */
     data class Enviar(val mensagem: String) : Efeito
+
+    /**
+     * Enviar um `progress` de rotina, a não ser que o anterior tenha seguido há menos tempo do que o
+     * intervalo mínimo. É assim que o ritmo nunca passa de 15 por segundo, peça quem pedir.
+     */
+    data class EnviarPosicao(val mensagem: String) : Efeito
 
     /** Fecho voluntário, com o código 1000. */
     data object FecharLigacao : Efeito

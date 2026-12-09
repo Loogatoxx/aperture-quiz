@@ -32,6 +32,16 @@ fun esperaAntesDeReligar(tentativa: Int): Long = 1000L shl (tentativa - 1).coerc
 /** Quanto se espera, depois de pedir uma ligação, até o servidor confirmar a entrada com `state`. */
 const val PRAZO_DE_ENTRADA_MS: Long = 15_000
 
+/**
+ * Tempo mínimo entre dois `progress` de rotina. O enunciado pede 10 a 15 por segundo: com 67 ms de
+ * intervalo mínimo nunca se passa de 15, aconteça o que acontecer ao ritmo de quem os pede. Quem
+ * aplica este limite é o motor, no momento do envio.
+ */
+const val INTERVALO_MINIMO_ENTRE_PROGRESS_MS: Long = 67
+
+/** Nos últimos instantes da ronda já não se envia `progress`: chegaria depois de o servidor a fechar. */
+const val MARGEM_FINAL_DO_PROGRESS_MS: Long = 250
+
 /** Quanto se espera por `round_start` depois de o servidor aceitar o arranque, antes de devolver o botão. */
 const val PRAZO_DE_ARRANQUE_MS: Long = 5_000
 
@@ -266,7 +276,7 @@ private fun naSala(estado: EstadoJogo, sala: Sala, evento: Evento, agoraMs: Long
         Evento.PrazoDeArranqueEsgotado ->
             if (estado is EstadoJogo.NoLobby && estado.aArrancar) Transicao(estado.copy(aArrancar = false)) else Transicao(estado)
 
-        is Evento.EscolherOpcao, is Evento.PrazoEsgotado, is Evento.NosAtivados, is Evento.MetaConcluida ->
+        is Evento.EscolherOpcao, is Evento.PrazoEsgotado, is Evento.Progresso, is Evento.NosAtivados, is Evento.MetaConcluida ->
             if (estado is EstadoJogo.EmRonda) naRonda(estado, evento, agoraMs) else Transicao(estado)
 
         else -> Transicao(estado)
@@ -415,7 +425,8 @@ private fun desfecho(ronda: RondaEmCurso, certa: OpcaoCerta): Desfecho = when (v
     }
     is DesafioCircuito ->
         Desfecho.Circuito(
-            concluido = ronda.fase is FaseDaRonda.CircuitoConcluido,
+            // Só conta como concluído se o resultado chegou a seguir para o servidor.
+            concluido = (ronda.fase as? FaseDaRonda.CircuitoConcluido)?.enviada == true,
             pontos = ronda.pontosDoCircuito,
             nosAtivados = ronda.nosAtivados,
             totalDeNos = desafio.nos.size,
@@ -451,6 +462,20 @@ private fun naRonda(estado: EstadoJogo.EmRonda, evento: Evento, agoraMs: Long): 
                 Transicao(estado)
             }
 
+        is Evento.Progresso -> {
+            // A posição só segue enquanto a ronda está aberta para este jogador: depois de concluir,
+            // depois de `round_end` (o estado já não é este) ou nos últimos instantes, não.
+            val aindaDaTempo = ronda.prazoMs == null || agoraMs < ronda.prazoMs - MARGEM_FINAL_DO_PROGRESS_MS
+            val segue = evento.indiceDaRonda == ronda.indice && ronda.fase == FaseDaRonda.AJogar && ronda.desafio is DesafioCircuito &&
+                estado.sala.religacao == null && aindaDaTempo
+            if (segue) {
+                // O estado não muda (o ecrã não tem nada para redesenhar): só sai o pedido de envio.
+                Transicao(estado, listOf(Efeito.EnviarPosicao(MensagensCliente.progress(ronda.indice, evento.x, evento.y, evento.ativos, concluido = false))))
+            } else {
+                Transicao(estado)
+            }
+        }
+
         is Evento.NosAtivados ->
             if (evento.indiceDaRonda == ronda.indice && ronda.fase == FaseDaRonda.AJogar && ronda.desafio is DesafioCircuito) {
                 Transicao(estado.copy(ronda = ronda.copy(nosAtivados = evento.ativos.size)))
@@ -458,19 +483,25 @@ private fun naRonda(estado: EstadoJogo.EmRonda, evento: Evento, agoraMs: Long): 
                 Transicao(estado)
             }
 
-        is Evento.MetaConcluida ->
-            if (evento.indiceDaRonda != ronda.indice || ronda.fase != FaseDaRonda.AJogar || ronda.desafio !is DesafioCircuito || !aTempo) {
+        is Evento.MetaConcluida -> {
+            // Conta o instante em que a esfera cumpriu a meta, não aquele em que o aviso foi tratado:
+            // quem conclui a 40 ms do fim concluiu dentro do tempo, mesmo que o aviso do
+            // temporizador tenha passado à frente na fila.
+            val concluiuATempo = ronda.prazoMs == null || evento.instanteMs < ronda.prazoMs
+            val podeConcluir = ronda.fase == FaseDaRonda.AJogar || ronda.fase == FaseDaRonda.TempoEsgotado
+            if (evento.indiceDaRonda != ronda.indice || !podeConcluir || ronda.desafio !is DesafioCircuito || !concluiuATempo) {
                 Transicao(estado) // o resultado do circuito envia-se uma única vez, e só dentro do tempo
             } else {
-                val conclusao = Conclusao(evento.ativos, evento.x, evento.y, decorridoMs = (agoraMs - ronda.inicioMs).coerceAtLeast(0), tsMs = evento.tsMs)
+                val conclusao = Conclusao(evento.ativos, evento.x, evento.y, decorridoMs = (evento.instanteMs - ronda.inicioMs).coerceAtLeast(0), tsMs = evento.tsMs)
                 // A meio de uma religação não se envia nada, mesmo que a ligação nova já esteja
                 // aberta: o resultado segue uma única vez, quando o servidor confirmar a reentrada.
-                val envios = if (estado.sala.religacao == null) enviosDaConclusao(ronda.indice, conclusao) else emptyList()
+                val ligado = estado.sala.religacao == null
                 Transicao(
-                    estado.copy(ronda = ronda.copy(fase = FaseDaRonda.CircuitoConcluido(conclusao), nosAtivados = evento.ativos.size)),
-                    listOf(Efeito.PararCircuito) + envios,
+                    estado.copy(ronda = ronda.copy(fase = FaseDaRonda.CircuitoConcluido(conclusao, enviada = ligado), nosAtivados = evento.ativos.size)),
+                    listOf(Efeito.PararCircuito) + if (ligado) enviosDaConclusao(ronda.indice, conclusao) else emptyList(),
                 )
             }
+        }
 
         else -> Transicao(estado)
     }
@@ -614,12 +645,12 @@ private fun porConfirmar(ronda: RondaEmCurso): Pair<FaseDaRonda, List<Efeito>> =
         } else {
             fase to emptyList()
         }
-    is FaseDaRonda.CircuitoConcluido ->
-        if (!fase.confirmada && !fase.reenviada) {
-            fase.copy(reenviada = true) to enviosDaConclusao(ronda.indice, fase.conclusao)
-        } else {
-            fase to emptyList()
-        }
+    is FaseDaRonda.CircuitoConcluido -> when {
+        // Chegou à meta sem ligação: o resultado segue agora, pela primeira vez.
+        !fase.enviada -> fase.copy(enviada = true) to enviosDaConclusao(ronda.indice, fase.conclusao)
+        !fase.confirmada && !fase.reenviada -> fase.copy(reenviada = true) to enviosDaConclusao(ronda.indice, fase.conclusao)
+        else -> fase to emptyList()
+    }
     FaseDaRonda.AJogar, FaseDaRonda.TempoEsgotado -> fase to emptyList()
 }
 

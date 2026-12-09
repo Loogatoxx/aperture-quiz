@@ -83,10 +83,16 @@ sealed interface FaseDaRonda {
     data class RespostaEnviada(val idDaOpcao: String, val envio: Envio = Envio.ENVIADA, val reenviada: Boolean = false) : FaseDaRonda
 
     /**
-     * Concluiu o circuito. `confirmada` passa a `true` quando o servidor responde com
+     * Chegou à meta. `enviada` diz se o resultado já seguiu para o servidor (não segue enquanto a
+     * ligação estiver caída); `confirmada` passa a `true` quando o servidor responde com
      * `circuit_score`; `reenviada` diz se o resultado já voltou a seguir depois de uma quebra.
      */
-    data class CircuitoConcluido(val conclusao: Conclusao, val confirmada: Boolean = false, val reenviada: Boolean = false) : FaseDaRonda
+    data class CircuitoConcluido(
+        val conclusao: Conclusao,
+        val enviada: Boolean = true,
+        val confirmada: Boolean = false,
+        val reenviada: Boolean = false,
+    ) : FaseDaRonda
 
     /** O tempo local acabou sem resposta: a interação fica bloqueada até chegar `round_end`. */
     data object TempoEsgotado : FaseDaRonda

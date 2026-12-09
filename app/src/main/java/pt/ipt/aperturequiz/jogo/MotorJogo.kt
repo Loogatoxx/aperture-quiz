@@ -83,6 +83,9 @@ class MotorJogo(
     private var religacao: Job? = null
     private val pedidosEmCurso = mutableListOf<Job>()
 
+    /** Instante em que seguiu o último `progress` de rotina, para respeitar o intervalo mínimo. */
+    private var ultimaPosicaoMs: Long? = null
+
     init {
         ambito.launch {
             for (entrada in fila) tratar(entrada)
@@ -148,6 +151,14 @@ class MotorJogo(
                 }
             }
             is Efeito.Enviar -> ligacao.get()?.enviar(efeito.mensagem)
+            is Efeito.EnviarPosicao -> {
+                val agora = relogio()
+                val ultima = ultimaPosicaoMs
+                if (ultima == null || agora - ultima >= INTERVALO_MINIMO_ENTRE_PROGRESS_MS) {
+                    ultimaPosicaoMs = agora
+                    ligacao.get()?.enviar(efeito.mensagem)
+                }
+            }
             Efeito.FecharLigacao -> {
                 ligacao.getAndSet(null)?.fechar()
                 esquecerLigacao()
@@ -194,7 +205,11 @@ class MotorJogo(
 
             is Efeito.Avisar -> filaDeAvisos.trySend(efeito.aviso)
 
-            is Efeito.IniciarCircuito -> circuito?.iniciar(efeito.ronda)
+            is Efeito.IniciarCircuito -> {
+                circuito?.iniciar(efeito.ronda)
+                // Se a aplicação fechou neste preciso instante, o circuito (e o sensor) não ficam ligados.
+                if (encerrado) circuito?.parar()
+            }
             Efeito.PararCircuito -> circuito?.parar()
         }
     }
