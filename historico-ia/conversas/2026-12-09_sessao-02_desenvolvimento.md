@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 17:20
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 20:14
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 2, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 4, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -1035,3 +1035,399 @@ A etapa E5 está publicada (`228ebaf..c988842`). Arranco a E6: lanço a geraçã
 > *Ação (Bash): Escreve a página dos cinco critérios de avaliação (o que está verificado e como), corre os testes e o lint e vê as imagens*
 
 > *Ação (Bash): Completa o registo (histórico, diário, transcrição), publica os documentos e o registo de IA, e deixa o código da E6 por publicar até ser visto no telemóvel*
+
+> *Ação (Bash): Para os processos auxiliares, vê o estado da geração de imagens, do telemóvel e do disco, e guarda três capturas para mostrar ao Carlos*
+
+> *Ficheiro enviado à equipa: `rascunhos/capturas-e5/circuito_concluido.png`, `rascunhos/capturas-e5/inicio_tema_claro.png`, `rascunhos/capturas-e5/inicio_tema_escuro.png` — Capturas do Honor: o circuito concluído à mão (antes das imagens geradas) e o ecrã inicial nas duas paletas novas.*
+
+> *Caixa de seguimento — resumo: As etapas E3, E4 e E5 estão publicadas e revistas: joga-se uma partida com perguntas e circuito no Honor. A E6 vai a meio e o código dela não foi publicado, porque o Honor foi desligado do Mac antes de eu ver a arena com as imagens. O nível «Sensores» ainda não foi jogado no servidor real. | pergunta: Voltas a ligar o Honor ao Mac por USB?*
+
+**E3, E4 e E5 publicadas e revistas (`b862f1c..c988842`, em `main` de `Loogatoxx/aperture-quiz`); a E6 vai a meio e o código dela ainda não foi publicado.**
+
+Joga-se uma partida no Honor com os dois tipos de ronda: criar ou entrar numa sala, lobby, perguntas, Circuito de Energia por inclinação, resultados e pódio. Passam 212 testes unitários e o lint não tem erros.
+
+#### O que foi verificado e onde
+
+| O quê | Onde | Resultado |
+|---|---|---|
+| Partida de escolha múltipla | Honor, servidor real (nível «Fundamentos», sala criada no telemóvel) | Uma certa, uma errada, a ronda `true_false` como «Tipo não suportado nesta versão», pódio, saída pelo botão |
+| Circuito de Energia | Honor, servidor de ensaio local | Alguém pegou no telemóvel e jogou-o: três nós pela ordem, meta, um único `circuit_result`, 200 pontos |
+| Ritmo do `progress` | Honor, servidor de ensaio | 12,3 por segundo, nunca mais de 13 num segundo (o enunciado pede 10 a 15) |
+| Erros e rede má | Honor, servidor de ensaio | Código de criação inválido, sala inexistente, sessão terminada; numa quebra de rede provocada, religou e avisou que os pontos tinham ido a zero |
+| Circuito no servidor real | — | **Por fazer**: precisa de alguém a inclinar o telemóvel |
+
+O que está verificado para cada um dos cinco critérios de avaliação ficou em [docs/criterios.md](docs/criterios.md).
+
+#### O que as revisões e o telemóvel apanharam
+
+O Codex estava sem quota, por isso as três revisões foram do Antigravity; corrigi os achados e acrescentei testes.
+
+- **E2/E3 (15 achados, 2 altos):** um fecho do servidor sem código era tratado como falha. O sinal de vida de 5 em 5 segundos podia levar a própria aplicação a cortar a ligação, e quem a perde fica sem pontos; passou a 15.
+- **E4 (17 achados, 4 altos):** o resultado de um circuito podia seguir duas vezes a meio de uma religação, e o botão «Começar Jogo» podia ficar preso.
+- **E5 (15 achados, 3 altos):** um circuito concluído no último instante podia perder-se, e a aplicação continuava a ler o sensor em segundo plano.
+- **Só o telemóvel mostrou:**
+  - o campo do código da sala perdia letras ao escrever um espaço ou um hífen;
+  - o gestor de palavras-passe oferecia-se para guardar o código de criação;
+  - voltar à aplicação pelo ícone abria um segundo ecrã inicial por cima do jogo.
+
+#### Etapa E6: onde ficou
+
+- **Feito e visto no Honor:** as duas paletas (papel e céu noturno) com o contraste medido por um teste, a tipografia e as formas. Enviei-te três capturas.
+- **Feito mas não visto no telemóvel:** as peças do circuito como imagens geradas, pintadas com a cor do tema. O Honor foi desligado do Mac a meio, por isso não publiquei esta parte; está na pasta de trabalho.
+- **Imagens:** o primeiro lote trouxe cinco das seis peças do circuito; a meta aberta ficou por gerar porque a ferramenta de imagens do Antigravity esgotou a quota. O lote dos ícones está a correr em segundo plano; os das ilustrações e dos fundos vêm a seguir.
+
+#### Precisas de saber
+
+- **Deixei o Honor em modo escuro forçado.** Mudei-o por `adb` para tirar a captura e ele foi desligado antes de eu o repor. Reponho quando voltar a estar ligado, ou mudas tu nas definições do ecrã.
+- **O código de criação apareceu na saída de um comando meu**, ao ler os critérios de avaliação no enunciado. Não foi escrito em nenhum ficheiro, pedido ou commit, e a transcrição exportada não inclui saídas de comandos.
+- **O disco chegou a 4,5 GB livres** (limite combinado: 5 GB) e voltou a 9,9 GB. A causa é a memória de troca do macOS (cerca de 10 GB usados), não o projeto. Fechar aplicações antes da etapa do som ajuda: o Audio Studio ocupa vários gigabytes.
+
+#### O que preciso de ti
+
+1. **Ligar outra vez o Honor por USB**, para eu ver a arena com as imagens e publicar a E6.
+2. **Jogar o nível «Sensores» no servidor real** e dizer-me se a esfera está fácil de controlar; a sensibilidade afina-se em `jogo/circuito/Fisica.kt`. O telemóvel segura-se deitado, como um tabuleiro.
+3. **Letras:** fico com as do Android, ou autorizas-me a descarregar duas letras de licença livre para os títulos?
+4. **Avisar o docente** de que `GET /api/sessions/{code}/results` responde 500. Texto sugerido: «Professor, no servidor do Quiz Arena o endereço `GET /api/sessions/{código}/results` respondeu sempre 500 nas nossas salas de teste, mesmo com o jogo terminado. A nossa aplicação recorre a `GET /api/sessions/{código}`, mas fica o aviso.»
+
+Voltas a ligar o Honor ao Mac por USB: «Já liguei» ou «Mais logo»?
+
+🎯 Próxima etapa: acabar a E6 — ver a arena com as imagens no Honor, gerar o que falta (meta aberta, ícones, ilustrações, fundos, ícone da aplicação), pô-lo nos ecrãs, rever e publicar.
+⚡ Potência recomendada para a próxima etapa: Élevé - é sobretudo integração de imagens e afinação visual nos dois temas; as regras do jogo já estão fechadas e testadas.
+
+---
+
+## Prompt 4 — Carlos — 17:21
+
+> Mon téléphone n est plus connecté tu ne pourras plus utiliser adb pour l instant pend le en compte
+
+**Tradução (PT):**
+
+> O meu telemóvel já não está ligado: por agora não vais poder usar o adb, tem isso em conta.
+
+### Resposta do Claude — 17:21
+
+> *Plano apresentado — Passos: Registar o pedido e ver as imagens já geradas; E6 sem telemóvel: pôr esfera, ícones, ilustrações e fundos nos ecrãs; E6: revisão pelo Codex e correções; E6: publicar com a lista do que falta ver no telemóvel; E9 adiantada: README final sem depender do telemóvel; E7: som e música (precisa de memória livre e de ouvidos); E8: casos de erro no telemóvel (quando voltar a estar ligado).*
+
+> *Ação (Bash): Vê em que ponto está a geração das imagens, a quota do Antigravity e o que há por publicar*
+
+> *Ação (Bash): Regista o novo pedido do Carlos (com tradução) e mede as duas imagens novas*
+
+> *Leitura de ficheiro: `esfera.jpg`*
+
+> *Leitura de ficheiro: `visor.jpg`*
+
+> *Ação (Bash): Faz uma maquete da arena fora do telemóvel, com as imagens geradas e a mesma geometria da aplicação, nas duas paletas*
+
+> *Leitura de ficheiro: `maquete_claro_p.png`*
+
+> *Leitura de ficheiro: `maquete_escuro_p.png`*
+
+> *Ação (Bash): Põe a esfera como imagem na arena, corta as linhas à borda dos nós, ajusta o visor e compila*
+
+> *Ação (Bash): Separa o formulário do ecrã inicial do ViewModel, para os ecrãs se poderem pré-visualizar sem telemóvel*
+
+> *Ação (Bash): Acaba de separar o ecrã inicial do ViewModel e compila*
+
+> *Ação (Bash): Escreve pré-visualizações de todos os ecrãs nos dois temas (para se verem no Android Studio sem telemóvel) e verifica a construção*
+
+> *Carregamento de ferramentas adicionais da aplicação.*
+
+> *Ação: WebSearch*
+
+> *Ação (Bash): Prepara, numa cópia fora do repositório, a ferramenta que desenha os ecrãs sem telemóvel a partir das pré-visualizações*
+
+> *Ação (Bash): Desenha os ecrãs sem telemóvel, a partir das pré-visualizações (primeira tentativa)*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Consegui gerar os 16 ecrãs nos dois temas, sem telemóvel, com uma ferramenta do Android numa cópia fora do repositório; vou conferi-los a seguir.
+
+> *Ação (Bash): Prepara versões reduzidas das imagens dos ecrãs para as ver*
+
+> *Leitura de ficheiro: `CircuitoAMeio_Light.png`*
+
+> *Leitura de ficheiro: `CircuitoConcluido_Dark.png`*
+
+> *Leitura de ficheiro: `InicioCriarSalaComAviso_Light.png`*
+
+> *Leitura de ficheiro: `PerguntaRespondida_Dark.png`*
+
+> *Leitura de ficheiro: `LobbyDeQuemCriou_Light.png`*
+
+> *Leitura de ficheiro: `FimDeRondaCerta_Dark.png`*
+
+> *Ação (Bash): Vê em que ponto está a geração dos ícones*
+
+> *Ação (Bash): Pede ao Codex a imagem que faltava (a meta aberta), com a meta fechada em anexo como referência de estilo*
+
+> *Ação (Bash): Afina quatro pormenores visuais (número do alvo, barra do tempo, seletor, opções bloqueadas) e volta a desenhar os ecrãs sem telemóvel*
+
+> *Leitura de ficheiro: `CircuitoAMeio_Dark.png`*
+
+> *Ação (Bash): Põe o número de cada nó do lado virado para o centro da arena e volta a desenhar os ecrãs*
+
+> *Leitura de ficheiro: `CircuitoAMeio_Light.png`*
+
+> *Ação (Bash): Mede os ícones gerados e junta-os numa folha de contacto para os ver de uma vez*
+
+> *Leitura de ficheiro: `icones.png`*
+
+> *Ação (Bash): Põe os ícones gerados nos ecrãs (lista de jogadores, veredicto da ronda, botões de sair) e compila*
+
+> *Ação (Bash): Confere a imagem da meta aberta gerada pelo Codex e compara as medidas com a meta fechada*
+
+> *Leitura de ficheiro: `meta_aberta.jpg`*
+
+> *Ação (Bash): Põe a meta aberta na arena e volta a desenhar os ecrãs sem telemóvel*
+
+> *Leitura de ficheiro: `CircuitoConcluido_Light.png`*
+
+> *Leitura de ficheiro: `FimDeRondaErrada_Light.png`*
+
+> *Ação (Bash): Vê o estado da geração das ilustrações e corre a construção, os testes e o lint com o que já está integrado*
+
+> *Ação (Bash): Tira dos recursos os dois ícones de som (só entram na etapa do som) e espera pelo lote das ilustrações*
+
+> *Ação (Bash): Mede as ilustrações e o ícone da aplicação e junta-os numa folha para os ver, pintados com as cores dos dois temas*
+
+> *Leitura de ficheiro: `ilustracoes.png`*
+
+> *Ação (Bash): Vê como está feito o ícone provisório da aplicação e as cores do arranque*
+
+> *Ação (Bash): Põe as ilustrações nos ecrãs (entrada, espera, pódio) e o ícone final da aplicação, e volta a desenhar os ecrãs*
+
+> *Leitura de ficheiro: `InicioComCodigo_Light.png`*
+
+> *Leitura de ficheiro: `PodioFinal_Dark.png`*
+
+> *Ação (Bash): Vê em que ponto está a geração dos fundos*
+
+> *Ação (Bash): Espera pelo lote dos fundos*
+
+> *Ação (Bash): Lê a resposta do lote dos fundos e prepara os dois fundos recebidos para os ver*
+
+> *Leitura de ficheiro: `fundo_papel.jpg`*
+
+> *Leitura de ficheiro: `arena_papel.jpg`*
+
+> *Ação (Bash): Extrai dos dois fundos gerados só o traço, como imagem a uma cor com transparência, para servir os dois temas*
+
+> *Ação (Bash): Põe o padrão de órbitas por trás de todos os ecrãs e a carta celeste no chão da arena, pintados com a cor do tema, e volta a desenhar os ecrãs*
+
+> *Leitura de ficheiro: `CircuitoAMeio_Light.png`*
+
+> *Leitura de ficheiro: `LobbyDeQuemCriou_Dark.png`*
+
+> *Ação (Bash): Corrige a cor do texto sobre o fundo novo (no tema escuro ficava preta) e volta a desenhar os ecrãs*
+
+> *Leitura de ficheiro: `LobbyDeQuemCriou_Dark.png`*
+
+> *Leitura de ficheiro: `CircuitoAMeio_Dark.png`*
+
+> *Ação (Bash): Corre a construção, os testes e o lint com a etapa E6 integrada e guarda seis imagens dos ecrãs para a revisão*
+
+> *Ação (Bash): Pede ao Codex a revisão da etapa E6 (código e aspeto), com seis imagens dos ecrãs em anexo*
+
+> *Ação (Bash): Vê o registo de gerações e as últimas linhas do índice das bridges*
+
+> *Ação (Bash): Documenta o que ficou na E6: paletas, tipografia, a origem de cada imagem, as decisões e o estado no plano*
+
+> *Ação (Bash): Atualiza o README com o estado da E6, a direção visual e os créditos das imagens*
+
+> *Ação (Bash): Espera pela revisão do Codex à etapa E6*
+
+*Neste ponto a aplicação resumiu automaticamente a conversa anterior, por ter atingido o limite de memória de trabalho do modelo. Esse resumo é escrito pela aplicação para uso do próprio modelo, não pela equipa, por isso não é reproduzido aqui; o que foi dito antes e depois está nesta transcrição.*
+
+### Resposta do Claude — 17:43
+
+A revisão do Codex à E6 chegou: vou lê-la e corrigir o que apanhou.
+
+> *Ação (Bash): Lê a revisão do Codex à etapa E6*
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt`*
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/componentes/Base.kt`*
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/tema/Cores.kt`*
+
+A corrigir os achados da revisão do Codex (1 alto, 5 médios, 5 baixos): primeiro leio o resto do código visado.
+
+> *Ação (Bash): Lê o teste das cores, o tema e o ecrã de topo da aplicação*
+
+> *Ação (Bash): Lê o aviso do ecrã inicial, a lista do lobby, onde cada cor serve de texto, os textos do circuito e a decisão 44*
+
+> *Ação (Bash): Vê os raios reais dos nós nas capturas do servidor e as medidas das imagens do visor e do anel*
+
+> *Ação (Bash): Lê as regras do percurso, o modelo do desafio e os pontos onde o circuito é chamado*
+
+A medir as duas máscaras de fundo (opacidade real do traço) antes de fixar as cores com contraste garantido.
+
+> *Ação (Bash): Mede, nos dois fundos gerados, quão mais escuro do que o papel é o traço*
+
+> *Ação (Bash): Calcula o contraste do texto e das peças em cima das linhas dos fundos, para escolher as cores do traço*
+
+> *Ação (Bash): Refaz a máscara do fundo com o traço mais nítido, reduz as peças do circuito ao tamanho a que são desenhadas e incorpora a margem no ícone da aplicação*
+
+> *Ação (Bash): Reduz as peças do circuito ao tamanho a que são desenhadas e confirma as medidas*
+
+> *Ação (Bash): Mede o comprimento dos braços do visor e até onde chegam as marcas do anel*
+
+> *Ação (Bash): Lê as pré-visualizações do circuito, a chamada do ecrã de ronda e o script que desenha os ecrãs*
+
+> *Ação (Bash): Confere os circuitos reais capturados e os do servidor de ensaio*
+
+> *Ação (Bash): Lê o segundo circuito real (Mundo 2) e os circuitos do servidor de ensaio*
+
+> *Ação (Bash): Acrescenta ao tema as cores do traço dos fundos e os testes de contraste em cima das linhas*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/circuito/Dica.kt`*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/ecras/GeometriaDoCircuito.kt`*
+
+A escrever as correções na arena (geometria do visor, etiquetas dos números, dica para leitor de ecrã, imagens pré-carregadas).
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/componentes/PecasDoCircuito.kt`*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt`*
+
+> *Ação (Bash): Aplica as restantes correções: textos, margens do teclado, fundo com a cor de traço, botão do aviso, criador da sala, ícone e pré-visualizações*
+
+> *Ação (Bash): Acrescenta duas pré-visualizações do circuito real, escreve os testes da dica e da geometria, e compila*
+
+> *Ação (Bash): Simplifica um teste e corre todos os testes unitários*
+
+> *Ação (Bash): Afina a escolha do canto das etiquetas, corrige dois testes e corre a construção, os testes e o lint*
+
+> *Ação (Bash): Volta a desenhar todos os ecrãs, nos dois temas, a partir das pré-visualizações*
+
+A ver os ecrãs redesenhados com as correções (arena primeiro).
+
+> *Leitura de ficheiro: `CircuitoAMeio_Light.png`*
+
+> *Leitura de ficheiro: `CircuitoNaMeta_Dark.png`*
+
+> *Leitura de ficheiro: `CircuitoAComecar_Light.png`*
+
+> *Leitura de ficheiro: `LobbyDeQuemCriou_Light.png`*
+
+> *Leitura de ficheiro: `InicioCriarSalaComAviso_Dark.png`*
+
+> *Leitura de ficheiro: `CircuitoConcluido_Light.png`*
+
+> *Leitura de ficheiro: `InicioComCodigo_Dark.png`*
+
+> *Leitura de ficheiro: `PerguntaRespondida_Light.png`*
+
+> *Ação (Bash): Acrescenta um intervalo mínimo entre dicas e procura imports que deixaram de ser usados*
+
+Os «imports por usar» são falsos alarmes (operadores `by` e `+`). Agora atualizo a documentação com as correções, antes de pedir a segunda verificação.
+
+> *Ação (Bash): Vê onde a documentação fala da etapa E6, de acessibilidade e de funcionalidades*
+
+> *Ação (Bash): Regista as decisões 47 a 50 e atualiza a direção artística, o plano e o README; volta a correr a construção, os testes e o lint*
+
+> *Ação (Bash): Pede ao Codex uma segunda verificação, só das correções, com seis imagens dos ecrãs atualizados*
+
+Enquanto o Codex verifica as correções, preencho o registo de IA (histórico de prompts e diário).
+
+> *Ação (Bash): Lê a entrada em curso do histórico de prompts, o fim do diário e a ficha da conversa*
+
+> *Ação (Bash): Vê como o script de exportação trata os resumos de contexto e os ficheiros de conversa existentes*
+
+> *Ação (Bash): Lê a entrada anterior do histórico de prompts, para manter o mesmo formato*
+
+> *Ação (Bash): Preenche a entrada do Prompt 4 no histórico de prompts e acrescenta o bloco de trabalho ao diário*
+
+> *Ação (Bash): Espera pela segunda verificação do Codex*
+
+A segunda verificação do Codex terminou: vou lê-la.
+
+> *Ação (Bash): Lê a segunda verificação do Codex, sobre as correções*
+
+> *Ação (Bash): Lê a criação do ViewModel e confere a altura de todos os elementos que se tocam*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A segunda verificação resolveu 8 dos 11 pontos e levantou 9 novos, um deles alto (a dica podia ficar presa num rumo antigo). Agora corrijo todos, começando pela dica, com teste em tempo virtual.
+
+> *Ação (Bash): Corrige o ritmo das dicas (deixa de poder ficar presa), protege contra posições inválidas e refaz a escolha dos cantos das etiquetas e a margem da arena*
+
+> *Ação (Bash): Reescreve a arena com as correções da segunda verificação e simplifica o carregador das imagens*
+
+A ligar o carregamento único das imagens ao ViewModel e a acertar os restantes pontos (botões do diálogo, testes).
+
+> *Ação (Bash): Passa o carregamento das imagens para o ViewModel, acerta os botões do diálogo de saída e os testes de contraste da esfera*
+
+> *Ação (Bash): Escreve os testes novos (ritmo das dicas em tempo virtual, margem da arena, etiquetas vizinhas) e corre a construção e os testes*
+
+> *Ação (Bash): Troca o intervalo mínimo por uma regra de estabilidade nas dicas, acerta os testes e corre tudo*
+
+Tudo verde (237 testes). Antes de avançar, confirmo que os testes novos apanham mesmo os erros, repondo-os de propósito um a um.
+
+> *Ação (Bash): Repõe de propósito dez erros, um de cada vez, para confirmar que os testes novos os apanham*
+
+> *Ação (Bash): Lê as passagens da documentação que a segunda verificação apontou*
+
+> *Ação (Bash): Atualiza as decisões 45 e 47 a 50, o guia de estilo, o README, o plano e o registo com a segunda verificação; volta a desenhar os ecrãs*
+
+*A aplicação inseriu aqui um texto automático de contexto (560 caracteres), que não é reproduzido por não ter sido escrito pela equipa nem pelo modelo.*
+
+### Resposta do Claude — 18:22
+
+Limite de utilização quase esgotado: confirmo que tudo compila e passa, e publico já o código e a documentação da E6.
+
+> *Ação (Bash): Confirma construção, testes e lint; faz os commits do código e da documentação da etapa E6 e publica-os*
+
+> *Caixa de seguimento — resumo: Etapa E6 publicada em main (commits a265db6 e f8b6a31): aspeto final nos dois temas, revisto duas vezes pelo Codex, 237 testes a passar. Não foi vista num telemóvel. O registo de IA desta parte está escrito mas ainda sem commit, e a transcrição está por exportar.*
+
+Etapa E6 publicada em `main` (commits `a265db6` e `f8b6a31`), sem telemóvel: a aplicação tem o aspeto final nos dois temas, com 237 testes a passar e lint sem erros. **O limite de utilização foi atingido**, por isso parei aqui.
+
+**O que não foi verificado:** nada disto foi visto num telemóvel. Os ecrãs foram vistos em imagens desenhadas a partir das pré-visualizações (`app/src/debug/java/pt/ipt/aperturequiz/ui/Previsoes.kt`, que tu e o Afonso podem abrir no Android Studio). As últimas correções só foram conferidas pelos testes: redesenhei os ecrãs depois delas, mas não cheguei a olhar para essas imagens.
+
+#### Feito
+
+- **Imagens nos ecrãs:** esfera, meta aberta, ícones, ilustrações, padrão de fundo, carta da arena e ícone da aplicação, todas geradas pelas bridges e pintadas com a cor do tema.
+- **Fundos noturnos:** a quota de imagens do Antigravity esgotou-se antes de os gerar. Em vez de esperar, a aplicação usa só o traço dos fundos em papel e pinta-o com a cor de cada tema.
+- **Revisão pelo Codex, duas vezes:** 11 achados na primeira e 9 na verificação das correções, todos tratados. Os que mais contam:
+  - o texto perdia contraste onde uma linha do fundo lhe passava por trás (2,5 para 1); os fundos passaram a ter cores próprias, mais ténues, com o contraste medido em teste;
+  - com a meta real do primeiro circuito de «Sensores», o visor saía do desenho; a geometria do visor, do anel e dos números foi refeita;
+  - quem usa leitor de ecrã não sabia para onde levar a esfera; há agora uma dica por palavras («Nó 2: inclina para a frente e para a direita.»). Não é um comando: só o acelerómetro move a esfera;
+  - a minha primeira versão dessa dica podia ficar presa num rumo antigo; foi a segunda verificação que o apanhou, e há agora um teste para esse caso.
+- **Testes novos confirmados:** repus dez erros de propósito, um de cada vez, e os testes apanharam os dez.
+
+#### Por fazer
+
+- **Registo de IA por publicar:** o histórico de prompts, o diário e os registos das bridges estão escritos na pasta de trabalho, mas sem commit. Falta exportar a transcrição, ler a parte nova e publicar.
+- **Com um telemóvel ligado:**
+  - ver os dois temas, o ícone e a abertura da aplicação;
+  - ouvir as dicas do circuito com o TalkBack;
+  - confirmar que um aviso aparece por cima do teclado;
+  - repor o modo escuro do Honor, que ficou forçado (`adb shell cmd uimode night no`).
+- **Precisa de mãos:** jogar «Sensores» no servidor real e dizer como está a sensibilidade da esfera.
+
+🎯 Próxima etapa: exportar a transcrição e publicar o registo de IA desta parte; depois, a etapa E7 (som e música).
+⚡ Potência recomendada para a próxima etapa: Moyen - fechar o registo é trabalho mecânico; para a E7 convém subir para Élevé.
+
+---
+
+## Prompt 5 — Carlos — 20:13
+
+> c bon tu peu continuer
+
+**Tradução (PT):**
+
+> Está bem, podes continuar.
+
+*A aplicação inseriu aqui um texto automático de contexto (103 caracteres), que não é reproduzido por não ter sido escrito pela equipa nem pelo modelo.*
+
+### Resposta do Claude — 20:13
+
+> *Plano apresentado — Passos: Registar o pedido e ver os ecrãs redesenhados; Publicar o registo de IA da etapa E6; E7: gerar som e música; E7: integrar o som e o botão de som; E7: revisão por outra ferramenta e publicar; E9 adiantada: README final e critérios; E8: casos de erro no telemóvel.*
+
+> *Ação (Bash): Vê a hora, se o telemóvel voltou a estar ligado, o estado do repositório e o espaço em disco*
+
+> *Leitura de ficheiro: `CircuitoConcluido_Dark.png`*
+
+> *Leitura de ficheiro: `CircuitoAMeio_Light.png`*
+
+> *Ação (Bash): Regista o novo pedido, atualiza a ficha e exporta a transcrição da sessão*

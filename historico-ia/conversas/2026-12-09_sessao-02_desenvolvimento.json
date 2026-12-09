@@ -7,7 +7,9 @@
     "1": "Claude (sessão 01), a pedido do Carlos"
   },
   "traducoes": {
-    "2": "Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9."
+    "2": "Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9.",
+    "4": "O meu telemóvel já não está ligado: por agora não vais poder usar o adb, tem isso em conta.",
+    "5": "Está bem, podes continuar."
   },
   "resumos_injetados": {}
 }

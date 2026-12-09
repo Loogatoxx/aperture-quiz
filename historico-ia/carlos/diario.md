@@ -246,3 +246,35 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - Voltar a ligar o Honor e ver a arena com as imagens nos dois temas.
 - Gerar o que falta (meta aberta, esfera, ícones, ilustrações, fundos, ícone da aplicação) e pô-lo nos ecrãs.
 - Revisão da etapa por outra ferramenta, e só depois publicar.
+
+### Direção artística, segunda parte (etapa E6), sem telemóvel — 17:20 às 18:30
+
+**Feito**
+
+- Pré-visualizações de todos os ecrãs nos dois temas (`Previsoes.kt`), para se verem no Android Studio sem telemóvel; os ecrãs foram desenhados em imagens a partir delas.
+- Todas as imagens da etapa postas nos ecrãs: esfera, meta aberta, ícones, ilustrações, padrão de fundo, carta da arena e ícone da aplicação.
+- Revisão da etapa pelo Codex (11 achados) e correções: dica do circuito para leitor de ecrã, geometria do visor e dos números da arena, contraste garantido por cima dos padrões, avisos por cima do teclado, imagens abertas ao arrancar.
+- Segunda verificação pelo Codex, só das correções (9 pontos, todos tratados): a dica podia ficar presa num rumo antigo, duas etiquetas podiam tapar-se, a esfera perdia contraste em cima de um nó ativado.
+- 237 testes a passar, lint sem erros; dez erros repostos de propósito, todos apanhados pelos testes novos.
+
+**Decisões** (`docs/decisoes.md`, n.os 46 a 50)
+
+- Ver os ecrãs por pré-visualizações enquanto não há telemóvel; a ferramenta de capturas fica fora do projeto.
+- Os fundos usam só o traço das imagens geradas em papel, pintado com cores próprias de cada tema, ténues ao ponto de o texto se ler mesmo em cima de uma linha.
+- O leitor de ecrã diz para que lado inclinar o telemóvel no circuito; não é um comando.
+- Visor, anel e números da arena com medidas conferidas contra os dois circuitos reais.
+- Imagens do circuito abertas em segundo plano ao arrancar.
+
+**Problemas encontrados**
+
+- A quota de imagens do Antigravity esgotou-se pela segunda vez: os dois fundos noturnos não foram gerados (deixaram de ser precisos, ver decisão n.º 44).
+- A primeira versão do fundo tirava contraste ao texto onde as linhas lhe passavam por trás; só a revisão deu por isso, porque o teste media fundos lisos.
+- A primeira correção da dica tinha ela própria um erro (a espera recomeçava do zero e a dica podia nunca ser dita): a lógica do tempo estava dentro do ecrã, onde não havia teste. Passou para o pacote do jogo, com testes em tempo virtual.
+- Com os dados reais do nível «Sensores», o visor da meta saía do desenho: as pré-visualizações usavam só o segundo circuito, onde isso não acontecia. Passaram a ter os dois.
+
+**Por fazer**
+
+- Com um telemóvel ligado: ver os dois temas, o ícone e a abertura da aplicação; ouvir as dicas do circuito com o TalkBack; confirmar os avisos por cima do teclado; repor o modo escuro do Honor (ficou forçado: `adb shell cmd uimode night no`).
+- Jogar o nível «Sensores» no servidor real e afinar a sensibilidade da esfera.
+- Etapa E7 (som e música).
+

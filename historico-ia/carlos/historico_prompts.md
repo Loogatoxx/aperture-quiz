@@ -335,3 +335,63 @@ Ao ler os critérios de avaliação no enunciado, a linha do anexo com o código
 - `docs/criterios.md` (novo), `docs/decisoes.md` (n.os 44 e 45), `docs/plano.md` (estado da E6); pedidos de imagens em `rascunhos/pedidos/e6-*.md`.
 
 **Objetivo:** Fechar as três perguntas que o Claude tinha deixado (sondas, rondas `true_false`, aviso ao docente) seguindo a recomendação dele, e retomar o trabalho depois de reposto o limite de utilização.
+
+### Prompt 4 — 17:21
+
+**Prompt:**
+
+> Mon téléphone n est plus connecté tu ne pourras plus utiliser adb pour l instant pend le en compte
+
+**Tradução (PT):**
+
+> O meu telemóvel já não está ligado: por agora não vais poder usar o adb, tem isso em conta.
+
+**Resposta (resumo):** O Claude passou a trabalhar sem telemóvel e reorganizou a etapa E6 (direção artística) para avançar tudo o que não depende dele, deixando escrito o que só se pode ver num aparelho.
+
+**Ver os ecrãs sem telemóvel.** Para a etapa não ficar às cegas, o Claude escreveu uma pré-visualização de cada ecrã, nos dois temas, com dados inventados (`app/src/debug/.../ui/Previsoes.kt`, 18 ecrãs): o Carlos e o Afonso veem-nas no Android Studio sem telemóvel nem servidor. Para isso o ecrã inicial deixou de depender do ViewModel. Com as mesmas pré-visualizações, o Claude desenhou os ecrãs em imagens, usando a ferramenta de capturas do Android numa cópia do projeto fora do repositório (é uma ferramenta experimental, que não deve entrar na construção que vai ser avaliada). Foi assim que apanhou um erro que só existia no tema escuro: sobre o fundo novo, o texto ficava preto.
+
+**Imagens.** Chegaram pelas bridges, e foram conferidas uma a uma (tamanho, transparência, cor única, medidas): a esfera e os ícones (Antigravity), a meta aberta (pedida ao Codex com a meta fechada como referência, porque a quota de imagens do Antigravity se tinha esgotado), as três ilustrações e o ícone da aplicação (Antigravity) e dois fundos em papel (Antigravity). As duas versões noturnas dos fundos não foram geradas: a quota de imagens esgotou-se outra vez, com reposição daí a quase cinco horas. Em vez de esperar, o Claude separou o traço do papel nas duas imagens recebidas e passou a pintá-lo por cima da cor de fundo de cada tema, como já fazia com as outras imagens: uma imagem serve os dois temas. Tudo foi posto nos ecrãs: esfera e meta aberta na arena, ícones na lista de jogadores, no resultado e nos botões de sair, ilustrações no ecrã inicial, nas esperas e no pódio, padrão de órbitas atrás de todos os ecrãs, carta celeste no chão da arena, ícone final da aplicação e janela a abrir já com a cor do tema.
+
+**Revisão pelo Codex** (`gpt-6.2-astra`, com seis imagens dos ecrãs): 11 achados (1 alto, 5 médios, 5 baixos), todos tratados.
+
+- **Alto.** A arena não dizia nada de útil a quem usa leitor de ecrã. Passou a haver uma dica por palavras («Nó 2: inclina para a frente e para a direita.», «Estás no nó 2: mantém a esfera aí.»), que só muda quando a direção muda a sério. Não é um comando: o único comando continua a ser o acelerómetro.
+- **Médios.** (1) O número do alvo ficava solto na carta e, com a meta real do primeiro circuito do nível «Sensores», o visor saía do desenho: a geometria do visor e do anel foi refeita e o número passou a ir para o canto onde incomoda menos, preso ao visor. (2) O contraste estava medido só sobre fundos lisos; em cima de uma linha do padrão, um botão de texto descia a 2,5 para 1. O padrão e a carta da arena passaram a ter cores próprias, mais ténues, com o contraste garantido por teste mesmo em cima de uma linha; os números dos nós assentam num disco da cor do fundo. (3) O botão «Fechar» do aviso de erro tinha 4,39 para 1; usa agora a cor do texto do aviso. (4) Um aviso podia ficar tapado pelo teclado. (5) As oito imagens da arena eram abertas ao entrar na ronda, dentro do tempo contado: passam a ser abertas em segundo plano ao arrancar, e foram reduzidas ao tamanho a que são desenhadas (de 11 para 7 MiB em memória).
+- **Baixos.** A margem do ícone da aplicação era fixa e podia apagar o símbolo em tamanhos pequenos (a margem passou para dentro da imagem); com dois jogadores com o mesmo nome, os dois recebiam o ícone de quem criou a sala (passou a dizer-se «Criaste esta sala.» uma vez, junto ao código); os números da arena podiam ficar com a medida antiga se o tamanho da letra mudasse; o anel de permanência nunca chegava a fechar a volta; e a decisão n.º 44 estava desatualizada.
+
+**Segunda verificação pelo Codex**, só sobre as correções: deu 8 dos 11 achados por resolvidos e 3 por resolvidos em parte, e trouxe 9 pontos novos (1 alto, 4 médios, 4 baixos), todos tratados.
+
+- **Alto.** A dica podia ficar presa no rumo anterior: cada vez que a esfera voltava por instantes ao rumo já dito, a espera pela vez recomeçava do zero. O ritmo das dicas saiu do ecrã para `jogo/circuito/Dica.kt`, onde se testa em tempo virtual (sem esperar a sério): uma dica só é dita depois de se manter 0,3 segundos, uma mudança só de rumo espera 1,5 segundos desde a última dica **dita**, e voltar ao que já foi dito não mexe no relógio.
+- **Médios.** As etiquetas de dois nós vizinhos podiam ficar uma em cima da outra (cada etiqueta passou a contar com as que já têm lugar, e com o tamanho real da letra); um alvo grande encostado a uma parede ainda ficava com o anel cortado (a arena passou a deixar a margem de que cada circuito precisa); se o Android refizesse o ecrã a meio de um circuito, as imagens voltavam a ser abertas na thread principal (passaram a ser abertas uma só vez e guardadas no ViewModel); e a esfera perdia contraste em cima de um nó acabado de ativar, que é um disco cheio (1,4 para 1 no tema escuro): passou a assentar num disco da cor do fundo.
+- **Baixos.** Uma posição que não fosse um número podia dar um rumo falso ou rebentar o desenho; o código da sala no lobby usa letra de largura fixa, o que a decisão n.º 45 não dizia; o guia de estilo misturava os dois limites de contraste; e os dois botões do diálogo de saída tinham 48 dp de altura, menos do que os 56 dp do resto da aplicação.
+
+O Claude confirmou que os testes novos apanham estes erros repondo dez deles de propósito, um de cada vez: os testes apanharam os dez.
+
+No fim: compilação limpa, 237 testes a passar (28 novos: a dica e o seu ritmo, a geometria da arena e o contraste em cima das linhas e das peças), lint sem erros. **Nada disto foi visto num telemóvel**: os ecrãs foram vistos em imagens desenhadas a partir das pré-visualizações, e as dicas para leitor de ecrã ficam por ouvir com o TalkBack.
+
+**Modificações:**
+
+- `app/src/main/java/pt/ipt/aperturequiz/ui/tema/` — `Cores.kt` (as duas paletas e as cores do traço dos fundos), `Tipografia.kt`, `Tema.kt`; `app/src/test/.../ui/tema/CoresTest.kt`.
+- `app/src/main/res/drawable-nodpi/` — 18 imagens geradas (peças do circuito, ícones, ilustrações, fundos, ícone da aplicação); `res/drawable/ic_launcher_foreground.xml`, `res/values/colors.xml`, `themes.xml` e as versões de `values-night`.
+- `ui/ecras/EcraCircuito.kt` (arena com imagens, dica para leitor de ecrã), `ui/ecras/GeometriaDoCircuito.kt` (novo), `jogo/circuito/Dica.kt` (novo), `ui/componentes/PecasDoCircuito.kt` (novo); `MainActivity.kt`; testes `DicaTest` e `GeometriaDoCircuitoTest`.
+- `ui/componentes/Base.kt` (`Icone`, `Ilustracao`, `BotaoDeSair`, `FundoDaAplicacao`), `Temporizador.kt`; `ui/ecras/EcraInicial.kt` (sem ViewModel), `EcrasDeSala.kt`, `EcrasDeRonda.kt`; `ui/AppJogo.kt`, `ui/JogoViewModel.kt` (`FormularioDeEntrada`); `res/values/strings.xml`.
+- `app/src/debug/java/pt/ipt/aperturequiz/ui/Previsoes.kt` (novo) — pré-visualizações de todos os ecrãs.
+- `docs/decisoes.md` (n.os 44 e 45 revistas, 46 a 50 novas), `docs/direcao-artistica.md` (o que ficou na E6 e a origem de cada imagem), `docs/plano.md`, `README.md`.
+- `historico-ia/bridges/` — três pedidos de imagens ao Antigravity, um ao Codex, e a revisão e a verificação das correções pelo Codex; pedidos em `rascunhos/pedidos/` (fora do Git).
+
+**Objetivo:** Continuar o trabalho sem o telemóvel, deixando para depois o que só se pode verificar nele.
+
+### Prompt 5 — 20:12
+
+**Prompt:**
+
+> c bon tu peu continuer
+
+**Tradução (PT):**
+
+> Está bem, podes continuar.
+
+**Resposta (resumo):** EM CURSO
+
+**Modificações:** EM CURSO
+
+**Objetivo:** Retomar o trabalho depois de reposto o limite de utilização: fechar o registo da etapa E6 e seguir para as etapas seguintes.
