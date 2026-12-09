@@ -1,6 +1,6 @@
 # Sessão 01 — Preparação (perguntas, decisões, bridges e repositório)
 
-- **Período (hora de Lisboa):** 2026-12-09 11:34 a 13:14
+- **Período (hora de Lisboa):** 2026-12-09 11:34 a 13:42
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `84795473-2988-42ee-9e17-63aec526437d`
@@ -959,3 +959,134 @@ Registos atualizados (histórico e diário). Últimos acertos na documentação 
 > *Ação (Bash): Criar o repositório privado no GitHub e fazer os dois primeiros commits (documentos e scripts)*
 
 > *Ação (Bash): Fazer o commit dos registos de IA, enviar para o GitHub, convidar o Afonso e abrir o repositório no Mac*
+
+Repositório privado criado e publicado: 3 commits em `main`, convite enviado ao Afonso (permissão de escrita) e página aberta no teu Mac. Falta só abrir a sessão nova de desenvolvimento.
+
+> *Carregamento de ferramentas adicionais da aplicação.*
+
+> *Ação (Bash): Confirmar a memória do projeto, o telemóvel ligado e o espaço em disco antes de abrir a sessão nova*
+
+> *Ação (Bash): Ver para onde foi o espaço em disco e se o telemóvel continua ligado*
+
+> *Ação (Bash): Atualizar as notas locais do ambiente (disco, telemóvel, sessões e testes)*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Abro uma sessão nova na pasta do projeto, com Fable 5.2 em esforço máximo, e vou ler as regras e o enunciado antes de seguir o plano, começando pela captura do protocolo real do servidor.
+
+> *Sessão nova aberta: Aperture Quiz — desenvolvimento da aplicação*
+
+<details><summary>Texto integral enviado</summary>
+
+Contexto dado:
+
+Esta sessão foi aberta pela sessão de preparação (sessão 01) a pedido expresso do Carlos, que escreveu: «podes fazer nova sessao e mete tudo em Fable 5.2 Max Ultra Code». Na sessão 01 o Claude leu o enunciado, fez oito perguntas ao Carlos e ficou decidido: entrega antes do Natal de 2026; telemóveis de teste Honor Magic8 Lite (Carlos) e Pocophone F1 (Afonso), logo `minSdk` 26; não há defesa oral; o Claude dirige o projeto e escreve o código; o autor de cada commit é quem escreveu o prompt e o outro entra sempre como coautor; estética inspirada no nível «Aperture» do Geometry Dash, com dois temas (carta celeste em papel e céu noturno); gráficos gerados pelas bridges e não desenhados em código; som e música gerados de raiz; repositório privado `Loogatoxx/aperture-quiz`, com o Afonso (`Afonso4538`) convidado; autonomia total no Git. Foram criados e publicados (3 commits em `main`): `README.md`, `CLAUDE.md`, `AGENTS.md`, a pasta `docs/`, os scripts (bridges para o Codex e o Antigravity, commit de equipa, exportação das conversas e limpeza de termos reservados, com 115 testes automáticos) e os registos de IA em `historico-ia/`. As duas bridges foram testadas com geração de imagem real. Já se sabe que o servidor real difere do enunciado (`GET /api/levels` devolve `title` e `rounds` em vez de `name` e `rounds_count`): quando não coincidem, manda o servidor. Ficheiros locais que existem nesta pasta e não vão para o Git: o enunciado em `docs/enunciado/`, as imagens de referência em `referencias/aperture/`, `AMBIENTE.local.md`, `.mcp.json` (servidor de áudio) e `historico-ia/redigir.local.txt` (lista de termos reservados, obrigatória para os scripts).
+
+Pedido enviado:
+
+**Tarefa.** És o responsável técnico do Aperture Quiz: o cliente Android (Kotlin + Jetpack Compose) do jogo Quiz Arena, trabalho de grupo do Carlos Gameiro e do Afonso Trindade (TeSP, IPT), a entregar antes do Natal de 2026. A preparação (etapa E0) está feita e publicada no repositório privado `Loogatoxx/aperture-quiz`; ainda não existe código Android. O teu trabalho é construir a aplicação etapa a etapa, segundo `docs/plano.md`, com o rigor de um projeto a sério: o Carlos pediu esforço máximo e nenhum erro.
+
+**Antes de mais nada**
+
+1. Lê `CLAUDE.md` por inteiro. Tem as regras do projeto, que substituem as preferências globais do Carlos: tudo em português de Portugal (ele escreve em francês; respondes em português), autonomia total no Git (commit e push de cada etapa verificada, sempre com `./scripts/commit_equipa.sh`), registo de IA obrigatório, verificação antes de cada commit, a lista dos requisitos do enunciado, segredos e direção artística.
+2. Lê depois, por esta ordem: `docs/decisoes.md`, `docs/plano.md`, `docs/enunciado/enunciado_v1.1.txt` (o enunciado completo; ficheiro local), `docs/direcao-artistica.md`, `docs/ferramentas-ia.md` e `AMBIENTE.local.md` (caminhos e estado desta máquina).
+3. Fecha o registo da sessão anterior: corre `python3 scripts/exportar_conversa.py historico-ia/conversas/2026-12-09_sessao-01_preparacao.json` (a sessão 01 continuou depois da última exportação), lê a parte nova e faz commit. Cria a ficha desta sessão em `historico-ia/conversas/` (`python3 scripts/exportar_conversa.py --listar` mostra o identificador). O primeiro texto desta sessão é este pedido, escrito pelo Claude da sessão 01 a pedido do Carlos: na ficha, indica isso no campo `autores` (prompt 1) em vez de o atribuíres ao Carlos. A partir daí, cada mensagem é do Carlos, salvo indicação em contrário. Acrescenta a entrada correspondente em `historico-ia/carlos/historico_prompts.md`.
+
+**Depois, pela ordem do plano**
+
+- **E1 — protocolo real.** Escreve um script (Python, em `scripts/`) que joga sessões de teste contra o servidor real, em cada nível publicado, com dois jogadores simulados, e grava todas as mensagens HTTP e WebSocket. Com isso escreve `docs/protocolo.md`: cada mensagem com um exemplo real e as diferenças face ao enunciado. Lê também o cliente web de referência do docente (na raiz do servidor) para perceberes como ele trata o circuito (permanência nos nós e na meta, ritmo do `progress`); serve para comparar comportamentos, não para copiar código. O código de criação de salas está no anexo do enunciado: passa-o ao script pela variável de ambiente `QUIZ_ARENA_CODIGO` e nunca o escrevas em ficheiros seguidos pelo Git, commits, registos ou pedidos às bridges. O servidor é do docente e é partilhado pela turma: cria só as salas de teste necessárias, sem carga nem séries de pedidos inválidos.
+- **E2 a E5 — a aplicação a funcionar**, com ecrãs simples: projeto Gradle na raiz, rede e modelos com testes unitários sobre as mensagens reais da E1, fluxo completo com escolha múltipla e depois o Circuito de Energia com acelerómetro.
+- **E6 e E7 — direção artística e som**: assets gerados pelas bridges (`scripts/agy_bridge.sh` e `scripts/codex_bridge.sh`), dois temas, som com o servidor MCP `audio-studio` (o Carlos tem de o aprovar na aplicação quando for pedido). A geração de assets pode começar em paralelo com a E3–E5.
+- **E8 e E9 — robustez e entrega.**
+
+**Como trabalhar**
+
+- Uma etapa só fica feita depois de verificada e com o seu commit; no fim de cada uma atualiza `docs/plano.md`, o README, o histórico de prompts e o diário.
+- O revisor nunca é o produtor: o código que escreves é revisto pelo Codex ou pelo Antigravity, através das bridges, antes de fechares a etapa; corriges os achados e dizes ao Carlos o que apanharam.
+- A aplicação testa-se num telemóvel real por `adb`. Não há emulador: o disco tem cerca de 7 GB livres; vigia-o e avisa o Carlos se descer abaixo de 5 GB. O Honor do Carlos esteve ligado por USB, mas às 13:30 já não aparecia em `adb devices`: confirma e pede-lhe que o ligue quando chegares à E2.
+- O Carlos não vê o navegador integrado: mostra-lhe as coisas no Mac dele (`open`) ou com capturas do telemóvel.
+- Só perguntas ao Carlos o que for mesmo decisão dele; explica o porquê das escolhas técnicas e define os termos novos numa linha.
+- Se mexeres nos scripts de `scripts/`, corre os testes de `scripts/testes/`.
+- Termina cada resposta com as duas linhas da skill `auto-power` (ver `CLAUDE.md`, secção 8).
+
+**Feito quando** um clone limpo do repositório compila no Android Studio sem passos manuais, uma partida completa com os dois tipos de ronda se joga do início ao pódio nos dois telemóveis contra o servidor real, os cinco critérios de avaliação do enunciado estão verificados um a um, e o README e a pasta `historico-ia/` estão completos. Objetivo intermédio: partida completa a funcionar a 18 de dezembro.
+
+Começa agora pelos três primeiros pontos e segue para a E1 sem esperar por confirmação.
+
+</details>
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A sessão não abriu porque a pasta do projeto ainda não é de confiança e o pedido de confiança não foi respondido. Vou tentar de novo, caso estejas agora disponível para aceitar esse pedido.
+
+> *Sessão nova aberta: Aperture Quiz — desenvolvimento da aplicação*
+
+<details><summary>Texto integral enviado</summary>
+
+Contexto dado:
+
+Esta sessão foi aberta pela sessão de preparação (sessão 01) a pedido expresso do Carlos, que escreveu: «podes fazer nova sessao e mete tudo em Fable 5.2 Max Ultra Code». Na sessão 01 o Claude leu o enunciado, fez oito perguntas ao Carlos e ficou decidido: entrega antes do Natal de 2026; telemóveis de teste Honor Magic8 Lite (Carlos) e Pocophone F1 (Afonso), logo `minSdk` 26; não há defesa oral; o Claude dirige o projeto e escreve o código; o autor de cada commit é quem escreveu o prompt e o outro entra sempre como coautor; estética inspirada no nível «Aperture» do Geometry Dash, com dois temas (carta celeste em papel e céu noturno); gráficos gerados pelas bridges e não desenhados em código; som e música gerados de raiz; repositório privado `Loogatoxx/aperture-quiz`, com o Afonso (`Afonso4538`) convidado; autonomia total no Git. Foram criados e publicados (3 commits em `main`): `README.md`, `CLAUDE.md`, `AGENTS.md`, a pasta `docs/`, os scripts (bridges para o Codex e o Antigravity, commit de equipa, exportação das conversas e limpeza de termos reservados, com 115 testes automáticos) e os registos de IA em `historico-ia/`. As duas bridges foram testadas com geração de imagem real. Já se sabe que o servidor real difere do enunciado (`GET /api/levels` devolve `title` e `rounds` em vez de `name` e `rounds_count`): quando não coincidem, manda o servidor. Ficheiros locais que existem nesta pasta e não vão para o Git: o enunciado em `docs/enunciado/`, as imagens de referência em `referencias/aperture/`, `AMBIENTE.local.md`, `.mcp.json` (servidor de áudio) e `historico-ia/redigir.local.txt` (lista de termos reservados, obrigatória para os scripts).
+
+Pedido enviado:
+
+**Tarefa.** És o responsável técnico do Aperture Quiz: o cliente Android (Kotlin + Jetpack Compose) do jogo Quiz Arena, trabalho de grupo do Carlos Gameiro e do Afonso Trindade (TeSP, IPT), a entregar antes do Natal de 2026. A preparação (etapa E0) está feita e publicada no repositório privado `Loogatoxx/aperture-quiz`; ainda não existe código Android. O teu trabalho é construir a aplicação etapa a etapa, segundo `docs/plano.md`, com o rigor de um projeto a sério: o Carlos pediu esforço máximo e nenhum erro.
+
+**Antes de mais nada**
+
+1. Lê `CLAUDE.md` por inteiro. Tem as regras do projeto, que substituem as preferências globais do Carlos: tudo em português de Portugal (ele escreve em francês; respondes em português), autonomia total no Git (commit e push de cada etapa verificada, sempre com `./scripts/commit_equipa.sh`), registo de IA obrigatório, verificação antes de cada commit, a lista dos requisitos do enunciado, segredos e direção artística.
+2. Lê depois, por esta ordem: `docs/decisoes.md`, `docs/plano.md`, `docs/enunciado/enunciado_v1.1.txt` (o enunciado completo; ficheiro local), `docs/direcao-artistica.md`, `docs/ferramentas-ia.md` e `AMBIENTE.local.md` (caminhos e estado desta máquina).
+3. Fecha o registo da sessão anterior: corre `python3 scripts/exportar_conversa.py historico-ia/conversas/2026-12-09_sessao-01_preparacao.json` (a sessão 01 continuou depois da última exportação), lê a parte nova e faz commit. Cria a ficha desta sessão em `historico-ia/conversas/` (`python3 scripts/exportar_conversa.py --listar` mostra o identificador). O primeiro texto desta sessão é este pedido, escrito pelo Claude da sessão 01 a pedido do Carlos: na ficha, indica isso no campo `autores` (prompt 1) em vez de o atribuíres ao Carlos. A partir daí, cada mensagem é do Carlos, salvo indicação em contrário. Acrescenta a entrada correspondente em `historico-ia/carlos/historico_prompts.md`.
+
+**Depois, pela ordem do plano**
+
+- **E1 — protocolo real.** Escreve um script (Python, em `scripts/`) que joga sessões de teste contra o servidor real, em cada nível publicado, com dois jogadores simulados, e grava todas as mensagens HTTP e WebSocket. Com isso escreve `docs/protocolo.md`: cada mensagem com um exemplo real e as diferenças face ao enunciado. Lê também o cliente web de referência do docente (na raiz do servidor) para perceberes como ele trata o circuito (permanência nos nós e na meta, ritmo do `progress`); serve para comparar comportamentos, não para copiar código. O código de criação de salas está no anexo do enunciado: passa-o ao script pela variável de ambiente `QUIZ_ARENA_CODIGO` e nunca o escrevas em ficheiros seguidos pelo Git, commits, registos ou pedidos às bridges. O servidor é do docente e é partilhado pela turma: cria só as salas de teste necessárias, sem carga nem séries de pedidos inválidos.
+- **E2 a E5 — a aplicação a funcionar**, com ecrãs simples: projeto Gradle na raiz, rede e modelos com testes unitários sobre as mensagens reais da E1, fluxo completo com escolha múltipla e depois o Circuito de Energia com acelerómetro.
+- **E6 e E7 — direção artística e som**: assets gerados pelas bridges (`scripts/agy_bridge.sh` e `scripts/codex_bridge.sh`), dois temas, som com o servidor MCP `audio-studio` (o Carlos tem de o aprovar na aplicação quando for pedido). A geração de assets pode começar em paralelo com a E3–E5.
+- **E8 e E9 — robustez e entrega.**
+
+**Como trabalhar**
+
+- Uma etapa só fica feita depois de verificada e com o seu commit; no fim de cada uma atualiza `docs/plano.md`, o README, o histórico de prompts e o diário.
+- O revisor nunca é o produtor: o código que escreves é revisto pelo Codex ou pelo Antigravity, através das bridges, antes de fechares a etapa; corriges os achados e dizes ao Carlos o que apanharam.
+- A aplicação testa-se num telemóvel real por `adb`. Não há emulador: o disco tem cerca de 7 GB livres; vigia-o e avisa o Carlos se descer abaixo de 5 GB. O Honor do Carlos esteve ligado por USB, mas às 13:30 já não aparecia em `adb devices`: confirma e pede-lhe que o ligue quando chegares à E2.
+- O Carlos não vê o navegador integrado: mostra-lhe as coisas no Mac dele (`open`) ou com capturas do telemóvel.
+- Só perguntas ao Carlos o que for mesmo decisão dele; explica o porquê das escolhas técnicas e define os termos novos numa linha.
+- Se mexeres nos scripts de `scripts/`, corre os testes de `scripts/testes/`.
+- Termina cada resposta com as duas linhas da skill `auto-power` (ver `CLAUDE.md`, secção 8).
+
+**Feito quando** um clone limpo do repositório compila no Android Studio sem passos manuais, uma partida completa com os dois tipos de ronda se joga do início ao pódio nos dois telemóveis contra o servidor real, os cinco critérios de avaliação do enunciado estão verificados um a um, e o README e a pasta `historico-ia/` estão completos. Objetivo intermédio: partida completa a funcionar a 18 de dezembro.
+
+Começa agora pelos três primeiros pontos e segue para a E1 sem esperar por confirmação.
+
+</details>
+
+> *Caixa de seguimento — resumo: O repositório privado aperture-quiz está publicado (3 commits) e o Afonso foi convidado. A sessão de desenvolvimento arrancou em Fable 5.2 com esforço máximo. O telemóvel já não aparece ligado por USB e o disco só tem 7 GB livres.*
+
+A preparação está concluída e a sessão de desenvolvimento já arrancou: [Aperture Quiz — desenvolvimento da aplicação](#local_fb48c0e6-ca15-4163-adba-982463574c61), em Fable 5.2 com esforço máximo. «Ultra Code» não é um nível que eu consiga escolher; se o teu menu o mostrar, ativa-o tu nessa sessão.
+
+#### O que ficou feito
+
+- **Repositório privado** [Loogatoxx/aperture-quiz](https://github.com/Loogatoxx/aperture-quiz), com 3 commits em `main` (autor Carlos, coautor Afonso). Abri-o no teu Mac.
+- **Convite ao Afonso** enviado, com permissão de escrita. Está pendente até ele o aceitar.
+- **Documentos:** [README.md](Projets/aperture-quiz/README.md), [CLAUDE.md](Projets/aperture-quiz/CLAUDE.md) com as regras e os requisitos do enunciado, decisões, [plano por etapas](Projets/aperture-quiz/docs/plano.md) e direção artística.
+- **Bridges do Codex e do Antigravity** adaptadas e testadas: as duas geraram uma imagem real com fundo transparente.
+- **Registo de IA:** histórico de prompts, diário e [transcrição desta conversa](Projets/aperture-quiz/historico-ia/conversas/2026-12-09_sessao-01_preparacao.md), com os teus prompts em francês e a tradução por baixo.
+
+#### O que as revisões apanharam
+
+- **Antigravity, nos documentos (13 achados):** o mais importante era a lista de requisitos do enunciado, que estava incompleta. Faltavam, por exemplo, o campo `answer` em vez de `option_id` e os erros de sala cheia. Corrigi 12; o outro era uma correção ortográfica errada.
+- **Codex, nos scripts (duas rondas):** havia formas de o código de criação de salas escapar ao bloqueio do commit, e chamadas interrompidas ficavam sem registo. Reescrevi os scripts e passam 115 testes automáticos. A última ronda de correções foi verificada por esses testes, não por uma terceira revisão.
+- **Eu, ao reler a transcrição:** um resumo do histórico tinha um pormenor escrito de memória que não constava da conversa. Corrigi-o.
+
+A transcrição publicada acaba antes da abertura da sessão nova; essa sessão exporta o resto ao arrancar.
+
+#### Três coisas que precisam de ti
+
+1. **Telemóvel:** o Honor já não aparece ligado por USB. Não é preciso para a primeira etapa (captura do protocolo real do servidor), mas é para a seguinte.
+2. **Disco:** restam 7,2 GB livres (eram 11 ao meio-dia). O macOS está a usar perto de 8 GB de memória de troca, isto é, disco usado como memória quando há muitas aplicações abertas. Fechar aplicações deve devolver espaço.
+3. **Afonso:** tem de aceitar o convite do GitHub.
+
+A aplicação Claude guarda algumas das minhas mensagens curtas de progresso como resumo e não como texto exato. A transcrição mostra-as assinaladas como resumo, e isso está explicado no README do registo.
+
+🎯 Próxima etapa: a sessão nova começa pela captura do protocolo real; quando chegar ao primeiro ecrã, ligas o Honor por USB ou preferes que avance antes com a geração dos assets?
+⚡ Potência recomendada para a próxima etapa: Max - a captura do protocolo e o esqueleto Android fixam a base de que todas as etapas seguintes dependem.
