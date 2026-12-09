@@ -14,3 +14,4 @@ Gerado automaticamente por `scripts/codex_bridge.sh` e `scripts/agy_bridge.sh`. 
 | 2026-12-09 14:57 | codex | rever | `gpt-6.2-astra` | xhigh | rever-e1-segunda-passagem | 556 s | 166337 | concluído | [codex/20261209-145755_rever_rever-e1-segunda-passagem](codex/20261209-145755_rever_rever-e1-segunda-passagem/) |
 | 2026-12-09 15:18 | codex | rever | `gpt-6.2-astra` | xhigh | rever-e2-e3-app | 22 s | 20702 | falhou (código 1) | [codex/20261209-151814_rever_rever-e2-e3-app](codex/20261209-151814_rever_rever-e2-e3-app/) |
 | 2026-12-09 15:21 | antigravity | rever | `gemini-4-neon-xhigh` | (no modelo) | rever-e2-e3-app | 491 s | ? | concluído | [antigravity/20261209-152144_rever_rever-e2-e3-app](antigravity/20261209-152144_rever_rever-e2-e3-app/) |
+| 2026-12-09 16:18 | antigravity | rever | `gemini-4-neon-xhigh` | (no modelo) | rever-e4-jogo | 493 s | ? | concluído | [antigravity/20261209-161830_rever_rever-e4-jogo](antigravity/20261209-161830_rever_rever-e4-jogo/) |

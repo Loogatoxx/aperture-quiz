@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 15:38
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 16:41
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -653,3 +653,245 @@ A atualizar o README e o plano com o estado real (E2 e E3 revistas e corrigidas)
 > *Ação (Bash): Lê a parte nova da transcrição antes de a incluir num commit*
 
 > *Ação (Bash): Completa o histórico de prompts e o diário, exporta a transcrição e prepara o commit do código da E3*
+
+A publicar a E3 em três commits pequenos: código e testes, documentos, registo de IA.
+
+> *Ação (Bash): Publica a etapa E3 em três commits (código, documentos, registo de IA)*
+
+> *Ação (Bash): Vê nas capturas quando chegam circuit_score e answer_ack em relação ao fim da ronda*
+
+> *Ação (Bash): Procura no enunciado e no protocolo o que acontece com nomes repetidos e o que ficou por confirmar*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> E3 está publicada (`b862f1c..e017fd4`). Agora trago a máquina de estados da cópia de trabalho para a E4 e a ajusto.
+
+> *Ação (Bash): Escreve no repositório os estados, eventos e efeitos do jogo (etapa E4)*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/Redutor.kt`*
+
+> *Ação (Bash): Vê a forma real das mensagens state, lobby e player_left para as usar nos testes*
+
+A escrever os testes da máquina de estados: as partidas reais repetidas mensagem a mensagem e os casos-limite (entrada, religação, respostas repetidas).
+
+> *Ação (Bash): Traz para o repositório os testes das partidas reais, ajusta-os às regras novas e corre-os*
+
+> *Escrita de ficheiro: `app/src/test/java/pt/ipt/aperturequiz/jogo/RedutorTest.kt`*
+
+> *Ação (Bash): Corre os testes da máquina de estados (partidas reais e casos-limite)*
+
+> *Ação (Bash): Estraga doze regras do jogo, uma de cada vez, para confirmar que os testes dão por isso*
+
+> *Ação (Bash): Escreve o motor do jogo (fila de eventos, efeitos, temporizadores) e as interfaces para o testar sem rede*
+
+A testar o motor do jogo: primeiro com ligações de ensaio e relógio virtual (prazos, religações), depois de ponta a ponta contra um servidor de ensaio dentro do teste.
+
+> *Escrita de ficheiro: `app/src/test/java/pt/ipt/aperturequiz/jogo/MotorJogoTest.kt`*
+
+> *Ação (Bash): Escreve o teste de uma partida de ponta a ponta com as peças verdadeiras e corre todos os testes*
+
+> *Ação (Bash): Corrige a contagem de opções no teste e repete os testes do motor três vezes para ver se são estáveis*
+
+> *Ação (Bash): Vê a hora, a atividade e o tema atuais, as dependências, o telemóvel ligado e o disco*
+
+> *Ação (Bash): Procura na direção artística as regras de tom dos textos da interface*
+
+A escrever os ecrãs simples da E4 (entrada, lobby, ronda, resultado, pódio) e o ViewModel que os liga ao motor.
+
+> *Ação (Bash): Escreve os textos da interface, o ViewModel e a tradução dos avisos*
+
+> *Ação (Bash): Escreve os componentes comuns (coluna, classificação, temporizador) e o ecrã inicial*
+
+> *Ação (Bash): Escreve os ecrãs de sala, de ronda e o ecrã principal, a atividade e a configuração de rede de desenvolvimento, e compila*
+
+A aplicação compila com os ecrãs todos. Vou instalá-la no Honor e jogar contra o servidor de ensaio local (por `adb reverse`), antes de tocar no servidor real.
+
+> *Ação (Bash): Vê como se lança o servidor de ensaio e que níveis tem*
+
+> *Ação (Bash): Lê os níveis do servidor de ensaio*
+
+> *Ação (Bash): Lança o servidor de ensaio local na porta 8080 (em segundo plano)*
+
+> *Ação (Bash): Liga o telemóvel ao servidor de ensaio, instala a aplicação e abre-a*
+
+> *Ação (Bash): Tira uma captura do ecrã inicial no telemóvel*
+
+> *Leitura de ficheiro: `01_inicio_p.png`*
+
+> *Ação (Bash): Cria um pequeno utilitário para conduzir a aplicação no telemóvel por adb e lê os textos do ecrã*
+
+> *Ação (Bash): Escreve o nome, abre o separador de criar sala e confirma que os níveis do servidor de ensaio aparecem*
+
+> *Ação (Bash): Escreve o nome, abre o separador de criar sala e confirma que os níveis do servidor de ensaio aparecem*
+
+> *Leitura de ficheiro: `02_criar.png`*
+
+> *Ação (Bash): Tenta criar uma sala com um código de criação errado e confirma a mensagem do enunciado*
+
+> *Leitura de ficheiro: `03_codigo_invalido.png`*
+
+> *Ação (Bash): Corrige o código de criação, cria a sala no servidor de ensaio e confirma a chegada ao lobby*
+
+> *Ação (Bash): Relê a estrutura do script de captura para reutilizar o jogador simulado*
+
+> *Ação (Bash): Lê as constantes de endereço e a classe do jogador simulado no script de captura*
+
+> *Ação (Bash): Junta um segundo jogador simulado à sala do servidor de ensaio e vê o lobby atualizar-se no telemóvel*
+
+> *Ação (Bash): Começa o jogo no telemóvel, responde à primeira pergunta e regista os ecrãs*
+
+> *Leitura de ficheiro: `06_respondida.png`*
+
+> *Ação (Bash): Espera pelo fim da primeira ronda, regista o ecrã de resultado e responde (errado) à segunda pergunta*
+
+> *Leitura de ficheiro: `07_fim_ronda.png`*
+
+> *Ação (Bash): Confere o resultado da segunda ronda, a ronda de tipo não suportado e a confirmação de saída a meio do jogo*
+
+> *Ação (Bash): Espera pelo pódio, sai pelo botão e confirma o regresso ao ecrã inicial*
+
+> *Leitura de ficheiro: `09_confirmar_saida.png`*
+
+> *Leitura de ficheiro: `04_lobby.png`*
+
+> *Ação (Bash): Testa no telemóvel a sala inexistente e a entrada numa sessão já terminada*
+
+> *Ação (Bash): Experimenta várias entradas no campo do código para perceber onde se perde um carácter*
+
+> *Ação (Bash): Confirma a versão do Material 3 e se existe o campo de texto com estado próprio*
+
+> *Ação (Bash): Inspeciona as bibliotecas do Compose para confirmar as funções do campo de texto com estado*
+
+> *Ação (Bash): Localiza os ficheiros do Material 3 e do Compose Foundation na cache do Gradle*
+
+> *Ação (Bash): Lista as assinaturas reais do campo de texto com estado e das transformações de entrada*
+
+> *Ação (Bash): Troca os campos de texto para a versão com estado próprio e transformação de entrada, e compila*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Encontrei um erro no campo do código que perdia letras ao escrever espaços ou hífens, e mudei-o para o formato que o teclado usa. Vou confirmar agora no Honor.
+
+> *Ação (Bash): Instala a versão corrigida e repete as entradas difíceis no campo do código*
+
+> *Ação (Bash): Testa no telemóvel a entrada numa sessão terminada e numa sala inexistente*
+
+> *Ação (Bash): Cria uma ponte TCP local para simular quebras de rede sem parar o servidor de ensaio e reabre a aplicação através dela*
+
+> *Ação (Bash): Cria uma sala através da ponte, junta o segundo jogador, começa o jogo e acerta a primeira pergunta*
+
+> *Ação (Bash): Fecha o pedido do gestor de palavras-passe no telemóvel e troca o campo do código de criação para não o provocar*
+
+> *Ação (Bash): Reinstala e repete a criação da sala, para confirmar que o gestor de palavras-passe já não interrompe*
+
+> *Ação (Bash): Corta a rede do telemóvel a meio da segunda ronda, repõe-na e observa a religação*
+
+> *Ação (Bash): Corrige o singular do temporizador e corre a compilação, os testes e o lint*
+
+> *Ação (Bash): Vê que textos o lint sugere transformar em plurais*
+
+> *Ação (Bash): Explica e silencia os três avisos de plurais do lint, recompila e reinstala*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Tudo passou no servidor de ensaio; agora vou testar uma partida de escolha múltipla no Honor contra o servidor real, como cliente normal, numa sala de teste com um jogador.
+
+> *Ação (Bash): Abre a aplicação apontada ao servidor real e carrega a lista de níveis verdadeira*
+
+> *Ação (Bash): Cria uma sala de teste no servidor real a partir do telemóvel (o código de criação vai por variável de ambiente)*
+
+> *Ação (Bash): Começa o jogo no servidor real e lê a primeira pergunta*
+
+> *Ação (Bash): Responde à primeira pergunta no servidor real e confere o resultado da ronda*
+
+> *Ação (Bash): Joga o resto da partida no servidor real até ao pódio e sai pelo botão*
+
+> *Ação (Bash): Procura erros ou exceções da aplicação no registo do telemóvel*
+
+> *Ação (Bash): Para os processos auxiliares e relê o pedido de revisão anterior para servir de modelo*
+
+> *Ação (Bash): Procura como se consulta a quota das outras ferramentas de IA*
+
+> *Ação (Bash): Consulta a quota disponível do Antigravity*
+
+> *Ação (Bash): Regista as decisões da etapa E4, o estado no plano e escreve o pedido de revisão*
+
+A pedir ao Antigravity a revisão independente da etapa E4 (máquina de estados, motor e ecrãs). Enquanto corre não toco no repositório; preparo a E5 à parte.
+
+> *Ação (Bash): Pede ao Antigravity a revisão da etapa E4 (fluxo do jogo)*
+
+> *Ação (Bash): Relê as secções do protocolo sobre o circuito e sobre o cliente web de referência*
+
+> *Ação (Bash): Procura o que ficou decidido sobre a calibração do acelerómetro e como o exercício da disciplina o usa*
+
+> *Ação (Bash): Procura os exercícios da disciplina que usam o acelerómetro*
+
+> *Ação (Bash): Lê como o exercício da disciplina usa o acelerómetro (convenções de eixos e física)*
+
+> *Ação (Bash): Lê a parte do exercício da disciplina que move a personagem com o acelerómetro*
+
+> *Ação (Bash): Copia o projeto para uma pasta de trabalho fora do repositório, para preparar a E5 enquanto a revisão corre*
+
+> *Ação (Bash): Vê para onde foi o espaço em disco (cópias de trabalho, cache do Gradle, memória de troca)*
+
+> *Ação (Bash): Para os processos do Gradle para libertar memória e vê que programas ocupam mais*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O disco tem 4,5 GB livres, e a causa é a memória de troca do macOS (10,5 GB) e não o projeto. Parei os processos do Gradle, apaguei a cópia antiga e sigo preparando o circuito E5 fora do repositório.
+
+> *Ação (Bash): Escreve, fora do repositório, o movimento da esfera, as regras do percurso e a leitura da inclinação*
+
+> *Ação (Bash): Escreve, fora do repositório, o simulador do circuito (movimento, regras e ritmo dos envios)*
+
+> *Ação (Bash): Escreve, fora do repositório, a leitura do acelerómetro verdadeiro e o ecrã da arena desenhada em Canvas*
+
+> *Ação (Bash): Escreve, fora do repositório, os testes do movimento, do percurso e da simulação do circuito*
+
+> *Ação (Bash): Aplica à cópia de trabalho as alterações da E5 à máquina de estados e corre os testes do circuito*
+
+> *Ação (Bash): Acrescenta os textos do circuito à cópia de trabalho e volta a correr os testes do circuito*
+
+> *Ação (Bash): Liga o circuito aos ecrãs e ao ViewModel na cópia de trabalho e corre os testes do circuito*
+
+> *Ação (Bash): Confirma que a revisão da E4 terminou e que não alterou ficheiros*
+
+> *Leitura de ficheiro: `historico-ia/bridges/antigravity/20261209-161830_rever_rever-e4-jogo/resposta.md`*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A revisão E4 trouxe 17 achados, nenhum crítico, dos quais 4 altos sobre corridas em religações e no encerramento. Estou a corrigi-los um a um, começando pela máquina de estados e pelo motor.
+
+> *Ação (Bash): Corrige na máquina de estados os achados da revisão (resultado duplicado, religação a meio de uma ronda, botão preso, respostas recusadas)*
+
+> *Ação (Bash): Corrige no motor as corridas apontadas pela revisão (prazo de entrada por ligação, encerramento, escuta da ligação) e compila*
+
+> *Ação (Bash): Corrige nos ecrãs os achados da revisão (campos de texto, avisos em segundo plano, letra grande, leitor de ecrã) e compila*
+
+> *Ação (Bash): Atualiza e acrescenta testes para as correções da revisão e corre todos*
+
+> *Ação (Bash): Ajusta um teste ao novo aviso de pontos perdidos e corre compilação, testes e lint*
+
+> *Ação (Bash): Limita durações absurdas das rondas e volta a estragar as regras do jogo, uma a uma, para confirmar que os testes novos as apanham*
+
+> *Ação (Bash): Corre as mutações que faltavam e confirma que o código ficou como estava*
+
+> *Ação (Bash): Corre a mutação que tinha ficado de fora, recompila e instala a versão corrigida no telemóvel*
+
+> *Ação (Bash): Testa no telemóvel a edição a meio do código da sala e o limite de cinco caracteres*
+
+> *Ação (Bash): Cria uma sala com o campo de código protegido e vê se o gestor de palavras-passe interrompe*
+
+> *Leitura de ficheiro: `30_criar_seguro.png`*
+
+> *Ação (Bash): Esconde por completo o código de criação e joga uma partida rápida no servidor de ensaio para confirmar que nada regrediu*
+
+> *Ação (Bash): Recompila, corre os testes e o lint e reinstala no telemóvel*
+
+> *Ação (Bash): Procura avisos do compilador (importações por usar, por exemplo)*
+
+> *Ação (Bash): Procura importações que ficaram por usar depois das correções*
+
+> *Ação (Bash): Atualiza as decisões, o plano e o README com o estado da etapa E4 e volta a verificar a construção*
+
+> *Ação (Bash): Regista a etapa E4 no histórico de prompts e no diário, exporta a transcrição e lê a parte nova*

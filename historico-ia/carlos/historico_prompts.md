@@ -292,7 +292,18 @@ A revisão do Antigravity demorou 8 minutos e trouxe 15 achados (2 altos, 7 méd
 
 O Claude confirmou que os testes novos apanham os erros repondo dois deles de propósito (os testes falharam) e desfazendo. No fim: compilação limpa, 69 testes a passar, lint sem erros.
 
-*(Esta entrada continua: o mesmo prompt cobre o resto do bloco de trabalho.)*
+**Etapa E4 (fluxo do jogo com escolha múltipla), no mesmo prompt.** O Claude escreveu o jogo como uma máquina de estados: uma função sem efeitos (`reduzir`) que, dado o estado e o que aconteceu, devolve o estado seguinte e o que há a fazer; um motor que executa isso (pedidos HTTP, WebSocket, temporizadores); e ecrãs simples que só desenham o estado (entrada, lobby, ronda, resultado, pódio). Testou-a repetindo as partidas reais gravadas na E1 e estragando de propósito 18 regras, uma de cada vez, para confirmar que os testes dão por isso.
+
+Depois jogou no Honor, conduzindo a aplicação por `adb`:
+
+- contra o **servidor de ensaio** local: partida completa com um segundo jogador simulado, código de criação errado, sala inexistente, sessão terminada e uma quebra de rede provocada a meio de uma ronda (a aplicação religou à terceira tentativa e avisou que o servidor tinha posto a pontuação a zero);
+- contra o **servidor real**: uma sala de teste do nível «Fundamentos», criada no telemóvel, jogada até ao pódio (uma resposta certa, uma errada, a ronda `true_false` como «Tipo não suportado nesta versão») e saída pelo botão.
+
+Os testes no telemóvel apanharam dois defeitos que os testes automáticos não viam: o campo do código da sala perdia letras quando se escrevia um espaço ou um hífen (o texto era corrigido depois de escrito, o que baralhava o teclado), e o campo do código de criação fazia o gestor de palavras-passe do telemóvel oferecer-se para guardar o código do docente.
+
+A revisão do Antigravity à etapa trouxe 17 achados (4 altos, 7 médios, 6 baixos), todos tratados. Os altos: o resultado de um circuito podia seguir duas vezes se a meta fosse concluída a meio de uma religação; o prazo de uma tentativa de ligação que já tinha falhado podia gastar a tentativa seguinte; uma ronda que começasse a meio de uma religação ficava bloqueada; e fechar a aplicação no instante em que se abria uma ligação deixava-a esquecida. Entre os médios: o botão «Começar Jogo» podia ficar preso, o cursor saltava ao corrigir o código a meio, os avisos perdiam-se com a aplicação em segundo plano, e o código de criação ficava no campo depois de usado. Um ponto não foi aplicado: a grafia «carácter», que o revisor queria trocar, é a forma portuguesa.
+
+No fim: 172 testes a passar, lint sem erros, aplicação reinstalada e reverificada no Honor. O disco desceu para 4,5 GB livres, abaixo do limite combinado de 5 GB; a causa é a memória de troca do macOS e não o projeto.
 
 **Modificações:**
 
@@ -300,6 +311,10 @@ O Claude confirmou que os testes novos apanham os erros repondo dois deles de pr
 - `app/src/main/AndroidManifest.xml` — comentário sobre a permissão interna do `androidx.core`.
 - `README.md` — estado, secção «Permissões», «Como compilar», estrutura com a pasta `app/`.
 - `docs/decisoes.md` (n.os 28 a 32), `docs/plano.md` (E2 e E3 feitas), `docs/protocolo.md` (decisões da equipa).
-- `historico-ia/bridges/` — a chamada falhada ao Codex e a revisão do Antigravity.
+- `historico-ia/bridges/` — a chamada falhada ao Codex e as duas revisões do Antigravity (E2/E3 e E4).
+- `app/src/main/java/pt/ipt/aperturequiz/jogo/` — `Estados.kt`, `Eventos.kt`, `Redutor.kt`, `MotorJogo.kt`; testes em `app/src/test/.../jogo/`.
+- `app/src/main/java/pt/ipt/aperturequiz/ui/` — `JogoViewModel.kt`, `AppJogo.kt`, `Textos.kt`, `ecras/`, `componentes/`; `MainActivity.kt`; `res/values/strings.xml`; `app/src/debug/res/xml/network_security_config.xml`.
+- `rede/ApiQuiz.kt`, `rede/LigacaoJogo.kt` (interfaces `PedidosQuiz` e `Ligacao`), `rede/Mensagens.kt` (duração máxima de uma ronda).
+- `README.md` (estado, organização do código, como testar os casos de erro), `docs/decisoes.md` (n.os 33 a 39), `docs/plano.md` (E4 feita).
 
 **Objetivo:** Fechar as três perguntas que o Claude tinha deixado (sondas, rondas `true_false`, aviso ao docente) seguindo a recomendação dele, e retomar o trabalho depois de reposto o limite de utilização.

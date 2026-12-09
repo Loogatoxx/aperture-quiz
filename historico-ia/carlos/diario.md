@@ -157,3 +157,37 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 
 - Etapa E4: trazer a máquina de estados da cópia de trabalho para o repositório, escrever o motor e os ecrãs, e jogar uma partida de escolha múltipla no Honor.
 - Avisar o docente de que `GET .../results` responde 500 (texto sugerido na resposta do Claude).
+
+### Fluxo do jogo com escolha múltipla (etapa E4) — 15:50 às 16:45
+
+**Feito**
+
+- O jogo ficou escrito como uma máquina de estados (`jogo/`), com um motor que trata da rede e dos temporizadores, e ecrãs simples que desenham o estado (`ui/`).
+- Uma partida de escolha múltipla foi jogada no Honor do princípio ao pódio, contra o servidor real (sala de teste criada no telemóvel) e contra o servidor de ensaio.
+- No servidor de ensaio testaram-se também os erros: código de criação errado, sala inexistente, sessão terminada e uma quebra de rede a meio de uma ronda.
+
+**Decisões** (`docs/decisoes.md`, n.os 33 a 39)
+
+- Até cinco tentativas de religar (1, 2, 4, 8 e 8 segundos); esgotadas, a classificação final pede-se por HTTP.
+- A resposta só volta a seguir depois de uma quebra se o servidor não a tinha confirmado, e uma única vez.
+- Uma sala cujo jogo já acabou mostra a classificação sem se entrar nela.
+- O código de criação aparece como pontos, sai do campo depois de usado e nunca é guardado.
+
+**Problemas encontrados**
+
+- No telemóvel, o campo do código da sala perdia letras ao escrever um espaço ou um hífen. A causa era corrigir o texto depois de escrito; a solução foi usar a transformação de entrada do próprio campo.
+- O gestor de palavras-passe do Honor oferecia-se para guardar o código de criação. Desligou-se o preenchimento automático em toda a aplicação.
+- A revisão do Antigravity encontrou 17 problemas (4 altos), quase todos em situações de rede má: resultado do circuito em duplicado, prazos de uma ligação antiga a contarem contra a nova, ronda que começa a meio de uma religação. Todos corrigidos e com teste.
+- O disco desceu para 4,5 GB livres. O que cresceu foi a memória de troca do macOS (10,5 GB), não o projeto.
+
+**Conceitos novos desta etapa**
+
+- Máquina de estados: descrever um programa como um conjunto de estados e as regras para passar de um a outro. O ecrã passa a ser uma consequência do estado, em vez de cada botão decidir para onde se vai.
+- Função pura (ou «sem efeitos»): devolve sempre o mesmo resultado para os mesmos dados e não mexe em mais nada. Testa-se sem rede, sem relógio e sem telemóvel.
+- Relógio virtual nos testes: o tempo só avança quando o teste manda, por isso um prazo de 15 segundos confere-se num milésimo de segundo.
+- ViewModel: objeto do Android que sobrevive à recriação do ecrã. É lá que vive a ligação ao servidor, para uma mudança de tema não a fechar.
+
+**Por fazer**
+
+- Etapa E5: o Circuito de Energia. O movimento, as regras e a simulação já estão escritos e testados numa pasta de trabalho; falta trazê-los para o repositório, ligar a arena e o acelerómetro e experimentar no telemóvel. A sensibilidade só se afina com o telemóvel na mão.
+- Sala cheia e sessão expirada ainda só foram testadas em testes automáticos.
