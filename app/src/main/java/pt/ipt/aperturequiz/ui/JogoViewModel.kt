@@ -24,6 +24,9 @@ import pt.ipt.aperturequiz.jogo.AvisoBreve
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.MotorJogo
+import pt.ipt.aperturequiz.jogo.circuito.FonteDeInclinacao
+import pt.ipt.aperturequiz.jogo.circuito.QuadroDoCircuito
+import pt.ipt.aperturequiz.jogo.circuito.SimuladorDoCircuito
 import pt.ipt.aperturequiz.modelo.Nivel
 import pt.ipt.aperturequiz.rede.ApiQuiz
 import pt.ipt.aperturequiz.rede.FalhaHttp
@@ -85,17 +88,41 @@ val SoCodigoDeSala: InputTransformation = SoLetrasEAlgarismos.then(InputTransfor
  * por exemplo), por isso é aqui que vivem a ligação ao servidor e o estado da partida: se vivessem
  * no ecrã, cada recriação fechava a ligação, e quem perde a ligação perde os pontos.
  */
-class JogoViewModel(endereco: HttpUrl = Servidor.endereco) : ViewModel() {
+class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao) : ViewModel() {
     private val cliente = Servidor.novoCliente()
     private val pedidos: PedidosQuiz = ApiQuiz(cliente, endereco)
 
-    // O motor trabalha fora da thread principal; os ecrãs só leem o estado que ele publica.
-    private val motor = MotorJogo(
-        ambito = viewModelScope + Dispatchers.Default,
+    // O jogo trabalha fora da thread principal; os ecrãs só leem o estado que ele publica.
+    private val foraDaPrincipal = viewModelScope + Dispatchers.Default
+
+    // A simulação do Circuito de Energia. Os eventos dela entram na fila do motor como os outros.
+    private val circuito = SimuladorDoCircuito(
+        ambito = foraDaPrincipal,
+        fonte = acelerometro,
+        relogio = SystemClock::elapsedRealtime,
+        horaDoSistema = System::currentTimeMillis,
+        entregar = { evento -> motor.enviar(evento) },
+    )
+
+    private val motor: MotorJogo = MotorJogo(
+        ambito = foraDaPrincipal,
         pedidos = pedidos,
         abrirLigacao = { codigo -> LigacaoJogo(cliente, codigo, endereco) },
         relogio = SystemClock::elapsedRealtime,
+        circuito = circuito,
     )
+
+    /** O circuito em curso, quadro a quadro, para a arena o desenhar. */
+    val quadrosDoCircuito: StateFlow<QuadroDoCircuito?> = circuito.quadro
+
+    /** `false` num telemóvel sem acelerómetro, onde o circuito não se pode jogar. */
+    val temAcelerometro: Boolean = acelerometro.disponivel
+
+    /** A aplicação deixou de estar à vista: o circuito para de ler o sensor (a ligação mantém-se). */
+    fun aplicacaoForaDeVista() = circuito.pausar()
+
+    /** A aplicação voltou a estar à vista. */
+    fun aplicacaoAVista() = circuito.retomar()
 
     /** O estado do jogo: decide o ecrã que se vê. */
     val estado: StateFlow<EstadoJogo> = motor.estado
@@ -168,7 +195,8 @@ class JogoViewModel(endereco: HttpUrl = Servidor.endereco) : ViewModel() {
     }
 
     override fun onCleared() {
-        // O ecrã foi fechado de vez: sai-se da sala com um fecho em regra.
+        // O ecrã foi fechado de vez: sai-se da sala com um fecho em regra e larga-se o sensor.
         motor.encerrar()
+        circuito.parar()
     }
 }

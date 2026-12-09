@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import pt.ipt.aperturequiz.jogo.circuito.AcelerometroDoTelemovel
 import pt.ipt.aperturequiz.rede.Servidor
 import pt.ipt.aperturequiz.ui.AppJogo
 import pt.ipt.aperturequiz.ui.JogoViewModel
@@ -29,7 +30,7 @@ class MainActivity : ComponentActivity() {
         val endereco = enderecoDeEnsaio() ?: Servidor.endereco
         setContent {
             TemaApertureQuiz {
-                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco) } }))
+                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext)) } }))
             }
         }
     }

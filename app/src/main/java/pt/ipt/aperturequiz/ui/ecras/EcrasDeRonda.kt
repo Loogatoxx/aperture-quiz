@@ -21,12 +21,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.StateFlow
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.Desfecho
 import pt.ipt.aperturequiz.jogo.Envio
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.FaseDaRonda
 import pt.ipt.aperturequiz.jogo.RondaEmCurso
+import pt.ipt.aperturequiz.jogo.circuito.QuadroDoCircuito
 import pt.ipt.aperturequiz.modelo.DesafioCircuito
 import pt.ipt.aperturequiz.modelo.DesafioEscolha
 import pt.ipt.aperturequiz.modelo.DesafioNaoSuportado
@@ -44,7 +46,13 @@ private fun tituloDaRonda(indice: Int, total: Int?): String =
 
 /** Uma ronda a decorrer: o número, o tempo que falta e o desafio. */
 @Composable
-fun EcraRonda(estado: EstadoJogo.EmRonda, aoEscolher: (idDaOpcao: String) -> Unit, aoSair: () -> Unit) {
+fun EcraRonda(
+    estado: EstadoJogo.EmRonda,
+    quadrosDoCircuito: StateFlow<QuadroDoCircuito?>,
+    temAcelerometro: Boolean,
+    aoEscolher: (idDaOpcao: String) -> Unit,
+    aoSair: () -> Unit,
+) {
     val ronda = estado.ronda
     ColunaDoEcra {
         FaixaDeLigacao(estado.sala.religacao)
@@ -59,11 +67,7 @@ fun EcraRonda(estado: EstadoJogo.EmRonda, aoEscolher: (idDaOpcao: String) -> Uni
                 if (desafio.enunciado.isNotBlank()) Text(desafio.enunciado, style = MaterialTheme.typography.bodyLarge)
                 Text(stringResource(R.string.ronda_nao_suportada_texto), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            is DesafioCircuito -> {
-                Text(stringResource(R.string.ronda_circuito_titulo), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                if (desafio.enunciado.isNotBlank()) Text(desafio.enunciado, style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.ronda_circuito_por_fazer), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            is DesafioCircuito -> Circuito(desafio, ronda, quadrosDoCircuito, temAcelerometro)
         }
 
         TextButton(onClick = aoSair, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {

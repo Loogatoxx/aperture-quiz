@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -78,6 +79,11 @@ fun AppJogo(modelo: JogoViewModel) {
         if (estado is EstadoJogo.AEntrar) modelo.enviar(Evento.CancelarEntrada) else pedirSaida()
     }
 
+    // Com a aplicação fora de vista o circuito não lê o acelerómetro: um telemóvel no bolso não
+    // joga sozinho. A ligação ao servidor mantém-se.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { modelo.aplicacaoForaDeVista() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { modelo.aplicacaoAVista() }
+
     // Dentro de uma sala o ecrã não se apaga sozinho: um telemóvel que adormece larga a rede.
     val vista = LocalView.current
     val naSala = estado is EstadoJogo.NoLobby || estado.aMeioDoJogo
@@ -99,7 +105,14 @@ fun AppJogo(modelo: JogoViewModel) {
                 is EstadoJogo.Inicio -> EcraInicial(modelo, atual.aviso, niveis, aoDispensarAviso = { modelo.enviar(Evento.DispensarAviso) })
                 is EstadoJogo.AEntrar -> EcraAEntrar(atual, aoCancelar = { modelo.enviar(Evento.CancelarEntrada) })
                 is EstadoJogo.NoLobby -> EcraLobby(atual, aoComecar = { modelo.enviar(Evento.PedirArranque) }, aoSair = pedirSaida)
-                is EstadoJogo.EmRonda -> EcraRonda(atual, aoEscolher = { modelo.enviar(Evento.EscolherOpcao(it)) }, aoSair = pedirSaida)
+                is EstadoJogo.EmRonda ->
+                    EcraRonda(
+                        estado = atual,
+                        quadrosDoCircuito = modelo.quadrosDoCircuito,
+                        temAcelerometro = modelo.temAcelerometro,
+                        aoEscolher = { modelo.enviar(Evento.EscolherOpcao(it)) },
+                        aoSair = pedirSaida,
+                    )
                 is EstadoJogo.FimDeRonda -> EcraFimDeRonda(atual, aoSair = pedirSaida)
                 is EstadoJogo.AEsperaDeRonda -> EcraEspera(atual, aoSair = pedirSaida)
                 is EstadoJogo.Podio -> EcraPodio(atual, aoSair = { modelo.enviar(Evento.Sair) })

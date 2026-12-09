@@ -25,10 +25,16 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.ApertureQuiz">
-        <!-- O enunciado pede a aplicação bloqueada na vertical. -->
+        <!--
+            O enunciado pede a aplicação bloqueada na vertical.
+            launchMode="singleTask": nunca há duas cópias deste ecrã. Voltar à aplicação pelo ícone,
+            a meio de um jogo, mostra o jogo em curso em vez de abrir um ecrã inicial novo por cima
+            dele (o que deixaria o jogador a pensar que tinha saído da sala).
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">

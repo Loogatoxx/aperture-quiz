@@ -95,7 +95,17 @@
     <string name="ronda_nao_suportada">Tipo não suportado nesta versão</string>
     <string name="ronda_nao_suportada_texto">Esta ronda fica de fora. O jogo continua quando o tempo acabar.</string>
     <string name="ronda_circuito_titulo">Circuito de Energia</string>
-    <string name="ronda_circuito_por_fazer">Esta ronda joga-se inclinando o telemóvel. Ainda não está pronta nesta versão.</string>
+    <string name="circuito_como_jogar">Segura o telemóvel deitado, como um tabuleiro, e inclina-o para a esfera rolar.</string>
+    <string name="circuito_proximo_no">Leva a esfera ao nó %1$d de %2$d e fica lá dentro.</string>
+    <string name="circuito_meta">Todos os nós ativos. Leva a esfera à meta e fica lá dentro.</string>
+    <string name="circuito_concluido">Circuito concluído. À espera do fim da ronda…</string>
+    <string name="circuito_concluido_com_pontos">Circuito concluído. O servidor deu-te %1$s pontos nesta ronda.</string>
+    <string name="circuito_concluido_com_um_ponto">Circuito concluído. O servidor deu-te 1 ponto nesta ronda.</string>
+    <string name="circuito_concluido_sem_ligacao">Chegaste à meta. O resultado segue quando a ligação voltar.</string>
+    <string name="circuito_so_meta">Leva a esfera à meta e fica lá dentro.</string>
+    <string name="circuito_arena_concluida">Arena do circuito: circuito concluído.</string>
+    <string name="circuito_sem_acelerometro">Este telemóvel não tem acelerómetro: não dá para jogar o circuito.</string>
+    <string name="circuito_arena_descricao">Arena do circuito: %1$d de %2$d nós ativos.</string>
     <string name="sair_do_jogo">Sair do jogo</string>
 
     <!-- Fim de ronda -->
