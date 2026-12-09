@@ -10,7 +10,8 @@ sessão num ficheiro JSONL local; este script lê esse ficheiro e escreve um Mar
     com o texto integral dos pedidos enviados a outras IA e o texto dos widgets mostrados;
   - as respostas da equipa a perguntas feitas pelo Claude através da aplicação, e as mensagens que
     a equipa envia enquanto o Claude está a trabalhar;
-  - o texto das skills que a aplicação inseriu na conversa.
+  - o texto das skills que a aplicação inseriu na conversa;
+  - o pedido de abertura, quando a sessão foi aberta por outra sessão do Claude (ver mais abaixo).
 
 Fica de fora, de propósito: o conteúdo devolvido pelas ferramentas (pode conter dados de fora deste
 projeto), as instruções internas do sistema e outros textos automáticos da aplicação, os resumos que
@@ -34,6 +35,11 @@ escreveu cada prompt e a tradução dos prompts que não estão em português. E
       "resumos_injetados": {"1": "Resumo do texto inserido por uma skill..."}
     }
 
+Dois campos opcionais servem as sessões abertas por outra sessão (ver mais abaixo): "aberta_por"
+(identificador da sessão de origem), que só é preciso se a aplicação não a tiver registado, e
+"pedido_de_abertura" (identificador `uuid` do registo que contém o pedido), para o caso de o
+reconhecimento automático falhar.
+
 O Markdown é escrito ao lado da ficha, com o mesmo nome e extensão .md. Pode ser gerado as vezes que
 for preciso: o resultado é sempre reconstruído a partir do ficheiro da sessão.
 
@@ -42,6 +48,14 @@ proveniência (campo `origin`). Uma mensagem com proveniência humana é sempre 
 disser. As mensagens sem essa marca são textos da própria aplicação (interrupções, comandos locais,
 avisos) e nunca são atribuídas à equipa. Só em sessões de versões antigas, em que nenhuma mensagem
 tem o campo, é que o texto sem marca conta como prompt.
+
+Sessões abertas por outra sessão: quando o Claude abre uma sessão nova a pedido da equipa, o primeiro
+texto dessa sessão é o pedido que ele próprio redigiu, e a aplicação regista de que sessão veio (registo
+`derived-from`). Esse texto entra na transcrição como prompt 1, assinalado como pedido de abertura; o
+autor indica-se na ficha, no campo "autores" (por omissão, «Claude (sessão que abriu esta)»), e não é
+contado como prompt da equipa. O pedido de abertura reconhece-se pela estrutura: é a mensagem que
+inicia a conversa (não responde a nenhuma outra), em texto, sem proveniência humana. Nestas sessões,
+nenhum outro texto sem proveniência humana é atribuído à equipa.
 """
 
 from __future__ import annotations
@@ -88,6 +102,13 @@ NOTA_COMPACTACAO = (
     "pela equipa, por isso não é reproduzido aqui; o que foi dito antes e depois está nesta transcrição.*"
 )
 NOTA_INTERRUPCAO = "*O utilizador interrompeu a resposta do Claude neste ponto.*"
+AUTOR_DA_ABERTURA = "Claude (sessão que abriu esta)"
+NOTA_ABERTURA = (
+    "*Pedido de abertura: esta sessão foi aberta pela sessão `{sessao}`, e este texto foi redigido pelo Claude "
+    "dessa sessão a pedido da equipa (está também na transcrição dessa sessão, no bloco «Sessão nova aberta»). "
+    "Os rótulos em inglês que o enquadram («Background…», «Task:», «Shared notes folder…») são acrescentados "
+    "pela aplicação.*"
+)
 
 
 def limpar(texto: str, termos: list[str]) -> str:
@@ -228,8 +249,8 @@ def descrever_acao(nome: str, dados: dict, termos: list[str]) -> str | None:
         if not itens:
             return None  # avanço de um passo do plano: sem informação nova
         passos = "; ".join(str(i.get("content", "")) for i in itens if isinstance(i, dict))
-        intro = dados.get("intro", "")
-        return f"> *Plano apresentado — {limpar(str(intro), termos)} Passos: {limpar(passos, termos)}.*"
+        intro = limpar(str(dados.get("intro") or ""), termos)
+        return f"> *Plano apresentado — {intro + ' ' if intro else ''}Passos: {limpar(passos, termos)}.*"
 
     if nome == "mcp__ccd_turn__wrap_up":
         partes = [f"resumo: {dados.get('recap', '')}"]
@@ -323,15 +344,83 @@ def ler_registos(ficheiro: Path) -> tuple[list[dict], list[int], bool]:
     return registos, ilegiveis, incompleta
 
 
-def ler_sessao(ficheiro: Path, termos: list[str]) -> tuple[list[dict], dict]:
-    """Lê o JSONL da sessão e devolve a lista ordenada de blocos e alguns dados gerais."""
+def sessao_de_origem(registos: list[dict]) -> str | None:
+    """Identificador da sessão que abriu esta, quando foi aberta por outra sessão do Claude.
+
+    A aplicação guarda-o num registo `derived-from`. Nessas sessões o primeiro texto não é escrito pela
+    equipa: é o pedido redigido pelo Claude da sessão de origem.
+    """
+    for registo in registos:
+        if registo.get("type") != "derived-from":
+            continue
+        for origem in registo.get("sessions") or []:
+            if isinstance(origem, dict) and origem.get("via") == "launch" and origem.get("id"):
+                return str(origem["id"])
+    return None
+
+
+class FichaInvalida(Exception):
+    """A ficha da sessão diz algo que o registo da sessão não confirma, ou falta-lhe uma indicação."""
+
+
+def e_pedido_de_abertura(registo: dict) -> bool:
+    """Diz se um registo tem a estrutura de um pedido de abertura: uma mensagem do «utilizador» que
+    inicia a conversa (não responde a nenhuma outra), em texto, sem proveniência e sem ser um texto
+    interno da aplicação."""
+    conteudo = (registo.get("message") or {}).get("content")
+    return (
+        registo.get("type") == "user"
+        and not registo.get("isSidechain")
+        and not registo.get("isMeta")
+        and not registo.get("isCompactSummary")
+        and registo.get("parentUuid") is None
+        and not isinstance(registo.get("origin"), dict)
+        and isinstance(conteudo, str)
+        and bool(conteudo.strip())
+    )
+
+
+def ler_sessao(ficheiro: Path, termos: list[str], aberta_por: str | None = None, pedido_de_abertura: str | None = None) -> tuple[list[dict], dict]:
+    """Lê o JSONL da sessão e devolve a lista ordenada de blocos e alguns dados gerais.
+
+    `aberta_por` (vindo da ficha) indica a sessão de origem quando a aplicação não a registou;
+    `pedido_de_abertura` (também da ficha) indica o `uuid` do registo que contém o pedido, para
+    quando o reconhecimento pela estrutura não chegar.
+    """
     registos, ilegiveis, incompleta = ler_registos(ficheiro)
     blocos: list[dict] = []
     gerais = {"modelos": set(), "inicio": None, "fim": None, "subagentes": 0, "ilegiveis": ilegiveis, "incompleta": incompleta}
+    # O que a aplicação registou manda sobre o que a ficha diz.
+    gerais["aberta_por"] = sessao_de_origem(registos) or aberta_por
+    # Numa sessão aberta por outra há, no máximo, um pedido de abertura: o registo indicado na ficha
+    # ou, na falta dele, o primeiro com a estrutura certa.
+    abertura: str | None = None
+    if gerais["aberta_por"]:
+        # Candidatos: registos com a estrutura de um pedido de abertura, antes do primeiro prompt
+        # humano (o pedido de abertura é o que inicia a sessão).
+        candidatos: list[str] = []
+        for registo in registos:
+            if registo.get("type") == "user" and (registo.get("origin") or {}).get("kind") == "human":
+                break
+            if e_pedido_de_abertura(registo) and registo.get("uuid") and registo["uuid"] not in candidatos:
+                candidatos.append(registo["uuid"])
+        if pedido_de_abertura:
+            # O registo indicado na ficha tem de ser um desses candidatos: nunca um prompt humano.
+            if pedido_de_abertura not in candidatos:
+                raise FichaInvalida("o registo indicado em «pedido_de_abertura» não existe, ou não é um texto sem proveniência humana do início da sessão")
+            abertura = pedido_de_abertura
+        elif len(candidatos) > 1:
+            raise FichaInvalida(
+                "há mais de um texto que pode ser o pedido de abertura. Indica o certo na ficha, no campo «pedido_de_abertura»: "
+                + ", ".join(candidatos)
+            )
+        elif candidatos:
+            abertura = candidatos[0]
     acoes: dict[str, tuple[str, dict]] = {}  # identificador da ação -> (ferramenta, dados enviados)
     vistos: set[str] = set()
-    # Versões recentes da aplicação marcam a proveniência de cada mensagem do utilizador.
-    usa_origem = any(isinstance(r.get("origin"), dict) for r in registos if r.get("type") == "user")
+    # Versões recentes da aplicação marcam a proveniência de cada mensagem do utilizador. As sessões
+    # abertas por outra sessão só existem nessas versões, mesmo que ainda ninguém tenha escrito nelas.
+    usa_origem = bool(gerais["aberta_por"]) or any(isinstance(r.get("origin"), dict) for r in registos if r.get("type") == "user")
 
     def juntar(tipo: str, texto: str, quando: datetime | None, **extra: object) -> None:
         blocos.append({"tipo": tipo, "texto": texto, "quando": quando, **extra})
@@ -398,6 +487,14 @@ def ler_sessao(ficheiro: Path, termos: list[str]) -> tuple[list[dict], dict]:
         # tipo == "user": um prompt da equipa, um resultado de ferramenta ou um texto da aplicação.
         if registo.get("isCompactSummary"):
             juntar("nota", NOTA_COMPACTACAO, quando)
+            continue
+
+        if abertura is not None and identificador == abertura:
+            # O pedido de abertura é reconhecido pelo registo, não pelo que o texto diz: pode citar
+            # marcas da aplicação (por exemplo «<command-name>») sem deixar de ser o pedido.
+            escrito = limpar(conteudo if isinstance(conteudo, str) else texto_de_resultado(conteudo), termos)
+            if escrito:
+                juntar("prompt", escrito, quando, abertura=True)
             continue
 
         lista = [b for b in conteudo if isinstance(b, dict)] if isinstance(conteudo, list) else []
@@ -475,6 +572,11 @@ def compor(ficha: dict, blocos: list[dict], gerais: dict, nome_ficha: str) -> st
     resumos = {str(k): v for k, v in (ficha.get("resumos_injetados") or {}).items()}
 
     total_prompts = sum(1 for b in blocos if b["tipo"] == "prompt")
+    aberturas = sum(1 for b in blocos if b["tipo"] == "prompt" and b.get("abertura"))
+    contagem = str(total_prompts - aberturas)
+    if aberturas:
+        numero = next(i for i, b in enumerate((b for b in blocos if b["tipo"] == "prompt"), 1) if b.get("abertura"))
+        contagem += f", mais o pedido de abertura (prompt {numero}), redigido pelo Claude da sessão que abriu esta"
     inicio, fim = gerais["inicio"], gerais["fim"]
     periodo = ""
     if inicio and fim:
@@ -487,7 +589,8 @@ def compor(ficha: dict, blocos: list[dict], gerais: dict, nome_ficha: str) -> st
         f"- **Ferramenta:** {ficha.get('ferramenta', 'Claude Code (aplicação de secretária)')}",
         f"- **Modelo:** {', '.join(sorted(gerais['modelos'])) or 'desconhecido'}",
         f"- **Identificador da sessão:** `{ficha['sessao']}`",
-        f"- **Prompts da equipa:** {total_prompts}",
+        *([f"- **Sessão aberta por:** sessão `{gerais['aberta_por']}`"] if gerais.get("aberta_por") else []),
+        f"- **Prompts da equipa:** {contagem}",
         "",
         "Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é",
         "editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.",
@@ -505,10 +608,13 @@ def compor(ficha: dict, blocos: list[dict], gerais: dict, nome_ficha: str) -> st
         if bloco["tipo"] == "prompt":
             n_prompt += 1
             chave = str(n_prompt)
-            autor = autores.get(chave, autor_omissao)
+            # O pedido de abertura nunca é atribuído, por omissão, a um elemento da equipa.
+            autor = autores.get(chave, AUTOR_DA_ABERTURA if bloco.get("abertura") else autor_omissao)
             linhas += ["---", "", f"## Prompt {n_prompt} — {autor} — {hora}", "", citar(bloco["texto"]), ""]
             if chave in traducoes:
                 linhas += ["**Tradução (PT):**", "", citar(traducoes[chave]), ""]
+            if bloco.get("abertura"):
+                linhas += [NOTA_ABERTURA.format(sessao=gerais.get("aberta_por") or "desconhecida"), ""]
             if bloco.get("a_meio"):
                 linhas += ["*Mensagem enviada enquanto o Claude estava a trabalhar; ele responde-lhe sem interromper a tarefa.*", ""]
             em_resposta = False
@@ -568,14 +674,17 @@ def listar(termos: list[str]) -> None:
         return
     for ficheiro in ficheiros:
         primeiro = ""
-        for registo in ler_registos(ficheiro)[0]:
+        registos = ler_registos(ficheiro)[0]
+        origem = sessao_de_origem(registos)
+        for registo in registos:
             conteudo = (registo.get("message") or {}).get("content")
             humano = (registo.get("origin") or {}).get("kind") == "human"
             if registo.get("type") == "user" and isinstance(conteudo, str) and humano and not registo.get("isMeta"):
                 primeiro = limpar(" ".join(conteudo.split()), termos)[:80]
                 break
         modificado = datetime.fromtimestamp(ficheiro.stat().st_mtime, FUSO)
-        print(f"{ficheiro.stem}  {modificado:%Y-%m-%d %H:%M}  {primeiro}")
+        aberta = f"[aberta pela sessão {origem}] " if origem else ""
+        print(f"{ficheiro.stem}  {modificado:%Y-%m-%d %H:%M}  {aberta}{primeiro}")
 
 
 def main() -> None:
@@ -608,14 +717,30 @@ def main() -> None:
         sys.exit(f"exportar_conversa: a ficha {caminho_ficha} tem {', '.join(problemas)}. Corrige-a antes de exportar.")
 
     ficheiro = Path(argumentos.origem) if argumentos.origem else localizar_sessao(ficha["sessao"])
-    blocos, gerais = ler_sessao(ficheiro, termos)
+    opcionais = {}
+    for campo in ("aberta_por", "pedido_de_abertura"):
+        valor = ficha.get(campo)
+        if valor is not None and not (isinstance(valor, str) and valor.strip()):
+            sys.exit(f"exportar_conversa: o campo «{campo}» da ficha tem de ser um identificador (texto)")
+        opcionais[campo] = valor
+    try:
+        blocos, gerais = ler_sessao(ficheiro, termos, opcionais["aberta_por"], opcionais["pedido_de_abertura"])
+    except FichaInvalida as falha:
+        sys.exit(f"exportar_conversa: {falha}")
+    if opcionais["aberta_por"] and gerais["aberta_por"] != opcionais["aberta_por"]:
+        sys.exit(
+            f"exportar_conversa: a ficha diz que a sessão foi aberta por {opcionais['aberta_por']}, mas o registo da "
+            f"aplicação diz {gerais['aberta_por']}. Corrige a ficha."
+        )
+    if opcionais["pedido_de_abertura"] and not gerais["aberta_por"]:
+        sys.exit("exportar_conversa: a ficha indica um «pedido_de_abertura», mas nada diz que a sessão foi aberta por outra (falta «aberta_por»)")
     # Última passagem pelo documento inteiro: apanha os campos que não passaram por `limpar`
     # (títulos, nomes de ficheiros, traduções e resumos vindos da ficha).
     documento = _redigir.limpar_texto(compor(ficha, blocos, gerais, caminho_ficha.stem), termos)
     destino = caminho_ficha.with_suffix(".md")
     destino.write_text(documento, encoding="utf-8")
 
-    prompts = sum(1 for b in blocos if b["tipo"] == "prompt")
+    prompts = sum(1 for b in blocos if b["tipo"] == "prompt" and not b.get("abertura"))
     respostas = sum(1 for b in blocos if b["tipo"] == "resposta")
     omitidos = documento.count(_redigir.MARCA_TERMO) + documento.count(_redigir.MARCA_EMAIL)
     print(f"exportar_conversa: {destino} ({prompts} prompts, {respostas} blocos de resposta, {omitidos} omissões)")

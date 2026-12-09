@@ -130,6 +130,105 @@ r = subprocess.run([*exportar, str(ficha2), "--origem", str(T / "antiga.jsonl")]
 md2 = ficha2.with_suffix(".md").read_text(encoding="utf-8") if ficha2.with_suffix(".md").exists() else ""
 verifica("sessão antiga: texto sem origem conta como prompt", r.returncode == 0 and "## Prompt 1 — Equipa" in md2 and "Prompt antigo sem campo de origem" in md2)
 
+# Sessão aberta por outra sessão: o texto que inicia a conversa é o pedido de abertura, não um prompt
+# da equipa. Como nos registos reais, só a primeira mensagem não tem «parentUuid».
+ORIGEM_DA_SESSAO = json.dumps({"type": "derived-from", "v": 1, "sessions": [{"type": "claude_code_session", "id": "sessao-de-origem", "via": "launch", "started": "aberta"}]}).encode("utf-8")
+
+
+def exportar_sessao(nome: str, ficha_da_sessao: dict) -> tuple[subprocess.CompletedProcess, str]:
+    """Escreve a sessão acumulada em `linhas`, exporta-a e devolve o resultado e o Markdown."""
+    (T / f"{nome}.jsonl").write_bytes(b"\n".join(linhas) + b"\n")
+    caminho = T / "historico-ia" / "conversas" / f"{nome}.json"
+    caminho.write_text(json.dumps({"sessao": nome, **ficha_da_sessao}, ensure_ascii=False), encoding="utf-8")
+    resultado = subprocess.run([*exportar, str(caminho), "--origem", str(T / f"{nome}.jsonl")], capture_output=True, text=True)
+    markdown = caminho.with_suffix(".md").read_text(encoding="utf-8") if caminho.with_suffix(".md").exists() else ""
+    return resultado, markdown
+
+
+linhas = [ORIGEM_DA_SESSAO]
+reg("user", "Background (from the session that started this one):\nContexto\n\nTask:\nPedido redigido pela sessão anterior", 1)
+reg("assistant", [{"type": "tool_use", "id": "B1", "name": "Bash", "input": {"description": "Primeira ação", "command": "ls"}}], 2)
+reg("user", [{"type": "tool_result", "tool_use_id": "B1", "content": "resultado"}], 3, parentUuid=u(2))
+reg("user", "Primeiro prompt escrito pela equipa", 4, origin=HUMANO, parentUuid=u(3))
+reg("user", "Texto automático posterior", 5, parentUuid=u(4))
+sessao_aberta = list(linhas)
+r, md5 = exportar_sessao("aberta", {"autor_por_omissao": "Carlos", "autores": {"1": "Claude (sessão anterior)"}})
+verifica("sessão aberta por outra: o pedido de abertura é o prompt 1, com o autor da ficha", r.returncode == 0 and "## Prompt 1 — Claude (sessão anterior)" in md5 and "Pedido redigido pela sessão anterior" in md5)
+verifica("sessão aberta por outra: pedido assinalado e sessão de origem indicada", "Pedido de abertura: esta sessão foi aberta pela sessão `sessao-de-origem`" in md5 and "**Sessão aberta por:** sessão `sessao-de-origem`" in md5)
+verifica("sessão aberta por outra: o pedido de abertura não conta como prompt da equipa", "**Prompts da equipa:** 1, mais o pedido de abertura (prompt 1)" in md5 and "(1 prompts," in r.stdout)
+verifica("sessão aberta por outra: o prompt da equipa é o 2", "## Prompt 2 — Carlos" in md5 and "Primeiro prompt escrito pela equipa" in md5)
+verifica("sessão aberta por outra: só o texto que inicia a conversa é o pedido de abertura", "Texto automático posterior" not in md5 and "sem proveniência identificada" in md5 and md5.count("Pedido de abertura:") == 1)
+
+r, md = exportar_sessao("aberta-sem-autor", {"autor_por_omissao": "Carlos"})
+verifica("sem autor na ficha, o pedido de abertura é atribuído ao Claude e nunca à equipa", r.returncode == 0 and "## Prompt 1 — Claude (sessão que abriu esta)" in md and "## Prompt 1 — Carlos" not in md)
+
+# Um aviso automático gravado antes do pedido de abertura não lhe tira o lugar.
+linhas = [ORIGEM_DA_SESSAO]
+reg("user", "Aviso automático gravado antes do pedido", 1, parentUuid=u(90))
+reg("user", "Pedido verdadeiro de abertura", 2)
+reg("user", "Prompt da equipa", 3, origin=HUMANO, parentUuid=u(2))
+r, md = exportar_sessao("aberta-com-aviso", {"autor_por_omissao": "Carlos"})
+verifica("um aviso automático anterior não passa por pedido de abertura", r.returncode == 0 and "Pedido verdadeiro de abertura" in md and "Aviso automático gravado antes do pedido" not in md and md.index("Pedido verdadeiro de abertura") < md.index("Prompt da equipa") and "## Prompt 2 — Carlos" in md)
+
+# O pedido de abertura pode citar marcas da aplicação sem deixar de ser o pedido.
+linhas = [ORIGEM_DA_SESSAO]
+reg("user", "Pedido que explica o que é <command-name>/exemplo</command-name> e [Request interrupted by user]", 1)
+r, md = exportar_sessao("aberta-com-marcas", {})
+verifica("um pedido de abertura que cita marcas da aplicação não é descartado", r.returncode == 0 and "Pedido que explica o que é <command-name>" in md and "Pedido de abertura:" in md and "comando local" not in md)
+
+# Sessão aberta por outra em que ainda ninguém escreveu: nada é atribuído à equipa.
+linhas = [ORIGEM_DA_SESSAO]
+reg("user", "Pedido de abertura sem ninguém a escrever depois", 1)
+reg("user", "Aviso automático sem proveniência", 2, parentUuid=u(1))
+r, md = exportar_sessao("aberta-sem-equipa", {})
+verifica("sem prompts humanos, um aviso posterior não conta como prompt da equipa", r.returncode == 0 and "**Prompts da equipa:** 0, mais o pedido de abertura" in md and "Aviso automático sem proveniência" not in md and "## Prompt 2" not in md)
+
+# Dois textos que podem ser o pedido de abertura: o script não adivinha, pede a indicação na ficha.
+linhas = [ORIGEM_DA_SESSAO]
+reg("user", "Primeiro texto com a estrutura de um pedido", 1)
+reg("user", "Segundo texto, o verdadeiro pedido", 2)
+reg("user", "Prompt humano depois dos dois", 3, origin=HUMANO, parentUuid=u(2))
+r, md = exportar_sessao("aberta-ambigua", {})
+verifica("dois candidatos a pedido de abertura: recusa e diz quais são", r.returncode != 0 and md == "" and u(1) in r.stderr and u(2) in r.stderr)
+r, md = exportar_sessao("aberta-indicada", {"pedido_de_abertura": u(2)})
+verifica("o registo indicado na ficha é o pedido de abertura", r.returncode == 0 and "Segundo texto, o verdadeiro pedido" in md and "Primeiro texto com a estrutura de um pedido" not in md and "## Prompt 2 — Equipa" in md)
+r, md = exportar_sessao("aberta-indicada-mal", {"pedido_de_abertura": u(77)})
+verifica("um registo de abertura que não existe é recusado", r.returncode != 0 and md == "")
+r, md = exportar_sessao("aberta-indicada-humano", {"pedido_de_abertura": u(3)})
+verifica("um prompt humano nunca pode ser dado como pedido de abertura", r.returncode != 0 and md == "")
+linhas = linhas[1:]
+r, md = exportar_sessao("abertura-sem-origem", {"pedido_de_abertura": u(1)})
+verifica("indicar um pedido de abertura sem sessão de origem é recusado", r.returncode != 0 and md == "")
+
+# A mesma sessão sem o registo da aplicação: a ficha indica a sessão de origem.
+linhas = sessao_aberta[1:]
+r, md6 = exportar_sessao("aberta2", {"aberta_por": "sessao-da-ficha", "autores": {"1": "Claude (sessão anterior)"}})
+verifica("sessão de origem indicada na ficha: pedido de abertura reconhecido", r.returncode == 0 and "## Prompt 1 — Claude (sessão anterior)" in md6 and "aberta pela sessão `sessao-da-ficha`" in md6)
+r, md = exportar_sessao("aberta3", {"aberta_por": 7})
+verifica("campo «aberta_por» inválido na ficha é recusado", r.returncode != 0 and md == "")
+linhas = sessao_aberta
+r, md = exportar_sessao("aberta-divergente", {"aberta_por": "outra-sessao"})
+verifica("uma ficha que contradiz o registo da aplicação é recusada", r.returncode != 0 and md == "" and "Corrige a ficha" in r.stderr)
+
+# Sem esse registo e sem indicação na ficha, o primeiro texto não é atribuído a ninguém.
+linhas = sessao_aberta[1:]
+r, md8 = exportar_sessao("aberta4", {})
+verifica("sem sessão de origem conhecida, o primeiro texto sem proveniência fica de fora", r.returncode == 0 and "Pedido redigido pela sessão anterior" not in md8 and "## Prompt 1 — Equipa" in md8 and "Primeiro prompt escrito pela equipa" in md8)
+
+# Um prompt humano antes de qualquer texto sem proveniência: já não há pedido de abertura a procurar.
+linhas = [ORIGEM_DA_SESSAO]
+reg("user", "Prompt humano logo no início", 1, origin=HUMANO)
+reg("user", "Texto automático depois do prompt humano", 2)
+r, md9 = exportar_sessao("aberta5", {})
+verifica("texto automático depois de um prompt humano não passa por pedido de abertura", r.returncode == 0 and "Texto automático depois do prompt humano" not in md9 and "Pedido de abertura:" not in md9 and "**Prompts da equipa:** 1\n" in md9)
+
+# O plano sem introdução não deixa dois espaços seguidos.
+linhas = []
+reg("user", "Pedido", 1, origin=HUMANO)
+reg("assistant", [{"type": "tool_use", "id": "U1", "name": "mcp__ccd_turn__update_plan", "input": {"items": [{"content": "Passo um"}, {"content": "Passo dois"}]}}], 2)
+r, md = exportar_sessao("plano", {})
+verifica("plano sem introdução fica bem formatado", r.returncode == 0 and "Plano apresentado — Passos: Passo um; Passo dois." in md)
+
 # Fichas que não podem ser aceites.
 ficha3 = T / "historico-ia" / "conversas" / "suja.json"
 ficha3.write_text('{"sessao": "teste", "traducoes": {"1": "contacto fulano\\u0040exemplo.pt"}}', encoding="utf-8")
