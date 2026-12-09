@@ -1,0 +1,11 @@
+# Índice das chamadas às bridges
+
+Gerado automaticamente por `scripts/codex_bridge.sh` e `scripts/agy_bridge.sh`. Uma linha por chamada.
+
+| Data | Ferramenta | Modo | Modelo | Esforço | Pedido | Duração | Tokens | Resultado | Registo |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-09 12:25 | codex | escrever | `gpt-6.2-sol` | medium | teste-imagem-codex | 56 s | 19641 | concluído | [codex/20261209-122511_escrever_teste-imagem-codex](codex/20261209-122511_escrever_teste-imagem-codex/) |
+| 2026-12-09 12:25 | antigravity | escrever | `gemini-4-neon-medium` | (no modelo) | teste-imagem-antigravity | 62 s | ? | concluído | [antigravity/20261209-122511_escrever_teste-imagem-antigravity](antigravity/20261209-122511_escrever_teste-imagem-antigravity/) |
+| 2026-12-09 12:36 | codex | rever | `gpt-6.2-astra` | high | revisao-scripts-preparacao | 104 s | 32104 | concluído | [codex/20261209-123611_rever_revisao-scripts-preparacao](codex/20261209-123611_rever_revisao-scripts-preparacao/) |
+| 2026-12-09 12:36 | antigravity | rever | `gemini-4-neon-xhigh` | (no modelo) | revisao-documentos-preparacao | 418 s | ? | concluído | [antigravity/20261209-123612_rever_revisao-documentos-preparacao](antigravity/20261209-123612_rever_revisao-documentos-preparacao/) |
+| 2026-12-09 12:56 | codex | rever | `gpt-6.2-astra` | high | revisao-scripts-v2 | 209 s | 45604 | concluído | [codex/20261209-125620_rever_revisao-scripts-v2](codex/20261209-125620_rever_revisao-scripts-v2/) |

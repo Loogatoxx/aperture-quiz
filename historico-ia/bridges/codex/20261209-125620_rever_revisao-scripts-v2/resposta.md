@@ -1,0 +1,62 @@
+### 1. Estado dos 15 achados da primeira revisão
+
+| N.º | Gravidade anterior | Estado | Verificação |
+|---|---|---|---|
+| 1 | Alto | **Parcialmente resolvido** | `scripts/commit_equipa.sh:105` verifica os ficheiros regulares do índice, incluindo binários e linhas começadas por `+`. Ainda ficam de fora os nomes dos ficheiros e os destinos de ligações simbólicas. |
+| 2 | Alto | **Parcialmente resolvido** | A falta da lista bloqueia as três operações. Contudo, `scripts/commit_equipa.sh:101` volta a interpretar a lista com `grep` e aceita erros de leitura. Com finais de linha CRLF, o commit e o Python procuram termos diferentes. |
+| 3 | Alto | **Parcialmente resolvido** | `.gitignore:47` protege os originais de um `git add` normal. Durante uma interrupção, `scripts/_registo_bridge.sh:63` manda terminar o filho e inicia a limpeza sem esperar que deixe de escrever. |
+| 4 | Alto | **Parcialmente resolvido** | `scripts/_registo_bridge.sh:84` limpa o nome antes de o converter. A própria conversão pode formar um termo reservado que passa para a pasta e para o índice. |
+| 5 | Alto | **Resolvido** | `.gitignore:34` ignora os JSONL. `scripts/commit_equipa.sh:71` rejeita JSONL e `.mcp.json` preparados à força. A linha 90 usa NUL e exclui eliminações. |
+| 6 | Alto | **Parcialmente resolvido** | `scripts/exportar_conversa.py:541` limpa o Markdown inteiro e `scripts/_redigir.py:65` compara os endereços autorizados por igualdade. A verificação da ficha na linha 533 ainda deixa passar dados representados por escapes JSON. |
+| 7 | Médio | **Resolvido** | `scripts/commit_equipa.sh:126` e `:127` fixam o nome e o email do autor e do *committer*. |
+| 8 | Alto | **Parcialmente resolvido** | As consultas têm prazo e existe fecho por `trap`. Em `scripts/codex_bridge.sh:61` e `scripts/agy_bridge.sh:64`, a consulta continua a ocorrer antes da abertura do registo. |
+| 9 | Alto | **Parcialmente resolvido** | `scripts/_registo_bridge.sh:156` reserva pastas distintas. Na linha 116, uma segunda chamada pode avançar sem ter adquirido o cadeado do índice. |
+| 10 | Alto | **Parcialmente resolvido** | As bridges detetam respostas vazias. Um pedido demasiado grande ainda pode impedir o arranque do próprio Perl em `scripts/_registo_bridge.sh:100`. Confirmei código **1** nesse caso com o Bash 3.2 do macOS. |
+| 11 | Médio | **Parcialmente resolvido** | `scripts/agy_bridge.sh:89` inclui as permissões e `:156` compara também após erro da ferramenta. A linha 92 confunde falhas de leitura com ausências, e um sinal durante `wait` salta a comparação final. |
+| 12 | Médio | **Resolvido** | `scripts/agy_bridge.sh:64` distingue falha da consulta de modelo desconhecido. O `grep -c` da linha 66 consome o catálogo completo. |
+| 13 | Médio | **Parcialmente resolvido** | `scripts/exportar_conversa.py:320` aceita respostas em texto simples. Uma última linha JSON inválida sem quebra de linha continua a desaparecer sem aviso na linha 276, mesmo numa sessão terminada. |
+| 14 | Médio | **Resolvido** | `scripts/exportar_conversa.py:303` elimina o segundo registo com o mesmo `uuid` e conserva prompts iguais com identificadores distintos. |
+| 15 | Médio | **Parcialmente resolvido** | `scripts/exportar_conversa.py:390` conserva prompts compostos apenas por anexos. A linha 368 ainda publica texto `isMeta` sem ligação comprovada a uma skill, agora com um título genérico. |
+
+### 2. Falhas que permanecem ou foram introduzidas
+
+Os cenários de Bash e de transcrição indicados como reproduzidos foram verificados com dados fictícios, sem alterar ficheiros do projeto nem consultar a lista local.
+
+#### Segredos e dados pessoais
+
+| Gravidade | Local | Cenário de falha e correção proposta |
+|---|---|---|
+| **Alto** | `scripts/commit_equipa.sh:101` | Com uma lista CRLF, o Python remove o `\r` e o `grep` do commit conserva-o. Reproduzi a ausência de correspondência para um termo presente sem `\r`. Um ficheiro regular fora da documentação pode assim passar. Gerar os padrões a partir de `carregar_termos()` e abortar em qualquer erro de leitura ou escrita. |
+| **Alto** | `scripts/commit_equipa.sh:105`, `:113`, `:120` | Um termo apenas no nome de um ficheiro, no destino de uma ligação simbólica ou em `COAUTOR_IA` entra no commit. `git grep` procura no conteúdo dos ficheiros regulares e o rodapé só é composto depois de verificar a mensagem. Validar nomes e destinos no índice e verificar a mensagem final já com o rodapé. |
+| **Alto** | `.gitignore:14`, `:42`, `scripts/commit_equipa.sh:68`, `:90` | Um `.dex` preparado à força passa. O mesmo acontece a um ficheiro numa pasta `rascunhos/` aninhada, que o Git ignora mas o `case` só bloqueia na raiz. Além disso, uma falha do `git diff` dentro de `< <(...)` pode dar ao ciclo uma lista vazia sem propagar o erro. Alinhar os caminhos proibidos com as regras do projeto e confirmar o êxito da enumeração antes de aceitar a lista. |
+| **Alto** | `scripts/commit_equipa.sh:90`, `:105`, `:130` | Se outro processo fizer `git add` entre a verificação e o `git commit`, pode entrar um ficheiro proibido ou um termo que o script nunca leu. Validar uma árvore imutável do índice e garantir que o commit usa exatamente essa árvore. |
+| **Alto** | `scripts/_registo_bridge.sh:84`, `:182` | A conversão de um espaço em hífen pode formar um termo reservado no nome final. O modelo também entra diretamente no índice, pelo que um identificador aceite pelo catálogo que contenha dados reservados fica publicado. Verificar o nome **depois** da conversão e limpar a linha completa antes de a acrescentar ao índice. |
+| **Alto** | `scripts/codex_bridge.sh:125`, `scripts/agy_bridge.sh:167`, `scripts/exportar_conversa.py:503` | Se a ferramenta e a limpeza falharem ambas, as bridges copiam para `stderr` as últimas linhas da pasta retida, potencialmente em bruto. `--listar` também imprime até 80 caracteres de um prompt sem limpeza. Suprimir a cauda quando a limpeza falha e limpar a pré-visualização antes de a imprimir. |
+| **Alto** | `scripts/_redigir.py:32`, `scripts/exportar_conversa.py:533` | Reproduzi dois casos de divulgação. Um endereço pessoal com domínio acentuado ficou intacto. Uma ficha com `@` representado por `\u0040` passou a verificação, embora o valor JSON descodificado contivesse um email pessoal. Cobrir domínios internacionalizados e verificar também as chaves e cadeias descodificadas da ficha. |
+| **Alto** | `scripts/exportar_conversa.py:363`, `:368`, `:455` | Um registo `isMeta` com contexto interno, sem marca automática conhecida nem ação `Skill`, é reproduzido integralmente. Confirmei-o com um registo fictício. Exigir a associação à skill antes de publicar o corpo. |
+
+#### Integridade do registo e execução das bridges
+
+| Gravidade | Local | Cenário de falha e correção proposta |
+|---|---|---|
+| **Alto** | `scripts/codex_bridge.sh:45`, `:61`, `:90`, `scripts/agy_bridge.sh:52`, `:64`, `:128` | Um binário ausente termina com **2** e sem entrada no índice. Uma consulta de catálogo que esgote o prazo também termina como erro de utilização, sem registo da tentativa. Abrir o registo antes da consulta e conservar a causa e o código da falha. |
+| **Alto** | `scripts/_registo_bridge.sh:62`, `:64`, `:103` | Durante `wait`, um único `TERM` chamou o fecho **uma vez** e preservou **143** no ensaio. Há dois caminhos de falha. O filho pode continuar a escrever enquanto o registo é limpo e copiado. Se a remoção da pasta temporária falhar, `set -e` impede o fecho e substitui o código original. Reproduzi a perda de **143** ao simular uma falha de `rm`. Esperar pelo fim dos processos que escrevem no registo e tratar a remoção temporária sem interromper o fecho. |
+| **Alto** | `scripts/_registo_bridge.sh:129`, `:138`, `:164`, `:183` | O registo é marcado como fechado antes da publicação. Um sinal durante `cp -R` pode deixar uma pasta final parcial sem linha no índice. Separadamente, reproduzi uma falha de escrita do índice que devolveu **0**: o `rmdir … \|\| true` mascara o erro, e `registo_fechar` é chamado num contexto `\|\|` que desativa a proteção de `set -e`. Publicar a pasta completa por renomeação, verificar explicitamente a escrita do índice e só concluir o fecho depois das duas operações. |
+| **Alto** | `scripts/_registo_bridge.sh:113`, `:116`, `:130` | Se o detentor do cadeado demorar mais de dez segundos, a chamada seguinte escreve sem exclusão mútua e remove o cadeado da primeira. Uma terceira chamada pode então entrar durante a atualização. Ao esgotar o prazo, devolver erro. Só o processo que adquiriu o cadeado o deve remover. |
+| **Médio** | `scripts/agy_bridge.sh:73`, `:92`, `:156` | Uma revisão pode alterar um ficheiro em `rascunhos/` sem mudar a impressão digital, porque a pasta é ignorada. Um ficheiro seguido ilegível e depois apagado produz a mesma marca nas duas leituras. Um `TERM` durante a execução também salta a segunda medição. Incluir os caminhos abrangidos pela promessa de revisão, distinguir ausência de erro de leitura e fazer a comparação no fecho após a paragem da ferramenta. |
+| **Médio** | `scripts/_registo_bridge.sh:100`, `scripts/codex_bridge.sh:50`, `scripts/agy_bridge.sh:56`, `:141` | O pedido inteiro passa nos argumentos do Perl. Reproduzi código **1** quando excedeu o limite de argumentos, antes de o Perl poder devolver **127**. Há ainda dois prazos aceites incorretamente: `0` desarma o alarme do Codex e `08` falha na aritmética do Bash do Antigravity. Tratar a falha de arranque do invólucro e interpretar o prazo como inteiro decimal positivo. |
+| **Médio** | `scripts/codex_bridge.sh:91`, `:97` | Dois pedidos com o mesmo texto e imagens diferentes produzem o mesmo `pedido.md`. Os anexos só constam dos argumentos enviados ao Codex. Registar os nomes limpos dos anexos junto do pedido. |
+| **Baixo** | `scripts/_registo_bridge.sh:141` | Qualquer código **3** é descrito no índice como alteração de ficheiros durante uma revisão, mesmo se vier do Codex em modo `escrever`. Passar ao fecho a causa apurada pela bridge e reservar essa descrição para a comparação que detetou a alteração. |
+
+**Falha da limpeza.** Se apenas a limpeza falhar, `scripts/_registo_bridge.sh:170` retém a pasta. Com o índice gravável, a bridge regista a retenção, devolve **4** se a ferramenta tiver tido êxito e conserva o código da ferramenta se esta tiver falhado. O risco confirmado no fecho é ficar **incompleto** ou aparentar sucesso. A guarda da linha 138 impede um segundo fecho normal.
+
+#### Fidelidade da transcrição
+
+| Gravidade | Local | Cenário de falha e correção proposta |
+|---|---|---|
+| **Médio** | `scripts/exportar_conversa.py:371`, `:374`, `:380`, `:382` | Reproduzi os dois sentidos do erro. Um prompt com `origin.kind == "human"` que pergunta pelo significado de `<command-name>` passa a comando local. Outro que começa por `<task-notification>` desaparece. Em sentido inverso, um aviso sem `origin`, sem `isMeta` e sem prefixo conhecido é atribuído à equipa. Usar a proveniência e a estrutura do evento antes das heurísticas de texto, e assinalar a autoria incerta quando faltar evidência. |
+| **Médio** | `scripts/exportar_conversa.py:345`, `:351`, `:356`, `:385` | Reproduzi um registo misto em que um `tool_result` faz desaparecer o texto humano que o acompanha. Reproduzi também um resultado `is_error` de `ExitPlanMode` apresentado como resposta da equipa. O corpo de um resumo com `isCompactSummary` é omitido corretamente, mas os resultados de ferramenta são processados antes dessa exclusão. Aplicar primeiro os indicadores do registo, tratar os blocos individualmente e só atribuir à equipa uma resposta efetivamente recolhida. |
+| **Médio** | `scripts/exportar_conversa.py:266`, `:276`, `:279` | Reproduzi uma última linha truncada sem aviso. Além disso, UTF-8 inválido é substituído silenciosamente e uma linha JSON válida que não seja um objeto é descartada sem constar das linhas ilegíveis. Assinalar cada perda com o número da linha, incluindo uma última linha possivelmente ainda em escrita. |
+| **Baixo** | `scripts/exportar_conversa.py:144`, `:152` | Num widget de ensaio, a transcrição publicou texto de um elemento `hidden` e omitiu a legenda visível de um botão `<input>`. Respeitar a ocultação explícita e recolher a legenda dos controlos antes de apresentar o resultado como «texto visível». |
+
+**Resumo dos achados atuais por gravidade — Crítico 0 · Alto 12 · Médio 6 · Baixo 2.**

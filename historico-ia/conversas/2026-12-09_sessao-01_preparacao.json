@@ -1,0 +1,17 @@
+{
+  "sessao": "84795473-2988-42ee-9e17-63aec526437d",
+  "titulo": "Sessão 01 — Preparação (perguntas, decisões, bridges e repositório)",
+  "ferramenta": "Claude Code (aplicação de secretária)",
+  "autor_por_omissao": "Carlos",
+  "autores": {},
+  "traducoes": {
+    "1": "(Ficheiro anexado: Enunciado de Projeto_v1.1.docx.) /grill-me Projeto Kotlin, aqui está o projeto em anexo. O teu objetivo, para já, é criar um repositório GitHub comigo e com o Afonso; teremos sempre os nossos commits em comum. Toda a conversa é para fazeres em português e, no código, se for preciso fazer comentários, são em português; eu escrevo só em francês porque é mais rápido. Vais também ter de me explicar em que consiste o projeto. Vais ser como a cabeça do projeto e nós só cá estamos para responder às tuas perguntas. Fazes como sempre fizemos: um histórico de prompts com um diário de bordo, um para cada um, e nós dizemos-te quem escreveu o prompt.",
+    "5": "A. E além disso mete também uma bridge de Codex e de Antigravity para fazer os assets; usa os dois naquilo que cada um sabe fazer melhor, se for preciso fazer design. As bridges já foram feitas na pasta RobloxVibe, copia de lá. As coisas têm de ser bem detalhadas e limpas, tudo para parecer um projeto sério e acabado. Não hesites em pedir-lhes revisão de código e, de qualquer forma, vou pôr-te em «max ultracode» no início para não haver nenhum erro, fazer quase tudo de uma vez mas a sério. Não hesites em ativar as skills necessárias que possam ajudar o projeto, sobretudo para o design, para não cairmos no «slop» de IA mas sim em algo natural.",
+    "14": "Está tudo a correr bem?"
+  },
+  "resumos_injetados": {
+    "1": "Texto da skill pessoal /grill-me do Carlos (em francês), com o pedido dele inserido no início. Manda o Claude não agir ainda e fazer perguntas certeiras, uma de cada vez, para esclarecer o que se pretende, e terminar com um resumo a validar.",
+    "2": "Texto da skill pessoal «structure-projet-base» do Carlos (em francês). Manda perguntar uma única vez se é para criar um repositório GitHub e manter um histórico de prompts com, para cada pedido, o prompt, o resumo da resposta, as modificações e o objetivo.",
+    "3": "Texto da skill pessoal «auto-power» do Carlos (em francês). Manda terminar cada resposta com uma pergunta sobre a etapa seguinte e com um nível de potência recomendado (Faible, Moyen, Élevé, Extra, Max ou Hypercode)."
+  }
+}

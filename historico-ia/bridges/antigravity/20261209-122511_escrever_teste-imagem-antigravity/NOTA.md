@@ -1,0 +1,1 @@
+Chamada feita diretamente com `agy --sandbox --print` (modelo gemini-4-neon-medium) antes de existir o script scripts/agy_bridge.sh. O pedido e a resposta foram copiados para aqui à mão; a partir desta chamada o registo é automático.
