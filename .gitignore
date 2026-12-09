@@ -1,6 +1,10 @@
 # Sistema operativo
 .DS_Store
 
+# Python (ficheiros compilados que o interpretador cria ao correr os scripts)
+__pycache__/
+*.pyc
+
 # Android / Gradle / Android Studio
 .gradle/
 .kotlin/
