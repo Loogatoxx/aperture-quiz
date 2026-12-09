@@ -130,3 +130,5 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - A equipa decide: autorizar ou não as sondas de pedidos inválidos; como tratar as rondas `true_false`; avisar ou não o docente de que `.../results` responde 500.
 - Etapa E2: publicar o esqueleto Android e confirmar que compila num clone limpo.
 - Etapa E3: rede e modelos, com revisão do Codex antes do commit.
+
+**Estado ao fim deste bloco (15:20).** O bloco parou por ter sido atingido o limite de utilização da conta do Claude. A E1 está fechada e publicada. O esqueleto da E2 está publicado e compila num clone limpo do GitHub. O código da E3 (modelos, HTTP, WebSocket e 57 testes) está na pasta de trabalho, sem commit; a revisão do Codex às etapas E2 e E3 ficou a correr e o registo dela aparece em `historico-ia/bridges/codex/` quando terminar. A sessão seguinte começa por ler essa revisão, corrigir, publicar a E3 e completar o README.

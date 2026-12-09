@@ -253,7 +253,7 @@ Descobertas que mudam a aplicação: criar uma sala devolve 200 e não 201; o `p
 
 Revisões independentes: o Codex reviu os scripts em duas passagens (28 achados e depois 19) e o Antigravity reviu o documento contra as capturas (20 achados). Tudo o que era pertinente foi corrigido; os pormenores estão no diário.
 
-Em paralelo, enquanto as revisões corriam, o Claude preparou o esqueleto Android da etapa E2 (compila e abre no Honor) e um rascunho da rede e dos modelos da etapa E3, com 57 testes unitários sobre as mensagens reais. Ainda não estão publicados.
+Em paralelo, enquanto as revisões corriam, o Claude preparou o esqueleto Android da etapa E2 (compila e abre no Honor) e um rascunho da rede e dos modelos da etapa E3, com 57 testes unitários sobre as mensagens reais. O esqueleto foi publicado e compila num clone limpo do GitHub; a rede e os modelos ficaram na pasta de trabalho, sem commit, à espera da revisão do Codex. A resposta foi interrompida aqui por ter sido atingido o limite de utilização da conta.
 
 **Modificações:** Criados `docs/protocolo.md`, `docs/capturas/` (seis capturas), `scripts/capturar_protocolo.py`, `scripts/servidor_de_ensaio.py` e `scripts/testes/testar_captura.py`. Alterados `scripts/exportar_conversa.py` e `scripts/testes/testar_exportador.py` (pedido de abertura), `CLAUDE.md`, `AGENTS.md`, `README.md`, `docs/plano.md`, `docs/decisoes.md`, `docs/ferramentas-ia.md` e `.gitignore`. Três chamadas às bridges registadas em `historico-ia/bridges/`.
 

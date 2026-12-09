@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 15:16
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 15:18
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -485,3 +485,19 @@ Todos os testes passam (132 da captura, 52 do exportador). Faltam os acertos no 
 > *Ação (Bash): Faz os três primeiros commits da etapa E1 (scripts, exportador e documentos)*
 
 > *Ação (Bash): Exporta a transcrição, regista a etapa E1 no histórico de IA e publica os quatro commits*
+
+Etapa E1 fechada e publicada (4 commits). Passo à E2: publico o esqueleto Android, confirmo que compila num clone limpo do GitHub e peço a revisão ao Codex.
+
+> *Ação (Bash): Faz o commit do esqueleto Android e publica-o*
+
+> *Ação (Bash): Clona o repositório do GitHub para uma pasta vazia e compila aí, para confirmar que não falta nada*
+
+> *Ação (Bash): Faz a classificação final devolver também a fase da sala, atualiza os testes e corre testes e análise estática*
+
+Clone limpo confirmado; 57 testes unitários passam. Peço agora ao Codex a revisão do esqueleto (E2) e da rede e modelos (E3), e entretanto começo o fluxo do jogo (E4) em ficheiros novos.
+
+> *Ação (Bash): Escreve o pedido de revisão do esqueleto e da rede ao Codex*
+
+> *Ação (Bash): Pede ao Codex a revisão do esqueleto Android e da rede e modelos*
+
+*A aplicação inseriu aqui um texto automático de contexto (560 caracteres), que não é reproduzido por não ter sido escrito pela equipa nem pelo modelo.*
