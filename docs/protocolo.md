@@ -17,7 +17,7 @@ O script [`scripts/capturar_protocolo.py`](../scripts/capturar_protocolo.py) jog
 
 Nas capturas, as sequências longas de `progress` e `circuit_state` em que só mudam as coordenadas estão resumidas: uma linha com `"tipo": "omitidas"` diz quantas mensagens saíram e a que ritmo chegou a sequência inteira. O código de criação de salas aparece como `[omitido]`.
 
-**O que não foi testado.** Não foram enviados ao servidor do docente pedidos deliberadamente inválidos (código de criação errado, sala inexistente, nome vazio ou repetido, resposta inválida ou repetida). O script tem um cenário para isso (`sondas`), que só se corre com autorização expressa da equipa. O que se sabe sobre esses casos vem do enunciado e está na secção 10, com o que a aplicação assume entretanto.
+**O que não foi testado.** Não foram enviados ao servidor do docente pedidos deliberadamente inválidos (código de criação errado, sala inexistente, nome vazio ou repetido, resposta inválida ou repetida). O script tem um cenário para isso (`sondas`), que só se corre com autorização expressa da equipa; a 9 de dezembro de 2026 a equipa decidiu não o correr, por agora. O que se sabe sobre esses casos vem do enunciado e está na secção 10, com o que a aplicação assume entretanto.
 
 Fora das capturas, antes de o script existir, foram feitos à mão alguns pedidos de leitura ao servidor (a página inicial e três caminhos à procura de documentação da API). O que se diz na secção 3 sobre caminhos desconhecidos vem daí, e não está nas capturas.
 
@@ -43,7 +43,7 @@ Pontos em que o enunciado diz uma coisa e o servidor faz outra.
 | 10 | Jogadores nas listas do WebSocket | `name`, `score` | `name`, `score`, `correct` | `correct` é ignorado. |
 | 11 | `pong` | `{"t": "pong", "d": {}}` | `{"t": "pong"}`, **sem `d`** | O campo `d` do envelope é opcional. |
 | 12 | `time_s` em `round_start` | Inteiro | Decimal (`20.0`); dentro de `challenge` é inteiro (`20`) | Lido como número decimal. |
-| 13 | Tipos de ronda | `multiple_choice` e `energy_circuit` | O nível «Fundamentos» tem também uma ronda **`true_false`** | Decisão da equipa: ver 5.3.3. |
+| 13 | Tipos de ronda | `multiple_choice` e `energy_circuit` | O nível «Fundamentos» tem também uma ronda **`true_false`** | Tratada como tipo não suportado (decisão da equipa: ver 5.3.3). |
 | 14 | `correct_option` num circuito | `id` e `text` a `null` | `id` e `text` são **cadeias vazias** | O modelo aceita `null`, ausente e `""`. |
 | 15 | Ordem de `game_over.scores` | Pódio | **Não vem ordenada por pontos** | A aplicação ordena por pontos antes de mostrar. |
 | 16 | Fim da ronda | «Ao esgotar o tempo ou concluídas as respostas» | Dura **sempre** `time_s`, mesmo com todos a responder | O ecrã de espera pode durar a ronda inteira. |
@@ -259,7 +259,7 @@ Verdadeiro ou falso, um tipo que o enunciado não descreve e que existe no níve
 {"t": "round_start", "d": {"round_idx": 2, "total_rounds": 3, "time_s": 15.0, "challenge": {"id": "basics-3", "type": "true_false", "prompt": "A água ferve a 100 °C ao nível do mar.", "media": null, "time_s": 15, "options": [{"id": "true", "text": "Verdadeiro"}, {"id": "false", "text": "Falso"}], "params": {}, "fallback": null, "description": null}}}
 ```
 
-Tem a mesma forma de uma escolha múltipla e responde-se da mesma maneira: `{"t": "answer", "d": {"answer": "true"}}` foi aceite e pontuado. O enunciado manda mostrar «Tipo não suportado nesta versão» perante tipos desconhecidos e só pede os outros dois. **Fica por decidir pela equipa** se `true_false` é tratado como tipo desconhecido, à letra do enunciado, ou como uma escolha múltipla de duas opções. Até lá, a aplicação segue o enunciado.
+Tem a mesma forma de uma escolha múltipla e responde-se da mesma maneira: `{"t": "answer", "d": {"answer": "true"}}` foi aceite e pontuado. O enunciado manda mostrar «Tipo não suportado nesta versão» perante tipos desconhecidos e só pede os outros dois. A equipa decidiu, a 9 de dezembro de 2026 e por agora, seguir a letra do enunciado: `true_false` é tratado como tipo desconhecido. A alternativa (tratá-lo como uma escolha múltipla de duas opções) fica a uma linha de código de distância.
 
 #### 5.3.4 `answer_ack` (só para quem respondeu)
 

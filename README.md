@@ -2,7 +2,7 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: protocolo medido (etapa E1 de 9).** O repositório, o método de trabalho e as ferramentas estão prontos, e o comportamento real do servidor está medido e documentado. A aplicação Android ainda não tem código. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
+> **Estado em 9 de dezembro de 2026: rede e modelos prontos (etapa E3 de 9).** O projeto Android existe, compila num clone limpo e abre no telemóvel, mas ainda só mostra um ecrã provisório. Por baixo já está a parte que fala com o servidor (pedidos HTTP, ligação WebSocket e leitura de todas as mensagens), testada contra as mensagens reais gravadas na etapa E1. Faltam os ecrãs e o jogo propriamente dito. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
 
 ## Equipa
 
@@ -28,15 +28,15 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 
 | Requisito do enunciado | Estado |
 |---|---|
-| Projeto 100 % Kotlin e Jetpack Compose, sem WebView | Por fazer |
-| Ligação HTTP e WebSocket ao servidor, fora da thread principal | Por fazer |
+| Projeto 100 % Kotlin e Jetpack Compose, sem WebView | Feito: compila num clone limpo e abre no telemóvel |
+| Ligação HTTP e WebSocket ao servidor, fora da thread principal | Feito e testado sem telemóvel (69 testes com as mensagens reais); falta ligá-la aos ecrãs |
 | Entrar numa sala por código e criar sala de teste | Por fazer |
 | Lobby com lista de jogadores e arranque do jogo | Por fazer |
 | Ronda de escolha múltipla | Por fazer |
 | Ronda de Circuito de Energia com acelerómetro | Por fazer |
 | Ecrãs de espera, resultado da ronda e pódio | Por fazer |
 | Mensagens de erro em português e saída limpa | Por fazer |
-| Ecrã bloqueado na vertical, sem permissões intrusivas | Por fazer |
+| Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
 | Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
 
 Esta tabela é a lista do que falta. Quando o projeto terminar, os requisitos que ficarem por concluir são listados aqui, como pede o enunciado.
@@ -47,7 +47,7 @@ Esta tabela é a lista do que falta. Quando o projeto terminar, os requisitos qu
 - **`minSdk` 26 (Android 8.0).** O telemóvel mais antigo da equipa é um Pocophone F1, que saiu de fábrica com Android 8.1. O nível 26 cobre-o com margem; descer mais obrigaria a suportar versões que a equipa não tem como testar. O outro aparelho de teste é um Honor Magic8 Lite com Android 16.
 - **Rede:** OkHttp para HTTP e WebSocket; kotlinx.serialization para JSON, configurado para ignorar campos desconhecidos.
 - **Concorrência:** corrotinas e Flows do Kotlin, para a rede nunca bloquear a interface.
-- **Permissões previstas:** apenas `android.permission.INTERNET`, necessária para falar com o servidor. Como o servidor usa `http://` e `ws://`, o tráfego sem cifra vai ser autorizado só para o domínio do servidor e não para toda a aplicação. Câmara, microfone, contactos e armazenamento não são pedidos.
+- **Versões:** as mesmas do Gradle, do plugin Android e do Kotlin usadas nos exercícios da disciplina, para o projeto abrir sem surpresas no Android Studio das aulas. Estão todas num só ficheiro, `gradle/libs.versions.toml`.
 
 A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md).
 
@@ -66,9 +66,37 @@ Antes de escrever a aplicação, a equipa jogou sessões de teste contra o servi
 
 Quando o enunciado e o servidor não coincidem, a aplicação segue o servidor, e os modelos de dados aceitam as duas formas.
 
+## Permissões
+
+A aplicação pede **uma única permissão**:
+
+| Permissão | Para quê |
+|---|---|
+| `android.permission.INTERNET` | Falar com o servidor do Quiz Arena, por HTTP e por WebSocket. |
+
+Não pede câmara, microfone, contactos, localização nem armazenamento. O acelerómetro não precisa de permissão no Android; o manifesto só declara (`uses-feature`) que a aplicação precisa de um, por causa do Circuito de Energia.
+
+Dois pormenores para quem inspecionar o APK:
+
+- **Tráfego sem cifra só para o servidor.** O servidor do docente usa `http://` e `ws://`, que o Android bloqueia por omissão. A exceção está em `app/src/main/res/xml/network_security_config.xml` e vale apenas para o domínio do servidor; para qualquer outro destino o tráfego sem cifra continua proibido.
+- **Uma segunda linha de permissão que não é um pedido.** No manifesto final aparece `pt.ipt.aperturequiz.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Não foi a equipa que a escreveu nem dá acesso a nada do telemóvel: é uma permissão privada (nível `signature`, ou seja, só a própria aplicação a pode usar) que a biblioteca `androidx.core` declara em todas as aplicações que a incluem.
+
 ## Como compilar
 
-A preencher quando o projeto Android existir. O objetivo é o do enunciado: clonar o repositório, abrir a pasta no Android Studio e executar, sem passos manuais nem dependências fora do Git.
+1. Clonar o repositório.
+2. Abrir a pasta no Android Studio (**File > Open**) e esperar que o Gradle sincronize. Na primeira vez é preciso Internet, porque o Gradle descarrega as bibliotecas.
+3. Ligar um telemóvel com a depuração USB ativa e carregar em **Run**.
+
+Não há chaves, ficheiros locais nem passos manuais: o que está no Git chega. O projeto foi criado com o Android Studio 2026.1 e traz o seu próprio Gradle (`./gradlew`).
+
+Pela linha de comandos, com o JDK que vem no Android Studio:
+
+```bash
+./gradlew assembleDebug        # compila; o APK fica em app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest    # corre os testes unitários
+```
+
+Os testes não precisam de telemóvel nem de rede: usam as mensagens reais do servidor guardadas em `docs/capturas/` e um servidor de ensaio que corre dentro do próprio teste.
 
 ## Estrutura do repositório
 
@@ -77,6 +105,16 @@ aperture-quiz/
 ├── README.md              este ficheiro
 ├── CLAUDE.md              regras do projeto para o Claude Code
 ├── AGENTS.md              regras do projeto para o Codex e o Antigravity
+├── app/                   a aplicação Android
+│   └── src/
+│       ├── main/java/pt/ipt/aperturequiz/
+│       │   ├── modelo/    os dados do jogo como a aplicação os usa (níveis, salas, desafios, pontuações)
+│       │   ├── rede/      pedidos HTTP, ligação WebSocket e leitura das mensagens do servidor
+│       │   └── ui/        ecrãs e tema (Jetpack Compose)
+│       ├── main/res/      textos, ícone e configuração de rede
+│       └── test/          testes unitários, feitos com as mensagens reais
+├── gradle/                versões das bibliotecas (libs.versions.toml) e o Gradle do projeto
+├── build.gradle.kts, settings.gradle.kts, gradlew    o projeto Gradle, na raiz
 ├── docs/
 │   ├── decisoes.md        decisões tomadas e porquê
 │   ├── plano.md           etapas do trabalho e estado de cada uma
@@ -95,7 +133,7 @@ Dois scripts servem diretamente o desenvolvimento da aplicação:
 - `scripts/capturar_protocolo.py` joga sessões de teste contra o servidor real e grava as mensagens. Precisa do código de criação de salas na variável de ambiente `QUIZ_ARENA_CODIGO`; o código nunca fica escrito nas capturas.
 - `scripts/servidor_de_ensaio.py` é uma imitação local do servidor, feita a partir das capturas, para testar os casos de erro (sala cheia, sala inexistente, sessão terminada) sem incomodar o servidor do docente.
 
-O projeto Android (Gradle) vai ficar na raiz do repositório, para abrir diretamente no Android Studio.
+O projeto Android (Gradle) está na raiz do repositório, para abrir diretamente no Android Studio.
 
 ## Registo de utilização de IA
 
