@@ -221,3 +221,28 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 
 - A equipa: jogar o nível «Sensores» no servidor real e dizer se a esfera está fácil de controlar.
 - Etapa E6: direção artística (paletas, tipografia e imagens geradas pelas bridges).
+
+### Direção artística, primeira parte (etapa E6) — 17:15 às 17:30
+
+**Feito**
+
+- As duas paletas, com o contraste medido por um teste, a tipografia e as formas; vistas no Honor nos temas claro e escuro.
+- Primeiras imagens geradas pelo Antigravity (cinco peças do circuito) e postas na arena, pintadas com a cor do tema.
+- `docs/criterios.md`: o que está verificado para cada critério de avaliação.
+
+**Decisões** (`docs/decisoes.md`, n.os 44 e 45)
+
+- As imagens são geradas a uma só cor e pintadas pela aplicação: uma imagem serve os dois temas e as cores são exatamente as da paleta.
+- Letras do sistema, por agora (incluir uma letra própria obriga a descarregar ficheiros, o que precisa de autorização).
+
+**Problemas encontrados**
+
+- A ferramenta de imagens do Antigravity esgotou a quota a meio do primeiro lote: ficou a faltar a meta aberta, e os lotes de ícones, ilustrações e fundos podem ficar incompletos.
+- O Honor foi desligado do Mac a meio: a arena com as imagens ficou por ver no telemóvel e, por isso, por publicar.
+- A linha do enunciado com o código de criação apareceu na saída de um comando. Não foi escrita em ficheiro nenhum.
+
+**Por fazer**
+
+- Voltar a ligar o Honor e ver a arena com as imagens nos dois temas.
+- Gerar o que falta (meta aberta, esfera, ícones, ilustrações, fundos, ícone da aplicação) e pô-lo nos ecrãs.
+- Revisão da etapa por outra ferramenta, e só depois publicar.

@@ -313,6 +313,10 @@ A revisão do Antigravity ao circuito trouxe 15 achados (3 altos, 7 médios, 5 b
 
 No fim: 209 testes a passar, lint sem erros. Ao longo das etapas E4 e E5, quase cinquenta regras foram estragadas de propósito, uma de cada vez: os testes apanharam todas as que mudavam o comportamento. Ficam dois pontos que precisam de mãos: jogar o nível «Sensores» no servidor real e dizer se a esfera está fácil de controlar.
 
+**Início da etapa E6 (direção artística), ainda no mesmo prompt.** O Claude escreveu as duas paletas («carta celeste» e «céu noturno») com um teste que mede o contraste de cada par de cores, a tipografia (letra serifada do Android nos títulos) e as formas, e viu-as no Honor nos dois temas. Pediu ao Antigravity, pela bridge, as primeiras imagens: as peças do circuito a uma só cor sobre fundo transparente, para a aplicação as pintar com a cor do tema. Chegaram cinco das seis (nó apagado, nó aceso, visor, meta fechada, anel graduado); a sexta ficou por gerar porque a ferramenta de imagens do Antigravity esgotou a quota. O Claude conferiu-as (tamanho, transparência, cor única), mediu o círculo de cada uma para as desenhar à escala do raio que o servidor envia e pô-las na arena. Esta parte compila e passa nos testes, mas ainda **não foi vista no telemóvel**, porque o Honor foi desligado do Mac a meio: por isso não foi publicada. Escreveu também `docs/criterios.md`, que diz o que está verificado para cada um dos cinco critérios de avaliação.
+
+Ao ler os critérios de avaliação no enunciado, a linha do anexo com o código de criação de salas apareceu na saída de um comando do Claude. Não foi escrita em nenhum ficheiro, pedido ou commit, e a transcrição exportada não inclui saídas de comandos.
+
 **Modificações:**
 
 - `app/src/main/java/pt/ipt/aperturequiz/modelo/` e `rede/` — modelos, DTO tolerantes, cliente HTTP (`ApiQuiz`), ligação WebSocket (`LigacaoJogo`), leitura e escrita das mensagens; `app/src/test/` com 69 testes.
@@ -327,5 +331,7 @@ No fim: 209 testes a passar, lint sem erros. Ao longo das etapas E4 e E5, quase 
 - `app/src/main/java/pt/ipt/aperturequiz/jogo/circuito/` — `Fisica.kt`, `Percurso.kt`, `Inclinacao.kt`, `SimuladorDoCircuito.kt`, `AcelerometroDoTelemovel.kt`; `ui/ecras/EcraCircuito.kt`; testes em `app/src/test/.../jogo/circuito/`.
 - `jogo/Redutor.kt`, `Estados.kt`, `Eventos.kt`, `MotorJogo.kt` — envio de `progress` e conclusão do circuito; `AndroidManifest.xml` — atividade única.
 - `docs/decisoes.md` (n.os 40 a 43), `docs/plano.md` e `README.md` (E5).
+- Por publicar (pasta de trabalho): `ui/tema/Cores.kt`, `Tipografia.kt`, `Tema.kt`, `CoresTest`; `ui/ecras/EcraCircuito.kt` com as imagens; `res/drawable-nodpi/` (cinco imagens); forma dos botões nos ecrãs.
+- `docs/criterios.md` (novo), `docs/decisoes.md` (n.os 44 e 45), `docs/plano.md` (estado da E6); pedidos de imagens em `rascunhos/pedidos/e6-*.md`.
 
 **Objetivo:** Fechar as três perguntas que o Claude tinha deixado (sondas, rondas `true_false`, aviso ao docente) seguindo a recomendação dele, e retomar o trabalho depois de reposto o limite de utilização.

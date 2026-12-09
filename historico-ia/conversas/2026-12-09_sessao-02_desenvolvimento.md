@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 17:09
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 17:20
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -985,3 +985,53 @@ A revisão da E5 terminou. Leio os achados e corrijo.
 > *Ação (Bash): Garante uma única cópia do ecrã da aplicação e repete o teste de ir para segundo plano e voltar a meio do circuito*
 
 > *Ação (Bash): Regista a etapa E5 nas decisões, no plano, no README, no histórico e no diário, verifica a construção e exporta a transcrição*
+
+> *Ação (Bash): Publica a etapa E5 em quatro commits e envia para o GitHub*
+
+> *Ação (Bash): Copia os pedidos de imagens da E6 para a pasta de pedidos e confirma como a bridge trabalha em modo de escrita*
+
+A etapa E5 está publicada (`228ebaf..c988842`). Arranco a E6: lanço a geração das imagens pelo Antigravity em segundo plano e, entretanto, escrevo as duas paletas e a tipografia.
+
+> *Ação (Bash): Gera pelo Antigravity as imagens da etapa E6 (circuito, ícones, ilustrações e fundos), umas a seguir às outras*
+
+> *Ação (Bash): Escreve as duas paletas, a tipografia e as formas do tema, com um teste que mede o contraste das cores*
+
+> *Ação (Bash): Instala a versão com o tema novo, regista o ecrã inicial nos temas claro e escuro e vê como vai a geração das imagens*
+
+> *Leitura de ficheiro: `60_inicio_claro.png`*
+
+> *Leitura de ficheiro: `61_inicio_escuro.png`*
+
+> *Ação (Bash): Localiza os botões dos ecrãs para lhes dar a forma do tema*
+
+> *Ação (Bash): Dá aos botões a forma do tema, repõe o espaçamento dos rótulos e vê como vai a geração das imagens*
+
+> *Ação (Bash): Escreve um verificador de imagens PNG (tamanho, transparência, cores, medidas) e experimenta-o na imagem de teste*
+
+> *Ação (Bash): Espera pelo primeiro lote de imagens (peças do circuito)*
+
+> *Ação (Bash): Lê a resposta do Antigravity ao primeiro lote e mede as imagens recebidas*
+
+> *Ação (Bash): Prepara versões pequenas das imagens geradas para as ver*
+
+> *Leitura de ficheiro: `no_apagado.jpg`*
+
+> *Leitura de ficheiro: `no_aceso.jpg`*
+
+> *Leitura de ficheiro: `meta_fechada.jpg`*
+
+> *Ação (Bash): Mede o raio do círculo de cada peça do circuito, para as desenhar à escala certa*
+
+> *Ação (Bash): Põe as imagens geradas das peças do circuito na arena (à escala, pintadas com as cores do tema) e compila*
+
+> *Ação (Bash): Instala a versão com as imagens na arena e regista o circuito nos temas claro e escuro*
+
+> *Ação (Bash): Vê se o telemóvel continua ligado ao Mac*
+
+> *Ação (Bash): Regista o estado da etapa E6 no plano e nas decisões, vê as imagens que já chegaram e procura os critérios de avaliação no enunciado*
+
+> *Ação (Bash): Lê no enunciado a secção da entrega e dos critérios de avaliação*
+
+> *Ação (Bash): Escreve a página dos cinco critérios de avaliação (o que está verificado e como), corre os testes e o lint e vê as imagens*
+
+> *Ação (Bash): Completa o registo (histórico, diário, transcrição), publica os documentos e o registo de IA, e deixa o código da E6 por publicar até ser visto no telemóvel*
