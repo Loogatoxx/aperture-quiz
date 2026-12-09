@@ -20,7 +20,7 @@ TeSP em Tecnologias e Programação de Sistemas de Informação (TPSI), Institut
 O que a aplicação faz hoje:
 
 1. **Entrar ou criar uma sala.** O jogador escreve o nome e o código de uma sala (5 letras ou algarismos), ou cria uma sala de teste escolhendo um dos níveis que o servidor publica. As salas criadas na aplicação são sempre de teste.
-2. **Esperar no lobby (a sala de espera).** Mostra o código da sala em letras grandes, para se ditar, e a lista de jogadores em tempo real. Só quem criou a sala na aplicação vê o botão «Começar Jogo». Quem entra com o jogo a decorrer espera pela ronda seguinte; quem escreve o código de uma sala cujo jogo já acabou vê a classificação final, sem entrar.
+2. **Esperar no lobby (a sala de espera).** Mostra o código da sala em letras grandes, para se ditar, e a lista de jogadores em tempo real. Só quem criou a sala na aplicação vê o botão «Começar Jogo». Continua a vê-lo se sair e voltar a entrar com o código, ou se o Android fechar a aplicação entretanto (vale para a última sala que criou, durante as duas horas que uma sala dura no servidor). Quem entra com o jogo a decorrer espera pela ronda seguinte; quem escreve o código de uma sala cujo jogo já acabou vê a classificação final, sem entrar.
 3. **Jogar rondas de dois tipos**, por qualquer ordem:
    - **Escolha múltipla:** uma pergunta e várias opções; a resposta é enviada uma única vez e as opções ficam logo bloqueadas. A correção só aparece quando o servidor fecha a ronda.
    - **Circuito de Energia:** uma esfera movida só pela inclinação do telemóvel (acelerómetro) tem de ativar os nós pela ordem certa, mantendo-se dentro de cada um o tempo pedido, e depois manter-se dentro da meta o mesmo tempo. Quem conclui vê os pontos que o servidor lhe deu logo que ele os comunica.
@@ -29,7 +29,7 @@ O que a aplicação faz hoje:
 
    A exceção ao «uma única vez»: se a ligação cair antes de o servidor confirmar que recebeu a resposta (ou o resultado do circuito) e a aplicação voltar a entrar na mesma ronda ainda a tempo, o que ficou por confirmar segue mais uma vez, e só uma (decisão n.º 35). Sem isso, quem respondeu a tempo podia ficar sem resposta por causa de uma falha de rede.
 4. **Ver os resultados.** No fim de cada ronda, a correção ou os pontos do circuito e a classificação; no fim do jogo, o pódio, com um botão que fecha a ligação de forma limpa e volta ao início.
-5. **Aguentar os imprevistos.** Mensagens em português para sala inexistente, sala cheia, sessão terminada, sessão expirada e código de criação inválido, sempre com um caminho de volta ao início. Se a rede cair a meio, a aplicação volta a ligar-se sozinha, até cinco vezes; antes de cada tentativa vê por HTTP como está a sala. Se o jogo acabou entretanto, não volta a entrar (o servidor punha-a na sala outra vez, com zero pontos): vai buscar a classificação final por HTTP. Sair a meio de um jogo pede confirmação, porque no servidor real quem sai perde os pontos; e quem criou a sala também confirma antes de sair do lobby, porque sem ele ninguém a pode começar. Se o Android fechar a aplicação para libertar memória, ela reabre com o nome e o código já escritos e diz o que aconteceu.
+5. **Aguentar os imprevistos.** Mensagens em português para sala inexistente, sala cheia, sessão terminada, sessão expirada e código de criação inválido, sempre com um caminho de volta ao início. Se a rede cair a meio, a aplicação volta a ligar-se sozinha, até cinco vezes; antes de cada tentativa vê por HTTP como está a sala. Se o jogo acabou entretanto, não volta a entrar (o servidor punha-a na sala outra vez, com zero pontos): vai buscar a classificação final por HTTP. Sair a meio de um jogo pede confirmação, porque no servidor real quem sai perde os pontos; e quem criou a sala também confirma antes de sair do lobby, porque sem ele ninguém a pode começar. Se o Android fechar a aplicação para libertar memória com o jogador numa sala, ela reabre com o nome e o código já escritos e diz o que aconteceu; quem tinha criado a sala (a última que criou) continua a poder começá-la.
 6. **Cuidar do telemóvel durante o jogo.** O ecrã fica na vertical, sem ecrã dividido. Dentro de uma sala o ecrã não se apaga sozinho (um telemóvel que adormece larga a rede). Com a aplicação fora de vista, o circuito deixa de ler o acelerómetro: um telemóvel no bolso não joga sozinho.
 7. **Som, se o jogador quiser.** Sete efeitos (tocar numa opção, resposta recebida, nó ativado, circuito concluído, fim de ronda certo e errado, pódio) e uma música de fundo calma nas esperas. Só há som com o interruptor «Som» do ecrã inicial ligado, a aplicação à vista e o telemóvel fora do modo silencioso; a música não interrompe uma chamada nem o que o jogador já estiver a ouvir. Tudo o que soa também se vê no ecrã.
 8. **Dois temas e atenção a quem vê ou ouve pior.** Tema claro («carta celeste») e escuro («céu noturno»), conforme o telemóvel; contraste do texto medido por testes; botões com pelo menos 56 dp de altura; ecrãs conferidos com a letra do telemóvel no tamanho máximo; e, no circuito, indicações por palavras para quem usa leitor de ecrã («Nó 2: inclina para a frente e para a direita.»). Estas indicações estão implementadas e testadas, mas ainda não foram ouvidas com o TalkBack num telemóvel.
@@ -45,20 +45,20 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 | Entrar numa sala por código e criar sala de teste | Feito; verificado no telemóvel contra o servidor real |
 | Lobby com lista de jogadores e arranque do jogo | Feito; verificado no telemóvel contra o servidor real |
 | Ronda de escolha múltipla | Feito; verificado no telemóvel contra o servidor real |
-| Ronda de Circuito de Energia com acelerómetro | Feito; jogado no telemóvel contra o servidor de ensaio. Falta jogá-lo contra o servidor real e afinar a sensibilidade |
-| Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto final nos temas claro e escuro; por ver num telemóvel |
-| Mensagens de erro em português e saída limpa | Feito para sala inexistente, sessão terminada, código de criação inválido e quebras de ligação (verificado no telemóvel contra o servidor de ensaio); sala cheia e sessão expirada só em testes automáticos, por agora |
+| Ronda de Circuito de Energia com acelerómetro | Feito; jogado no telemóvel, na versão final, contra o servidor de ensaio (dois circuitos concluídos à mão). Falta jogá-lo contra o servidor real e a equipa dizer se a sensibilidade está boa |
+| Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto final nos temas claro e escuro; vistos no telemóvel |
+| Mensagens de erro em português e saída limpa | Feito para sala inexistente, sala cheia, sessão terminada, sessão expirada, código de criação inválido e quebras de ligação; tudo verificado no telemóvel contra o servidor de ensaio |
 | Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
 | Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
 
 **Por concluir, a 9 de dezembro de 2026:**
 
-- jogar o Circuito de Energia contra o servidor real (nível «Sensores») e afinar a sensibilidade da esfera;
-- ver num telemóvel o aspeto final, os casos de sala cheia e de sessão expirada e a recuperação da classificação quando a ligação cai no fim;
+- jogar uma partida completa contra o servidor real com a versão final, incluindo o Circuito de Energia (nível «Sensores»), e a equipa dizer se a sensibilidade da esfera está boa;
 - ouvir as indicações do circuito com o leitor de ecrã (TalkBack) e confirmar que um aviso aparece por cima do teclado;
-- o teste de esforço da interface (toques repetidos, sair e voltar, letra no tamanho máximo), previsto para a etapa E8;
 - testar no segundo telemóvel da equipa (o mais antigo);
-- ouvir o som num telemóvel (volumes, repetição da música, modo silencioso); o som é uma decisão da equipa e não um requisito do enunciado.
+- a equipa dizer se gosta dos sons e dos volumes (o som é uma decisão da equipa e não um requisito do enunciado), e ver o que acontece à música com uma chamada ou outra aplicação a tocar.
+
+Na noite de 9 de dezembro, o aspeto final, o som, todos os casos de erro, a religação, a recuperação da classificação no fim e o teste de esforço da interface foram verificados no telemóvel contra o servidor de ensaio (resultados em [`docs/criterios.md`](docs/criterios.md), secção 5.1).
 
 Quando o projeto terminar, o que ficar por concluir fica listado aqui, como pede o enunciado. O que está verificado para cada critério de avaliação, e como, está em [`docs/criterios.md`](docs/criterios.md).
 

@@ -71,7 +71,7 @@ private fun noInicio(estado: EstadoJogo.Inicio, evento: Evento): Transicao = whe
         if (nome.isEmpty() || codigo.isEmpty()) {
             Transicao(estado)
         } else {
-            Transicao(EstadoJogo.AEntrar(nome, codigo, criador = false, passo = PassoDeEntrada.A_VERIFICAR_SALA), listOf(Efeito.VerificarSala(codigo)))
+            Transicao(EstadoJogo.AEntrar(nome, codigo, criador = evento.criador, passo = PassoDeEntrada.A_VERIFICAR_SALA), listOf(Efeito.VerificarSala(codigo)))
         }
     }
     is Evento.PedirCriacao -> {

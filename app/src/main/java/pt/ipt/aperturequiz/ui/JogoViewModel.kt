@@ -33,8 +33,13 @@ import pt.ipt.aperturequiz.jogo.DiretorDeSom
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.MotorJogo
+import pt.ipt.aperturequiz.jogo.SalaCriada
 import pt.ipt.aperturequiz.jogo.aMeioDoJogo
+import pt.ipt.aperturequiz.jogo.depoisDe
+import pt.ipt.aperturequiz.jogo.eEsta
+import pt.ipt.aperturequiz.jogo.salaAcabadaDeCriar
 import pt.ipt.aperturequiz.jogo.salaAtual
+import pt.ipt.aperturequiz.jogo.salaCriadaDeixada
 import pt.ipt.aperturequiz.jogo.circuito.FonteDeInclinacao
 import pt.ipt.aperturequiz.jogo.circuito.QuadroDoCircuito
 import pt.ipt.aperturequiz.jogo.circuito.SimuladorDoCircuito
@@ -81,6 +86,8 @@ enum class ModoDeEntrada { COM_CODIGO, CRIAR_SALA }
 private const val CHAVE_NOME = "nome"
 private const val CHAVE_CODIGO = "codigo"
 private const val CHAVE_NA_SALA = "naSala"
+private const val CHAVE_SALA_CRIADA = "salaCriada"
+private const val CHAVE_SALA_CRIADA_EM = "salaCriadaEm"
 
 /** Tamanho do código de uma sala. */
 const val TAMANHO_DO_CODIGO: Int = 5
@@ -132,7 +139,8 @@ class JogoViewModel(
     /**
      * O pouco que o Android guarda se fechar a aplicação para libertar memória (acontece nos
      * telemóveis com menos memória, quando se atende uma chamada a meio do jogo): o nome, o código
-     * da sala e se o jogador lá estava dentro. O código de criação nunca é guardado.
+     * da sala, se o jogador lá estava dentro e qual foi a última sala que criou, e quando (para
+     * continuar a ser ele quem a pode começar). O código de criação nunca é guardado.
      */
     private val guardado: SavedStateHandle,
 ) : ViewModel() {
@@ -229,6 +237,30 @@ class JogoViewModel(
         guardado.get<String>(CHAVE_CODIGO)?.let { codigoDaSala.setTextAndPlaceCursorAtEnd(it) }
     }
 
+    /**
+     * A última sala criada nesta aplicação (ver [SalaCriada]). Guarda-se com o resto do que
+     * sobrevive ao fecho da aplicação pelo Android.
+     */
+    private var salaCriada: SalaCriada?
+        get() {
+            val codigo = guardado.get<String>(CHAVE_SALA_CRIADA) ?: return null
+            val criadaEm = guardado.get<Long>(CHAVE_SALA_CRIADA_EM) ?: return null
+            return SalaCriada(codigo, criadaEm)
+        }
+        set(valor) {
+            guardado[CHAVE_SALA_CRIADA] = valor?.codigo
+            guardado[CHAVE_SALA_CRIADA_EM] = valor?.criadaEmMs
+        }
+
+    /**
+     * O código da sala em que se está (ou que se acabou de criar) fica guardado e escrito no campo
+     * do ecrã inicial. Quem criou a sala nunca o escreveu: se sair e quiser voltar, encontra-o lá.
+     */
+    private fun lembrarCodigoDaSala(codigo: String) {
+        guardado[CHAVE_CODIGO] = codigo
+        if (formulario.codigoDaSala.text.toString() != codigo) formulario.codigoDaSala.setTextAndPlaceCursorAtEnd(codigo)
+    }
+
     fun escolherNivel(id: String) {
         formulario.idDoNivel = id
     }
@@ -239,7 +271,12 @@ class JogoViewModel(
     }
 
     fun entrar() {
-        if (formulario.podeEntrar) motor.enviar(Evento.PedirEntrada(formulario.nome.text.toString(), formulario.codigoDaSala.text.toString()))
+        if (!formulario.podeEntrar) return
+        val codigo = formulario.codigoDaSala.text.toString()
+        // Quem criou a sala nesta aplicação e volta a entrar nela (porque saiu do lobby, ou porque o
+        // Android fechou a aplicação) continua a ser quem a pode começar.
+        val criador = salaCriada.eEsta(codigo, System.currentTimeMillis())
+        motor.enviar(Evento.PedirEntrada(formulario.nome.text.toString(), codigo, criador))
     }
 
     fun criar() {
@@ -267,14 +304,24 @@ class JogoViewModel(
     fun enviar(evento: Evento) = motor.enviar(evento)
 
     init {
-        // O código de criação é do docente: mal o servidor cria a sala, sai do campo, para não ficar
-        // à mão de quem pegar no telemóvel a seguir (mesmo que a entrada na sala falhe logo depois).
         // Segue-se mudança a mudança, e não pelo estado: o passo «sala criada» pode durar um instante.
         viewModelScope.launch {
             motor.passagens.collect { passagem ->
-                val estado = passagem.depois
-                val salaJaCriada = (estado is EstadoJogo.AEntrar && estado.criador && estado.codigo != null) || estado.salaAtual?.sessao?.criador == true
-                if (salaJaCriada) formulario.codigoDeCriacao.clearText()
+                // O código de criação é do docente: mal o servidor cria a sala, sai do campo, para não
+                // ficar à mão de quem pegar no telemóvel a seguir. E o código da sala nova fica logo
+                // escrito e guardado: se a entrada falhar a seguir, o jogador ainda sabe que sala criou.
+                passagem.salaAcabadaDeCriar?.let { codigo ->
+                    formulario.codigoDeCriacao.clearText()
+                    lembrarCodigoDaSala(codigo)
+                    (passagem.depois as? EstadoJogo.AEntrar)?.let { guardado[CHAVE_NOME] = it.nome }
+                }
+                // A sala criada aqui fica lembrada: quem a criou e volta a entrar nela continua a ser
+                // quem a pode começar. Esquece-se quando o servidor a dá por terminada ou desaparecida.
+                salaCriada = salaCriada.depoisDe(passagem, System.currentTimeMillis())
+                // Quem deixa a sala que criou (ou não chegou a entrar nela) e quer voltar, volta por
+                // «Tenho um código», onde o código já está escrito.
+                val deixada = passagem.salaCriadaDeixada
+                if (deixada != null && deixada == salaCriada?.codigo) formulario.modo = ModoDeEntrada.COM_CODIGO
             }
         }
         viewModelScope.launch {
@@ -284,7 +331,7 @@ class JogoViewModel(
                 val sessao = estado.salaAtual?.sessao
                 if (sessao != null) {
                     guardado[CHAVE_NOME] = sessao.nome
-                    guardado[CHAVE_CODIGO] = sessao.codigo
+                    lembrarCodigoDaSala(sessao.codigo)
                 }
                 guardado[CHAVE_NA_SALA] = estado is EstadoJogo.NoLobby || estado.aMeioDoJogo
 

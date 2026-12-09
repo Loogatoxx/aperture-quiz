@@ -8,8 +8,15 @@ import pt.ipt.aperturequiz.rede.Resultado
 sealed interface Evento {
     // ---- O jogador
 
-    /** Entrar numa sala existente. O nome e o código já foram validados pelo ecrã inicial. */
-    data class PedirEntrada(val nome: String, val codigo: String) : Evento
+    /**
+     * Entrar numa sala existente. O nome e o código já foram validados pelo ecrã inicial.
+     *
+     * `criador` vale `true` quando a sala foi criada nesta mesma aplicação e o jogador volta a
+     * entrar nela (porque saiu do lobby, ou porque o Android fechou a aplicação): continua a ser
+     * ele quem a pode começar. Quem decide isso é quem envia o evento, que é quem se lembra da
+     * sala criada (ver [SalaCriada]).
+     */
+    data class PedirEntrada(val nome: String, val codigo: String, val criador: Boolean = false) : Evento
 
     /** Criar uma sala de teste a partir de um nível e entrar nela. */
     data class PedirCriacao(val nome: String, val idDoNivel: String, val codigoDeCriacao: String?) : Evento

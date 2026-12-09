@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,12 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.StateFlow
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.Desfecho
@@ -141,14 +144,22 @@ private fun Pergunta(desafio: DesafioEscolha, ronda: RondaEmCurso, ligado: Boole
     if (situacao != null) {
         Text(situacao, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
+    // Quantos já responderam. A linha existe desde o início da ronda, vazia até o servidor enviar a
+    // primeira contagem: se só aparecesse nessa altura, empurrava o botão de sair para baixo no
+    // instante em que outro jogador responde, e um toque a caminho do botão falhava-o. Pelo mesmo
+    // motivo ocupa sempre uma linha só: com a letra do telemóvel muito grande, encolhe até caber.
     val respostas = ronda.respostas
-    if (respostas != null && respostas.total > 0) {
-        Text(
-            stringResource(R.string.ronda_respostas, respostas.respondidas, respostas.total),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    val contagem = if (respostas != null && respostas.total > 0) stringResource(R.string.ronda_respostas, respostas.respondidas, respostas.total) else ""
+    val estiloDaContagem = MaterialTheme.typography.bodyMedium
+    Text(
+        contagem,
+        style = estiloDaContagem,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = estiloDaContagem.fontSize, stepSize = 1.sp),
+        // Vazia, não é nada para o leitor de ecrã: não deve parar nela.
+        modifier = Modifier.fillMaxWidth().then(if (contagem.isEmpty()) Modifier.clearAndSetSemantics { } else Modifier),
+    )
 }
 
 /** Entre duas rondas: o que aconteceu a este jogador e a classificação que o servidor enviou. */

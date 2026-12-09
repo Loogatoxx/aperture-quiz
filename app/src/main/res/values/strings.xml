@@ -172,6 +172,6 @@
     <string name="saida_confirmar">Sair</string>
     <string name="saida_ficar">Continuar a jogar</string>
     <string name="saida_do_lobby_titulo">Sair da sala que criaste?</string>
-    <string name="saida_do_lobby_texto">Sem ti, ninguém consegue começar o jogo: quem volta a entrar com o código entra como um jogador qualquer.</string>
+    <string name="saida_do_lobby_texto">Enquanto estiveres fora, ninguém consegue começar o jogo. Para voltar, entra outra vez com o código da sala.</string>
     <string name="saida_do_lobby_ficar">Ficar na sala</string>
 </resources>

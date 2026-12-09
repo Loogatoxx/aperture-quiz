@@ -119,6 +119,40 @@ class RedutorTest {
     }
 
     @Test
+    fun `quem criou a sala e volta a entrar nela com o codigo continua a poder comeca-la`() {
+        val banco = Banco()
+        banco.dar(Evento.PedirEntrada("Ana", "abc12", criador = true))
+        assertTrue(banco.estadoComo<EstadoJogo.AEntrar>().criador)
+        banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.LOBBY))))
+        banco.daLigacao(EventoLigacao.Aberta)
+        banco.receber(state("lobby", 0, "Rui" to 0, "Ana" to 0))
+        assertEquals(EstadoJogo.NoLobby(Sala(Sessao("ABC12", "Ana", criador = true), listOf("Rui", "Ana"))), banco.estado)
+        assertEquals(listOf(Efeito.Arrancar("ABC12")), banco.dar(Evento.PedirArranque))
+    }
+
+    @Test
+    fun `a sala criada nesta aplicacao reconhece-se em cada estado, e so ela`() {
+        // Sabe-se o código logo que o servidor cria a sala, ainda antes de entrar nela.
+        val banco = Banco()
+        banco.dar(Evento.PedirCriacao("Ana", "basics", null))
+        assertNull(banco.estado.salaCriadaAqui)
+        banco.dar(Evento.SalaCriada(sucesso(" abc12 ")))
+        assertEquals("ABC12", banco.estado.salaCriadaAqui)
+        banco.daLigacao(EventoLigacao.Aberta)
+        banco.receber(state("lobby", 0, "Ana" to 0))
+        assertEquals("ABC12", banco.estado.salaCriadaAqui)
+        banco.receber(pergunta(0))
+        assertEquals("ABC12", banco.estado.salaCriadaAqui)
+
+        // Quem entrou com um código não criou sala nenhuma, nem no lobby nem a entrar.
+        assertNull(noLobby(criador = false).estado.salaCriadaAqui)
+        val convidado = Banco()
+        convidado.dar(Evento.PedirEntrada("Ana", "ABC12"))
+        assertNull(convidado.estado.salaCriadaAqui)
+        assertNull(EstadoJogo.Inicio().salaCriadaAqui)
+    }
+
+    @Test
     fun `sala inexistente - mensagem certa sem chegar a abrir a ligacao`() {
         val banco = Banco()
         banco.dar(Evento.PedirEntrada("Ana", "ZZZZ9"))

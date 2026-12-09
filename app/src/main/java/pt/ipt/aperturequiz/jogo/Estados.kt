@@ -229,6 +229,16 @@ val EstadoJogo.salaAtual: Sala?
         is EstadoJogo.Inicio, is EstadoJogo.AEntrar -> null
     }
 
+/**
+ * O código da sala que este estado mostra ter sido criada nesta aplicação, se for o caso. Sabe-se
+ * logo que o servidor responde ao pedido de criação, ainda antes de o jogador entrar nela.
+ */
+val EstadoJogo.salaCriadaAqui: String?
+    get() = when (this) {
+        is EstadoJogo.AEntrar -> codigo?.takeIf { criador }
+        else -> salaAtual?.sessao?.takeIf { it.criador }?.codigo
+    }
+
 /** O jogo está a decorrer para este jogador: sair agora é perder os pontos, por isso pede confirmação. */
 val EstadoJogo.aMeioDoJogo: Boolean
     get() = this is EstadoJogo.EmRonda || this is EstadoJogo.FimDeRonda || this is EstadoJogo.AEsperaDeRonda
