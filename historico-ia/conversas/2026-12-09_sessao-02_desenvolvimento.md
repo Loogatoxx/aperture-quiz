@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 15:18
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 15:38
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 1, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 2, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -501,3 +501,155 @@ Clone limpo confirmado; 57 testes unitários passam. Peço agora ao Codex a revi
 > *Ação (Bash): Pede ao Codex a revisão do esqueleto Android e da rede e modelos*
 
 *A aplicação inseriu aqui um texto automático de contexto (560 caracteres), que não é reproduzido por não ter sido escrito pela equipa nem pelo modelo.*
+
+### Resposta do Claude — 15:18
+
+> *Ação (Bash): Regista o estado das etapas no plano e no diário, exporta a transcrição e publica*
+
+> *Caixa de seguimento — resumo: A etapa E1 (protocolo real do servidor) está fechada e publicada, e o esqueleto Android da E2 está publicado e compila num clone limpo. O código da E3 e os seus 57 testes estão na pasta de trabalho, sem commit, à espera da revisão do Codex que ficou a correr. O trabalho parou porque atingiste o limite de utilização. | pergunta: Autorizas os pedidos inválidos de teste ao servidor do docente (um de cada, com pausas)?*
+
+**E1 fechada e publicada; esqueleto Android (E2) publicado (commits `ed28103..d6e78fc` em `Loogatoxx/aperture-quiz`). Parei aqui porque o limite de utilização da tua conta foi atingido.**
+
+#### Feito
+
+- **E1 — protocolo real.** Joguei cinco partidas de teste (15 rondas) no servidor do docente com jogadores simulados. O resultado está em [docs/protocolo.md](docs/protocolo.md), com as mensagens reais em `docs/capturas/`.
+- **E2 — esqueleto Android.** Compila num clone limpo do GitHub e abre no Honor.
+- **E3 — rede e modelos.** Escritos e com 57 testes unitários a passar sobre as mensagens reais, mas ainda sem commit.
+
+#### O que o servidor real mostrou
+
+- **Quem perde a ligação perde os pontos.** Ao reentrar com o mesmo nome, o jogador volta com 0. A aplicação vai ter de manter a ligação a todo o custo durante o jogo.
+- **As listas de jogadores revelam quem acertou antes do fim da ronda.** A aplicação não pode mostrar pontuações a meio de uma ronda.
+- **`GET .../results` responde 500** nas cinco partidas. A alternativa (`GET /api/sessions/{code}`) só devolve quem ainda está na sala.
+- **Outras diferenças face ao enunciado:** criar sala devolve 200 e não 201, o `pong` vem sem `d`, `time_s` é decimal, cada ronda dura sempre o tempo todo e `game_over` não vem ordenado.
+
+#### O que as revisões apanharam
+
+- **Codex, nos scripts (duas passagens, 28 e 19 achados):** o código de criação podia escapar para um nome de ficheiro, e os jogadores simulados podiam enviar `progress` depois do fim da ronda ou acima de 15 Hz. Corrigi tudo; a última ronda de correções foi verificada só pelos testes (267 a passar).
+- **Antigravity, no documento (20 achados):** eu tinha escrito que a pontuação sobrevive a uma reentrada sem nunca o ter medido. Medi, e era o contrário.
+
+#### Por fazer
+
+- **Fechar a E2 e a E3.** A revisão do Codex a estas duas etapas terminou agora mesmo e ainda não a li; o registo, por incluir no Git, está em `historico-ia/bridges/codex/20261209-151814_rever_rever-e2-e3-app/`. Falta corrigir o que apontar, publicar a E3 e completar o README.
+- **E4 a E9**, por começar.
+
+#### Decisões tuas
+
+1. **Pedidos inválidos ao servidor do docente.** A segurança da aplicação Claude bloqueou o cenário que testa erros (código de criação errado, sala inexistente, nome repetido). Deixei-o preparado, com um pedido de cada vez e pausas. Sem ele, a aplicação segue o enunciado nesses casos e é testada num servidor de ensaio local.
+2. **Rondas `true_false`.** O nível «Fundamentos» tem uma e o enunciado não as prevê. Por omissão mostro «Tipo não suportado nesta versão», à letra do enunciado; a alternativa é tratá-las como escolha múltipla de duas opções. O docente disse alguma coisa sobre isto?
+3. **Avisar o docente** de que `.../results` responde 500?
+
+Quanto ao «ultracode»: a sessão correu em Fable 5.2 com esforço «max», o nível mais alto que consigo ver e definir. Se o teu menu tiver algo acima, tens de o escolher tu.
+
+Autorizas os pedidos inválidos de teste ao servidor do docente: «Não, fica assim» ou «Sim, autorizo»?
+
+🎯 Próxima etapa: ler a revisão do Codex às etapas E2 e E3, corrigir, publicar a E3 e começar o fluxo do jogo (E4).
+⚡ Potência recomendada para a próxima etapa: Max - a máquina de estados do jogo decide tudo o que vem depois e tem de respeitar as regras novas (ligação, pontuações escondidas).
+
+---
+
+## Prompt 3 — Carlos — 15:20
+
+> faz o que recommendas por enquato e continua dei rezet voltaste a ter muitos creditos
+
+*A aplicação inseriu aqui um texto automático de contexto (103 caracteres), que não é reproduzido por não ter sido escrito pela equipa nem pelo modelo.*
+
+### Resposta do Claude — 15:20
+
+> *Plano apresentado — Passos: Ler a revisão do Codex (E2/E3) e corrigir; Publicar a E3 e completar o README; E4: máquina de estados do jogo; E4: ecrãs simples e teste no Honor; E4: revisão e commit; E5: Circuito de Energia com acelerómetro; E5: teste no Honor, revisão e commit; E6: direção artística com as bridges; E7: som e música; E8: robustez e revisões finais; E9: entrega.*
+
+> *Ação (Bash): Lê a revisão do Codex ao esqueleto Android e à rede e modelos*
+
+> *Ação (Bash): Vê porque falhou a chamada de revisão ao Codex*
+
+> *Ação (Bash): Vê a hora, a quota do Antigravity, o telemóvel ligado e o espaço em disco*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Codex está sem quota até às 17:25, por isso a revisão do esqueleto e da rede vai para o Antigravity; registo também as tuas decisões sobre pedidos ao servidor do docente e o `true_false`.
+
+> *Ação (Bash): Regista as decisões do Carlos nos documentos, para os processos do Gradle e mede o disco*
+
+> *Ação (Bash): Pede ao Antigravity a revisão do esqueleto Android e da rede e modelos*
+
+> *Ação (Bash): Cria uma cópia de trabalho fora do repositório para avançar com a etapa E4 enquanto a revisão corre*
+
+Enquanto o Antigravity revê a E2 e a E3 (repositório congelado), escrevo na cópia de trabalho a máquina de estados do jogo (E4): estados, eventos e a função pura que decide cada transição.
+
+> *Ação (Bash): Escreve os estados e os eventos do jogo (cópia de trabalho da E4)*
+
+> *Ação (Bash): Escreve a função que decide as transições do jogo e compila (cópia de trabalho da E4)*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O redutor já compila; a seguir escrevo os testes, que reproduzem partidas reais gravadas, incluindo a queda de rede a meio, e verificam cada ecrã e mensagem enviada.
+
+> *Ação (Bash): Escreve os testes que repetem as partidas reais pela máquina de estados e corre-os*
+
+*Neste ponto a aplicação resumiu automaticamente a conversa anterior, por ter atingido o limite de memória de trabalho do modelo. Esse resumo é escrito pela aplicação para uso do próprio modelo, não pela equipa, por isso não é reproduzido aqui; o que foi dito antes e depois está nesta transcrição.*
+
+### Resposta do Claude — 15:29
+
+> *Plano apresentado — Passos: Escrever a máquina de estados da E4 (cópia de trabalho); Ler a revisão do Antigravity (E2/E3) e corrigir; Publicar a E3 e completar o README; E4: motor, ecrãs e teste no Honor; E4: revisão por outra ferramenta e commit; E5: circuito com acelerómetro; E5: teste no Honor, revisão e commit; E6: direção artística (imagens geradas); E7: som e música; E8: robustez e casos de erro; E9: entrega (README final e critérios).*
+
+> *Ação (Bash): Vê em que ponto está a revisão do Antigravity, o estado do Git e o disco*
+
+> *Ação (Bash): Lista os ficheiros da cópia de trabalho e relê a classe da ligação WebSocket*
+
+> *Ação (Bash): Relê o cliente HTTP e a configuração do servidor*
+
+> *Ação (Bash): Vê o resultado da revisão do Antigravity e se ele alterou ficheiros*
+
+> *Leitura de ficheiro: `historico-ia/bridges/antigravity/20261209-152144_rever_rever-e2-e3-app/resposta.md`*
+
+> *Ação (Bash): Relê os serializadores tolerantes e os DTO para aplicar as correções da revisão*
+
+A revisão do Antigravity chegou: 15 achados (2 altos, 7 médios, 6 baixos), nenhum crítico. Estou a conferi-los um a um no código antes de corrigir.
+
+> *Ação (Bash): Relê a leitura das mensagens, a formatação dos pontos e o teste dos modelos*
+
+> *Ação (Bash): Relê os testes do cliente HTTP e da ligação WebSocket*
+
+> *Ação (Bash): Relê os testes de tolerância, o leitor de capturas, o manifesto e as menções ao ping nos documentos*
+
+> *Ação (Bash): Procura como o protocolo e o cliente web de referência tratam hold_ms e radius*
+
+> *Ação (Bash): Corrige os serializadores tolerantes (identificadores vazios, código morto)*
+
+Estou a aplicar as correções da revisão (serializadores, DTO, ligação WebSocket, cliente HTTP), ficheiro a ficheiro.
+
+> *Ação (Bash): Aplica as correções aos DTO, à leitura das mensagens, ao cliente HTTP, ao ping e à formatação dos pontos*
+
+> *Ação (Bash): Corrige a ligação WebSocket (fecho, ordem dos eventos, cancelamento) e o comentário do manifesto*
+
+> *Ação (Bash): Vê as respostas reais ao GET da sala gravadas na captura*
+
+A escrever os testes que a revisão pediu (fecho sem código, cancelamento, valores extremos do circuito, pontos grandes) e a correr tudo.
+
+> *Ação (Bash): Acrescenta os testes pedidos pela revisão e corre todos os testes da aplicação*
+
+> *Ação (Bash): Confirma que os testes novos apanham mesmo os erros (repõe dois erros de propósito e desfaz)*
+
+> *Ação (Bash): Relê o README e o plano para os atualizar*
+
+> *Ação (Bash): Confirma a versão do Android Studio, as versões das bibliotecas e o índice das bridges*
+
+A atualizar o README e o plano com o estado real (E2 e E3 revistas e corrigidas), antes de publicar.
+
+> *Ação (Bash): Atualiza o README (estado, permissões, como compilar, estrutura) e o plano*
+
+> *Ação (Bash): Relê o fim das decisões, do histórico de prompts e do diário*
+
+> *Ação (Bash): Localiza a tabela das decisões para acrescentar as novas*
+
+> *Ação (Bash): Regista três decisões novas e corre a compilação, os testes e o lint*
+
+> *Ação (Bash): Conta os avisos do lint por tipo e vê o que há por publicar*
+
+> *Ação (Bash): Relê a ficha da sessão e as opções do exportador de conversas*
+
+> *Ação (Bash): Exporta a transcrição da sessão e lista os títulos para conferir a numeração dos prompts*
+
+> *Ação (Bash): Lê a parte nova da transcrição antes de a incluir num commit*
+
+> *Ação (Bash): Completa o histórico de prompts e o diário, exporta a transcrição e prepara o commit do código da E3*

@@ -274,3 +274,32 @@ Em paralelo, enquanto as revisões corriam, o Claude preparou o esqueleto Androi
 **Modificações:** Nenhuma no código. Tradução acrescentada à ficha da sessão.
 
 **Objetivo:** Garantir o nível máximo de esforço do modelo durante todas as etapas.
+
+### Prompt 3 — 15:20
+
+**Prompt:**
+
+> faz o que recommendas por enquato e continua dei rezet voltaste a ter muitos creditos
+
+**Resposta (resumo):** O Claude seguiu as suas próprias recomendações, como pedido: não fazer pedidos inválidos ao servidor do docente e tratar as rondas `true_false` como tipo não suportado, as duas «por agora» (decisões n.os 28 e 29). Verificou depois que a revisão do Codex às etapas E2 e E3, dada como «a correr» na resposta anterior, tinha afinal falhado ao fim de 22 segundos por falta de quota (só voltava às 17:25), e pediu-a ao Antigravity (`gemini-4-neon-xhigh`). Enquanto essa revisão corria, sem poder tocar no repositório, escreveu numa cópia de trabalho a máquina de estados do jogo (etapa E4) e nove testes que repetem as partidas reais gravadas.
+
+A revisão do Antigravity demorou 8 minutos e trouxe 15 achados (2 altos, 7 médios, 6 baixos), todos tratados:
+
+- **Altos.** (1) Se o servidor fechasse a ligação sem indicar um código, a aplicação tentava repetir um código proibido e transformava um fecho limpo numa falha. (2) Uma mensagem podia entrar na fila de eventos depois do evento final da ligação, porque as mensagens e as falhas chegam em threads diferentes.
+- **Médios.** O sinal de vida de 5 em 5 segundos era demasiado nervoso para um jogo em que perder a ligação é perder os pontos (passou a 15); um tempo de permanência de meio milissegundo dava zero e um raio em píxeis cobria a arena inteira; um `correct_option` com uma forma inesperada fazia perder o fim da ronda; uma opção com o `id` vazio levava a enviar uma resposta vazia; pontuações acima de dez milhões apareciam em notação científica; as posições dos outros jogadores (que a aplicação não usa) ocupavam a fila de eventos várias vezes por segundo.
+- **Baixos.** Uma resposta `{}` contava como uma sala válida; sem rede, a classificação final esperava duas vezes pelo prazo; uma duração `0` na ronda tapava a duração certa do desafio; código que não era usado; dois testes que verificavam menos do que o nome dizia.
+- **Um achado conferido e não aplicado à letra:** o revisor temia que cancelar um pedido na thread principal rebentasse. O Android permite fechar uma ligação de rede simples nessa thread e é isso que o OkHttp faz ao cancelar; mesmo assim, o cancelamento passou a ser entregue às threads do OkHttp, por custar uma linha.
+
+O Claude confirmou que os testes novos apanham os erros repondo dois deles de propósito (os testes falharam) e desfazendo. No fim: compilação limpa, 69 testes a passar, lint sem erros.
+
+*(Esta entrada continua: o mesmo prompt cobre o resto do bloco de trabalho.)*
+
+**Modificações:**
+
+- `app/src/main/java/pt/ipt/aperturequiz/modelo/` e `rede/` — modelos, DTO tolerantes, cliente HTTP (`ApiQuiz`), ligação WebSocket (`LigacaoJogo`), leitura e escrita das mensagens; `app/src/test/` com 69 testes.
+- `app/src/main/AndroidManifest.xml` — comentário sobre a permissão interna do `androidx.core`.
+- `README.md` — estado, secção «Permissões», «Como compilar», estrutura com a pasta `app/`.
+- `docs/decisoes.md` (n.os 28 a 32), `docs/plano.md` (E2 e E3 feitas), `docs/protocolo.md` (decisões da equipa).
+- `historico-ia/bridges/` — a chamada falhada ao Codex e a revisão do Antigravity.
+
+**Objetivo:** Fechar as três perguntas que o Claude tinha deixado (sondas, rondas `true_false`, aviso ao docente) seguindo a recomendação dele, e retomar o trabalho depois de reposto o limite de utilização.

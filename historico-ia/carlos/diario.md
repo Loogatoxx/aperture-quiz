@@ -132,3 +132,28 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - Etapa E3: rede e modelos, com revisão do Codex antes do commit.
 
 **Estado ao fim deste bloco (15:20).** O bloco parou por ter sido atingido o limite de utilização da conta do Claude. A E1 está fechada e publicada. O esqueleto da E2 está publicado e compila num clone limpo do GitHub. O código da E3 (modelos, HTTP, WebSocket e 57 testes) está na pasta de trabalho, sem commit; a revisão do Codex às etapas E2 e E3 ficou a correr e o registo dela aparece em `historico-ia/bridges/codex/` quando terminar. A sessão seguinte começa por ler essa revisão, corrigir, publicar a E3 e completar o README.
+
+### Esqueleto Android, rede e modelos (etapas E2 e E3) — 15:20 às 15:50
+
+**Feito**
+
+- As duas decisões do Carlos ficaram registadas: sem pedidos inválidos ao servidor do docente e rondas `true_false` como «Tipo não suportado», as duas por agora.
+- A E3 ficou fechada: modelos de dados que aceitam tanto a forma do enunciado como a do servidor real, cliente HTTP, ligação WebSocket com Flows e 69 testes unitários feitos com as mensagens reais de `docs/capturas/`.
+- O README ganhou as secções «Permissões» e «Como compilar».
+
+**Revisão por outra ferramenta**
+
+- O Codex estava sem quota (a chamada falhou em 22 segundos e ficou registada como falhada). A revisão foi feita pelo Antigravity (`gemini-4-neon-xhigh`): 15 achados, 2 deles altos, todos tratados. Os dois altos eram na ligação WebSocket: um fecho do servidor sem código era tratado como falha, e uma mensagem podia chegar depois do evento final.
+- O achado com mais peso para o jogo foi o do sinal de vida: de 5 em 5 segundos, uma paragem curta da rede sem fios levava a própria aplicação a cortar a ligação, e quem perde a ligação perde os pontos. Passou a 15 segundos (decisão n.º 30).
+- Para ter a certeza de que os testes novos servem, repus de propósito dois dos erros corrigidos: os testes falharam, como deviam. Desfiz a seguir.
+
+**Conceitos novos desta etapa**
+
+- DTO (objeto de transporte de dados): uma classe que copia a forma exata do JSON do servidor e só serve para o ler; os modelos da aplicação são outras classes, mais simples, feitas a partir dessas.
+- Condição de corrida: um erro que só aparece quando duas threads fazem coisas ao mesmo tempo numa certa ordem. Resolve-se com uma tranca (`synchronized`), que obriga uma a esperar pela outra.
+- Teste de mutação (feito à mão): estragar o código de propósito para ver se o teste dá por isso. Um teste que continua a passar com o código estragado não testa nada.
+
+**Por fazer**
+
+- Etapa E4: trazer a máquina de estados da cópia de trabalho para o repositório, escrever o motor e os ecrãs, e jogar uma partida de escolha múltipla no Honor.
+- Avisar o docente de que `GET .../results` responde 500 (texto sugerido na resposta do Claude).
