@@ -2,7 +2,7 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: jogam-se os dois tipos de ronda (etapa E5 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se no lobby, responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. As perguntas foram jogadas num telemóvel real contra o servidor do docente; o circuito, por agora, só contra o servidor de ensaio. Os ecrãs ainda têm o aspeto de base do Android: o aspeto final é da etapa seguinte. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
+> **Estado em 9 de dezembro de 2026: os dois tipos de ronda jogam-se e a aplicação já tem o aspeto final (etapa E6 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se no lobby, responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. As perguntas foram jogadas num telemóvel real contra o servidor do docente; o circuito, por agora, só contra o servidor de ensaio. O aspeto final (duas paletas, imagens geradas) foi visto em imagens desenhadas a partir das pré-visualizações dos ecrãs e ainda não num telemóvel. Falta o som. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado, dizendo sempre como.
 
 ## Equipa
 
@@ -34,7 +34,7 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 | Lobby com lista de jogadores e arranque do jogo | Feito; verificado no telemóvel contra o servidor real |
 | Ronda de escolha múltipla | Feito; verificado no telemóvel contra o servidor real |
 | Ronda de Circuito de Energia com acelerómetro | Feito; jogado no telemóvel contra o servidor de ensaio. Falta jogá-lo contra o servidor real e afinar a sensibilidade |
-| Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto de base; o aspeto final é da etapa de direção artística |
+| Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto final nos temas claro e escuro; por ver num telemóvel |
 | Mensagens de erro em português e saída limpa | Feito para sala inexistente, sessão terminada, código de criação inválido e quebras de ligação (verificado no telemóvel contra o servidor de ensaio); sala cheia e sessão expirada só em testes automáticos, por agora |
 | Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
 | Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
@@ -105,7 +105,7 @@ O jogo é uma **máquina de estados**: em cada momento a aplicação está num e
 - **`jogo/Redutor.kt`** tem as regras todas numa função que não faz mais nada: recebe o estado e o que aconteceu, devolve o estado seguinte e a lista do que há a fazer (enviar uma mensagem, abrir a ligação). Como não toca na rede nem no ecrã, testa-se sem telemóvel, repetindo as partidas reais gravadas em `docs/capturas/`.
 - **`jogo/MotorJogo.kt`** executa o que essa função manda: faz os pedidos HTTP, abre e fecha o WebSocket e trata dos temporizadores. Os acontecimentos entram numa fila e são tratados um de cada vez.
 - **`ui/`** desenha o estado. Não há navegação com histórico: o ecrã é uma função do estado do jogo.
-- **`jogo/circuito/`** trata do Circuito de Energia. O telemóvel faz de tabuleiro: deitado e direito, a esfera fica parada; inclinado, rola para o lado que desce. Só o acelerómetro a move, e do sensor só sai a posição da esfera: as leituras nunca são enviadas. A arena é um `Canvas` quadrado onde as coordenadas do servidor (de 0 a 1) se multiplicam pelo lado em píxeis.
+- **`jogo/circuito/`** trata do Circuito de Energia. O telemóvel faz de tabuleiro: deitado e direito, a esfera fica parada; inclinado, rola para o lado que desce. Só o acelerómetro a move, e do sensor só sai a posição da esfera: as leituras nunca são enviadas. A arena é um quadrado desenhado num `Canvas`: as coordenadas e os raios do servidor (de 0 a 1) multiplicam-se pelo lado desse quadrado, em píxeis (o `Canvas` é um pouco maior, para o que se desenha à volta dos alvos não ficar cortado junto às paredes).
 
 ## Como testar os casos de erro sem incomodar o servidor do docente
 
@@ -140,8 +140,9 @@ aperture-quiz/
 │       │   ├── jogo/      as regras do jogo: os estados, o que faz passar de um a outro e o motor que os põe a andar
 │       │   │   └── circuito/  o Circuito de Energia: movimento da esfera, regras dos nós, acelerómetro e simulação
 │       │   └── ui/        ecrãs (um por estado do jogo), componentes e tema, em Jetpack Compose
-│       ├── main/res/      textos, ícone e configuração de rede
-│       ├── debug/         só nas versões de desenvolvimento: autorização para falar com o servidor de ensaio
+│       ├── main/res/      textos, imagens (drawable-nodpi), ícone e configuração de rede
+│       ├── debug/         só nas versões de desenvolvimento: pré-visualizações de todos os ecrãs (ui/Previsoes.kt)
+│       │                  e autorização para falar com o servidor de ensaio
 │       └── test/          testes unitários, feitos com as mensagens reais
 ├── gradle/                versões das bibliotecas (libs.versions.toml) e o Gradle do projeto
 ├── build.gradle.kts, settings.gradle.kts, gradlew    o projeto Gradle, na raiz
@@ -171,4 +172,11 @@ Este trabalho é feito com assistência de IA, de forma declarada. A pasta [`his
 
 ## Direção visual e créditos
 
-A estética da aplicação é inspirada no ambiente de astronomia e fotografia do nível «Aperture», criado por chunlv1 no jogo Geometry Dash: cartas celestes, órbitas em traço fino e molduras de visor. É apenas inspiração. Todas as imagens, sons e músicas da aplicação vão ser originais, gerados para este projeto; nada é copiado do jogo. Detalhes em [`docs/direcao-artistica.md`](docs/direcao-artistica.md).
+A estética da aplicação é inspirada no ambiente de astronomia e fotografia do nível «Aperture», criado por chunlv1 no jogo Geometry Dash: cartas celestes, órbitas em traço fino, cantos de visor e o diafragma de uma objetiva. É apenas inspiração: nada é copiado do jogo.
+
+- **Dois temas, um sistema.** «Carta celeste» (papel e tinta) no modo claro do telemóvel e «céu noturno» no escuro. As formas, os espaçamentos e a letra são os mesmos; só mudam as cores, e o contraste de cada par de cores é medido por um teste.
+- **Imagens geradas para este projeto.** As peças do circuito (nós, visor, anel, meta, esfera), os ícones, as ilustrações, os fundos e o ícone da aplicação foram gerados por IA (Antigravity e Codex), a pedido da equipa, a uma só cor; a aplicação pinta-os com a cor do tema. A lista das imagens, com o pedido que deu origem a cada uma, está em [`docs/direcao-artistica.md`](docs/direcao-artistica.md).
+- **Legível e utilizável por mais gente.** O contraste do texto é medido por testes, também por cima das linhas dos fundos; os alvos de toque têm pelo menos 56 dp; e, no circuito, quem usa leitor de ecrã ouve para que lado inclinar o telemóvel (por verificar com o TalkBack num telemóvel).
+- **Ver os ecrãs sem telemóvel.** `app/src/debug/java/pt/ipt/aperturequiz/ui/Previsoes.kt` tem uma pré-visualização de cada ecrã nos dois temas: basta abri-lo no Android Studio.
+
+O som e a música (etapa seguinte) também vão ser originais, gerados para este projeto.

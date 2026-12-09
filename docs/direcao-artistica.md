@@ -90,3 +90,34 @@ Formato `.ogg`, volume normalizado entre ficheiros. Gerados localmente com o Aud
 2. A bridge (`scripts/agy_bridge.sh` ou `scripts/codex_bridge.sh`) gera a imagem em `rascunhos/` e regista o pedido e a resposta em `historico-ia/bridges/`.
 3. O Claude confirma formato, tamanho, transparência e coerência com os restantes assets. Em caso de dúvida pede uma segunda opinião à outra bridge: no Codex a imagem vai como anexo do pedido; no Antigravity escreve-se no pedido o caminho da imagem em `rascunhos/`.
 4. Só o que passa é copiado para os recursos da aplicação e entra no Git.
+
+## O que ficou na etapa E6
+
+As propostas acima fecharam-se assim (9 de dezembro de 2026):
+
+- **Paletas.** Os valores estão em `app/src/main/java/pt/ipt/aperturequiz/ui/tema/Cores.kt`: papel `#F4EEDF` e tinta `#1C2633` no tema claro; céu `#0E1726` e luz suave `#ECE7DA` no escuro; destaque âmbar (`#8C5A00` e `#F2B84B`), verde-água para o que está ativado ou certo (`#1F6B63` e `#7FD1C3`), vermelho-tijolo para erros. O contraste de cada par usado nos ecrãs é medido por um teste (`CoresTest`).
+- **Traço dos fundos.** O padrão de órbitas e a carta da arena têm cores próprias em cada tema (dourado pálido e sépia claro no papel, azul-acinzentado no céu), com dois limites: o padrão dos ecrãs é ténue ao ponto de o texto manter 4,5 para 1 mesmo em cima de uma linha; a carta da arena, onde não há texto solto, pode ver-se mais, desde que as peças mantenham 3 para 1 em cima das linhas dela (decisão n.º 47).
+- **Tipografia.** Letra serifada do Android nos títulos, códigos e números; letra sem serifa do telemóvel no resto. A exceção é o código da sala no lobby, em letra de largura fixa, para se ditar sem enganos. Nenhum ficheiro de letra incluído.
+- **Formas.** Cantos pouco arredondados (2 a 12 dp): molduras de carta, não bolhas.
+- **Imagens a uma só cor.** As peças são geradas em preto sobre fundo transparente e a aplicação pinta-as com a cor do tema. Uma imagem serve os dois temas e as cores são exatamente as da paleta (decisão n.º 44).
+
+### Imagens da aplicação e de onde vieram
+
+Todas estão em `app/src/main/res/drawable-nodpi/`. O pedido exato e a resposta de cada geração estão em `historico-ia/bridges/` (a pasta indicada na última coluna).
+
+| Ficheiro | O que é | Onde aparece | Gerada por | Registo |
+|---|---|---|---|---|
+| `no_apagado.png`, `no_aceso.png`, `visor.png`, `anel.png`, `meta_fechada.png` | Nó por ativar e ativado, cantos de visor, anel graduado da permanência, diafragma fechado | Arena do circuito | Antigravity | `antigravity/20261209-171020_escrever_e6-circuito` |
+| `meta_aberta.png` | Diafragma aberto (a meta quando passa a ser o alvo e depois de concluída) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
+| `esfera.png` | Pequeno planeta com anel: a peça que o jogador move | Arena do circuito | Antigravity | `antigravity/20261209-171649_escrever_e6-icones` |
+| `icone_certo.png`, `icone_errado.png`, `icone_jogador.png`, `icone_criador.png`, `icone_sair.png` | Ícones | Resultado da ronda, lista de jogadores, aviso de quem criou a sala, botões de sair | Antigravity (reduzidos de 512 para 192 píxeis) | o mesmo |
+| `ilustracao_entrada.png`, `ilustracao_espera.png`, `ilustracao_podio.png`, `icone_app.png` | Observatório, esfera armilar, pódio de astros, ícone da aplicação | Ecrã inicial, ecrãs de espera e lobby, pódio, ícone | Antigravity | `antigravity/20261209-172822_escrever_e6-ilustracoes` |
+| `fundo_orbitas.png`, `arena_carta.png` | Padrão de órbitas e estrelas; carta celeste com círculos, raios e escala | Fundo de todos os ecrãs; chão da arena | Antigravity (versões em papel, `fundo_papel.png` e `arena_papel.png`); a aplicação usa só o traço, tirado dessas imagens | `antigravity/20261209-173244_escrever_e6-fundos` |
+
+As imagens entram na aplicação no tamanho a que são desenhadas: as peças do circuito foram reduzidas (os nós a 256 píxeis, as metas e o anel a 384, a esfera a 128) e o ícone da aplicação foi centrado numa imagem de 432 píxeis, já com a margem que os ícones do Android pedem à volta do símbolo. As originais, a 512 píxeis, ficam em `rascunhos/e6/`.
+
+Duas notas sobre os fundos. O pedido previa quatro imagens a cores (papel e céu, para os ecrãs e para a arena), mas o gerador de imagens do Antigravity esgotou a quota depois das duas de papel. Em vez de esperar pelas duas de céu, o traço das de papel foi separado do papel (tudo o que é mais escuro do que o tom do papel passa a traço com transparência) e a aplicação pinta-o, com a cor de traço de cada tema, por cima da cor de fundo. Fica uma imagem para os dois temas, como as restantes, e tanto a cor de base como a do traço são da paleta, com o contraste medido. As imagens originais ficam em `rascunhos/e6/`, fora do Git.
+
+Estão também geradas, mas ainda fora da aplicação, `icone_som.png` e `icone_sem_som.png`, para o botão de som da etapa E7.
+
+O que é desenhado pela aplicação, e não por imagens: as linhas pontilhadas entre os nós, os números de ordem dos nós (cada um sobre um pequeno disco da cor do fundo, para se ler sem as linhas da carta por trás), o disco da cor do fundo que separa a esfera do que lhe fica por baixo, a barra do tempo e as quatro paredes da arena.
