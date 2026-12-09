@@ -2,11 +2,14 @@ package pt.ipt.aperturequiz.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -21,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -33,6 +37,8 @@ import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.aMeioDoJogo
+import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
+import pt.ipt.aperturequiz.ui.componentes.FundoDaAplicacao
 import pt.ipt.aperturequiz.ui.ecras.EcraAEntrar
 import pt.ipt.aperturequiz.ui.ecras.EcraEspera
 import pt.ipt.aperturequiz.ui.ecras.EcraFimDeRonda
@@ -92,30 +98,51 @@ fun AppJogo(modelo: JogoViewModel) {
         onDispose { vista.keepScreenOn = false }
     }
 
-    Scaffold(modifier = Modifier.fillMaxSize(), snackbarHost = { SnackbarHost(avisos) }) { margens ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(margens)
-                .consumeWindowInsets(margens)
-                // Com o teclado aberto, o conteúdo encolhe para o botão principal continuar à vista.
-                .imePadding(),
-        ) {
-            when (val atual = estado) {
-                is EstadoJogo.Inicio -> EcraInicial(modelo, atual.aviso, niveis, aoDispensarAviso = { modelo.enviar(Evento.DispensarAviso) })
-                is EstadoJogo.AEntrar -> EcraAEntrar(atual, aoCancelar = { modelo.enviar(Evento.CancelarEntrada) })
-                is EstadoJogo.NoLobby -> EcraLobby(atual, aoComecar = { modelo.enviar(Evento.PedirArranque) }, aoSair = pedirSaida)
-                is EstadoJogo.EmRonda ->
-                    EcraRonda(
-                        estado = atual,
-                        quadrosDoCircuito = modelo.quadrosDoCircuito,
-                        temAcelerometro = modelo.temAcelerometro,
-                        aoEscolher = { modelo.enviar(Evento.EscolherOpcao(it)) },
-                        aoSair = pedirSaida,
-                    )
-                is EstadoJogo.FimDeRonda -> EcraFimDeRonda(atual, aoSair = pedirSaida)
-                is EstadoJogo.AEsperaDeRonda -> EcraEspera(atual, aoSair = pedirSaida)
-                is EstadoJogo.Podio -> EcraPodio(atual, aoSair = { modelo.enviar(Evento.Sair) })
+    val pecasDoCircuito by modelo.pecasDoCircuito.collectAsStateWithLifecycle()
+
+    // O Scaffold é transparente: por trás dele fica o fundo da aplicação, que ocupa o ecrã todo
+    // (também por baixo das barras do sistema).
+    FundoDaAplicacao {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            // Com um contentor transparente, a cor do texto tem de ser dita: é a do tema.
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            // As margens contam com as barras do sistema e com o teclado. Com o teclado aberto, o
+            // conteúdo encolhe (o botão principal continua à vista) e os avisos discretos aparecem
+            // por cima do teclado, em vez de ficarem tapados por ele.
+            contentWindowInsets = WindowInsets.safeDrawing,
+            snackbarHost = { SnackbarHost(avisos) },
+        ) { margens ->
+            Box(modifier = Modifier.fillMaxSize().padding(margens).consumeWindowInsets(margens)) {
+                when (val atual = estado) {
+                    is EstadoJogo.Inicio ->
+                        EcraInicial(
+                            formulario = modelo.formulario,
+                            aviso = atual.aviso,
+                            niveis = niveis,
+                            aoEscolherModo = modelo::escolherModo,
+                            aoEscolherNivel = modelo::escolherNivel,
+                            aoCarregarNiveis = modelo::carregarNiveis,
+                            aoEntrar = modelo::entrar,
+                            aoCriar = modelo::criar,
+                            aoDispensarAviso = { modelo.enviar(Evento.DispensarAviso) },
+                        )
+                    is EstadoJogo.AEntrar -> EcraAEntrar(atual, aoCancelar = { modelo.enviar(Evento.CancelarEntrada) })
+                    is EstadoJogo.NoLobby -> EcraLobby(atual, aoComecar = { modelo.enviar(Evento.PedirArranque) }, aoSair = pedirSaida)
+                    is EstadoJogo.EmRonda ->
+                        EcraRonda(
+                            estado = atual,
+                            quadrosDoCircuito = modelo.quadrosDoCircuito,
+                            temAcelerometro = modelo.temAcelerometro,
+                            pecasDoCircuito = pecasDoCircuito,
+                            aoEscolher = { modelo.enviar(Evento.EscolherOpcao(it)) },
+                            aoSair = pedirSaida,
+                        )
+                    is EstadoJogo.FimDeRonda -> EcraFimDeRonda(atual, aoSair = pedirSaida)
+                    is EstadoJogo.AEsperaDeRonda -> EcraEspera(atual, aoSair = pedirSaida)
+                    is EstadoJogo.Podio -> EcraPodio(atual, aoSair = { modelo.enviar(Evento.Sair) })
+                }
             }
         }
     }
@@ -126,12 +153,19 @@ fun AppJogo(modelo: JogoViewModel) {
             title = { Text(stringResource(R.string.saida_titulo)) },
             text = { Text(stringResource(R.string.saida_texto)) },
             confirmButton = {
-                TextButton(onClick = {
-                    saidaPedida = false
-                    modelo.enviar(Evento.Sair)
-                }) { Text(stringResource(R.string.saida_confirmar)) }
+                TextButton(
+                    onClick = {
+                        saidaPedida = false
+                        modelo.enviar(Evento.Sair)
+                    },
+                    modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
+                ) {
+                    Text(stringResource(R.string.saida_confirmar))
+                }
             },
-            dismissButton = { TextButton(onClick = { saidaPedida = false }) { Text(stringResource(R.string.saida_ficar)) } },
+            dismissButton = {
+                TextButton(onClick = { saidaPedida = false }, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) { Text(stringResource(R.string.saida_ficar)) }
+            },
         )
     }
 }

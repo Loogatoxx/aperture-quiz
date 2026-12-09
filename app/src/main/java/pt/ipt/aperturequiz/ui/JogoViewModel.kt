@@ -1,5 +1,6 @@
 package pt.ipt.aperturequiz.ui
 
+import android.content.res.Resources
 import android.os.SystemClock
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
@@ -15,8 +16,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import okhttp3.HttpUrl
@@ -34,6 +39,24 @@ import pt.ipt.aperturequiz.rede.LigacaoJogo
 import pt.ipt.aperturequiz.rede.PedidosQuiz
 import pt.ipt.aperturequiz.rede.Resultado
 import pt.ipt.aperturequiz.rede.Servidor
+import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
+import pt.ipt.aperturequiz.ui.componentes.carregarPecasDoCircuito
+
+/**
+ * O que o jogador escreveu e escolheu no ecrã inicial. Vive no ViewModel, para não se perder quando
+ * uma entrada falha e se volta a esse ecrã. O código de criação nunca é guardado fora da memória.
+ */
+class FormularioDeEntrada {
+    val nome = TextFieldState()
+    val codigoDaSala = TextFieldState()
+    val codigoDeCriacao = TextFieldState()
+    var modo by mutableStateOf(ModoDeEntrada.COM_CODIGO)
+    var idDoNivel by mutableStateOf<String?>(null)
+
+    /** O nome não pode ser vazio nem ter só espaços (regra do enunciado). */
+    val podeEntrar: Boolean get() = nome.text.isNotBlank() && codigoDaSala.text.length == TAMANHO_DO_CODIGO
+    val podeCriar: Boolean get() = nome.text.isNotBlank() && idDoNivel != null
+}
 
 /** A lista de níveis para criar uma sala de teste, e em que ponto está o pedido dela. */
 sealed interface EstadoDosNiveis {
@@ -88,7 +111,7 @@ val SoCodigoDeSala: InputTransformation = SoLetrasEAlgarismos.then(InputTransfor
  * por exemplo), por isso é aqui que vivem a ligação ao servidor e o estado da partida: se vivessem
  * no ecrã, cada recriação fechava a ligação, e quem perde a ligação perde os pontos.
  */
-class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao) : ViewModel() {
+class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos: Resources) : ViewModel() {
     private val cliente = Servidor.novoCliente()
     private val pedidos: PedidosQuiz = ApiQuiz(cliente, endereco)
 
@@ -118,6 +141,16 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao) : ViewMo
     /** `false` num telemóvel sem acelerómetro, onde o circuito não se pode jogar. */
     val temAcelerometro: Boolean = acelerometro.disponivel
 
+    /**
+     * As imagens da arena do circuito. Abrem-se uma só vez, em segundo plano, logo que a aplicação
+     * arranca: quando a primeira ronda de circuito começar já estão prontas, e o tempo da ronda (que
+     * é contado) não se gasta a abri-las. Ficam aqui, e não no ecrã, para sobreviverem quando o
+     * Android refaz o ecrã (ao mudar de tema, por exemplo). Vale `null` enquanto não chegam.
+     */
+    val pecasDoCircuito: StateFlow<PecasDoCircuito?> = flow<PecasDoCircuito?> { emit(carregarPecasDoCircuito(recursos)) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     /** A aplicação deixou de estar à vista: o circuito para de ler o sensor (a ligação mantém-se). */
     fun aplicacaoForaDeVista() = circuito.pausar()
 
@@ -133,36 +166,25 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao) : ViewMo
     private val estadoDosNiveis = MutableStateFlow<EstadoDosNiveis>(EstadoDosNiveis.PorCarregar)
     val niveis: StateFlow<EstadoDosNiveis> = estadoDosNiveis.asStateFlow()
 
-    // O que o jogador escreveu no ecrã inicial. Fica aqui para não se perder quando uma entrada
-    // falha e se volta a esse ecrã. O código de criação nunca é guardado fora da memória.
-    val nome = TextFieldState()
-    val codigoDaSala = TextFieldState()
-    val codigoDeCriacao = TextFieldState()
-    var modo by mutableStateOf(ModoDeEntrada.COM_CODIGO)
-        private set
-    var idDoNivel by mutableStateOf<String?>(null)
-        private set
+    /** O que o jogador escreveu no ecrã inicial. */
+    val formulario = FormularioDeEntrada()
 
     fun escolherNivel(id: String) {
-        idDoNivel = id
+        formulario.idDoNivel = id
     }
 
     fun escolherModo(novo: ModoDeEntrada) {
-        modo = novo
+        formulario.modo = novo
         if (novo == ModoDeEntrada.CRIAR_SALA && estadoDosNiveis.value == EstadoDosNiveis.PorCarregar) carregarNiveis()
     }
 
-    /** O nome não pode ser vazio nem ter só espaços (regra do enunciado). */
-    val podeEntrar: Boolean get() = nome.text.isNotBlank() && codigoDaSala.text.length == TAMANHO_DO_CODIGO
-    val podeCriar: Boolean get() = nome.text.isNotBlank() && idDoNivel != null
-
     fun entrar() {
-        if (podeEntrar) motor.enviar(Evento.PedirEntrada(nome.text.toString(), codigoDaSala.text.toString()))
+        if (formulario.podeEntrar) motor.enviar(Evento.PedirEntrada(formulario.nome.text.toString(), formulario.codigoDaSala.text.toString()))
     }
 
     fun criar() {
-        val nivel = idDoNivel
-        if (podeCriar && nivel != null) motor.enviar(Evento.PedirCriacao(nome.text.toString(), nivel, codigoDeCriacao.text.toString()))
+        val nivel = formulario.idDoNivel
+        if (formulario.podeCriar && nivel != null) motor.enviar(Evento.PedirCriacao(formulario.nome.text.toString(), nivel, formulario.codigoDeCriacao.text.toString()))
     }
 
     /** Pede a lista de níveis. Só se repete se o jogador carregar em «Tentar de novo». */
@@ -173,7 +195,7 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao) : ViewMo
             estadoDosNiveis.value = when (val resultado = pedidos.niveis()) {
                 is Resultado.Sucesso -> {
                     // Se o nível escolhido deixou de existir, a escolha deixa de valer.
-                    if (resultado.valor.none { it.id == idDoNivel }) idDoNivel = resultado.valor.singleOrNull()?.id
+                    if (resultado.valor.none { it.id == formulario.idDoNivel }) formulario.idDoNivel = resultado.valor.singleOrNull()?.id
                     EstadoDosNiveis.Carregados(resultado.valor)
                 }
                 is Resultado.Falha -> EstadoDosNiveis.Falhou(semLigacao = resultado.falha == FalhaHttp.SemLigacao)
@@ -189,7 +211,7 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao) : ViewMo
         // ficar à mão de quem pegar no telemóvel a seguir.
         viewModelScope.launch {
             motor.estado.collect { estado ->
-                if (estado is EstadoJogo.NoLobby && estado.sala.sessao.criador) codigoDeCriacao.clearText()
+                if (estado is EstadoJogo.NoLobby && estado.sala.sessao.criador) formulario.codigoDeCriacao.clearText()
             }
         }
     }

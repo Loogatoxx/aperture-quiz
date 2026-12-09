@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tema da janela antes de o Compose desenhar: claro, sem barra de título. -->
-    <style name="Theme.ApertureQuiz" parent="android:Theme.Material.Light.NoActionBar" />
+    <!--
+        Tema da janela antes de o Compose desenhar: claro, sem barra de título, e já com a cor de
+        fundo da aplicação, para não se ver um clarão branco ao abrir.
+    -->
+    <style name="Theme.ApertureQuiz" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fundo_da_janela</item>
+    </style>
 </resources>

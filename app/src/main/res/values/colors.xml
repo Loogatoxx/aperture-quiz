@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Cor de fundo do ícone provisório. O ícone final é feito na etapa de direção artística. -->
-    <color name="icone_fundo">#12203A</color>
+    <!--
+        As cores de que o Android precisa antes de o Compose desenhar (o ícone e o fundo da janela ao
+        abrir). São as mesmas das paletas de ui/tema/Cores.kt, onde vivem todas as outras.
+    -->
+    <color name="icone_fundo">#0E1726</color>
+    <color name="icone_traco">#F2B84B</color>
+    <color name="fundo_da_janela">#F4EEDF</color>
 </resources>

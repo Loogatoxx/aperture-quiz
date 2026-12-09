@@ -47,6 +47,8 @@ fun Temporizador(inicioMs: Long, prazoMs: Long, modifier: Modifier = Modifier) {
         LinearProgressIndicator(
             progress = { (restanteMs.toFloat() / duracaoMs).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
+            // A parte que já passou fica num tom neutro: o destaque é só o tempo que falta.
+            trackColor = MaterialTheme.colorScheme.outlineVariant,
         )
     }
 }

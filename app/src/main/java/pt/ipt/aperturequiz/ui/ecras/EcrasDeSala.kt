@@ -2,14 +2,15 @@ package pt.ipt.aperturequiz.ui.ecras
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,15 +30,19 @@ import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.OrigemDoPodio
 import pt.ipt.aperturequiz.jogo.PassoDeEntrada
 import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
+import pt.ipt.aperturequiz.ui.componentes.BotaoDeSair
 import pt.ipt.aperturequiz.ui.componentes.Classificacao
 import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
 import pt.ipt.aperturequiz.ui.componentes.FaixaDeLigacao
+import pt.ipt.aperturequiz.ui.componentes.Icone
+import pt.ipt.aperturequiz.ui.componentes.Ilustracao
 
 /** A entrada numa sala está em curso: diz em que passo vai e deixa desistir. */
 @Composable
 fun EcraAEntrar(estado: EstadoJogo.AEntrar, aoCancelar: () -> Unit) {
     ColunaDoEcra(centrada = true) {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Ilustracao(R.drawable.ilustracao_espera, tamanho = 140.dp)
             Column(
                 // O leitor de ecrã lê a roda e o texto como uma coisa só, e anuncia cada passo novo.
                 modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -55,7 +60,7 @@ fun EcraAEntrar(estado: EstadoJogo.AEntrar, aoCancelar: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            OutlinedButton(onClick = aoCancelar, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
+            OutlinedButton(onClick = aoCancelar, shape = MaterialTheme.shapes.medium, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
                 Text(stringResource(R.string.cancelar))
             }
         }
@@ -96,13 +101,16 @@ private fun Jogadores(nomes: List<String>, meuNome: String) {
             // O servidor só envia nomes: se houver dois jogadores com o mesmo, não há como saber
             // qual deles é este, e os dois ficam assinalados (como na classificação).
             val sou = nome == meuNome
-            Text(
-                text = if (sou) stringResource(R.string.lobby_tu, nome) else nome,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (sou) FontWeight.Bold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icone(R.drawable.icone_jogador, cor = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = if (sou) stringResource(R.string.lobby_tu, nome) else nome,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (sou) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -114,10 +122,19 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
     ColunaDoEcra {
         FaixaDeLigacao(sala.religacao)
         CodigoDaSala(sala.sessao.codigo)
+        if (sala.sessao.criador) {
+            // Dito uma só vez, por palavras e junto ao código. Na lista não dava: o servidor só envia
+            // nomes e, havendo dois iguais, não se sabia qual deles tinha criado a sala.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icone(R.drawable.icone_criador, cor = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.lobby_criaste), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         Text(stringResource(R.string.lobby_partilhar), style = MaterialTheme.typography.bodyLarge)
         Jogadores(sala.jogadores, sala.sessao.nome)
         if (sala.sessao.criador) {
             Button(
+                shape = MaterialTheme.shapes.medium,
                 onClick = aoComecar,
                 enabled = !estado.aArrancar && sala.religacao == null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE),
@@ -127,9 +144,8 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
         } else {
             Text(stringResource(R.string.lobby_a_espera), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TextButton(onClick = aoSair, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
-            Text(stringResource(R.string.sair_da_sala))
-        }
+        BotaoDeSair(stringResource(R.string.sair_da_sala), aoSair)
+        Ilustracao(R.drawable.ilustracao_espera, modifier = Modifier.padding(top = 16.dp))
     }
 }
 
@@ -138,12 +154,11 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
 fun EcraEspera(estado: EstadoJogo.AEsperaDeRonda, aoSair: () -> Unit) {
     ColunaDoEcra(centrada = true) {
         FaixaDeLigacao(estado.sala.religacao)
+        Ilustracao(R.drawable.ilustracao_espera, tamanho = 140.dp)
         Text(stringResource(R.string.espera_titulo), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.espera_texto), style = MaterialTheme.typography.bodyLarge)
         Jogadores(estado.sala.jogadores, estado.sala.sessao.nome)
-        TextButton(onClick = aoSair, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
-            Text(stringResource(R.string.sair_do_jogo))
-        }
+        BotaoDeSair(stringResource(R.string.sair_do_jogo), aoSair)
     }
 }
 
@@ -151,6 +166,7 @@ fun EcraEspera(estado: EstadoJogo.AEsperaDeRonda, aoSair: () -> Unit) {
 @Composable
 fun EcraPodio(estado: EstadoJogo.Podio, aoSair: () -> Unit) {
     ColunaDoEcra {
+        Ilustracao(R.drawable.ilustracao_podio, tamanho = 160.dp, cor = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             text = stringResource(if (estado.origem == OrigemDoPodio.SALA_JA_TERMINADA) R.string.podio_sessao_terminada else R.string.podio_titulo),
             style = MaterialTheme.typography.headlineMedium,
@@ -169,7 +185,7 @@ fun EcraPodio(estado: EstadoJogo.Podio, aoSair: () -> Unit) {
         if (!terminadaEVazia) {
             Classificacao(estado.classificacao, meuNome = if (estado.origem == OrigemDoPodio.SALA_JA_TERMINADA) null else estado.nome)
         }
-        Button(onClick = aoSair, modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE)) {
+        Button(onClick = aoSair, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE)) {
             Text(stringResource(R.string.podio_voltar))
         }
     }

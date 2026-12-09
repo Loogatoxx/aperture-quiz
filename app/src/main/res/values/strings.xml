@@ -66,6 +66,7 @@
     <!-- Lobby -->
     <string name="lobby_sala">Sala</string>
     <string name="lobby_codigo_descricao">Código da sala: %1$s</string>
+    <string name="lobby_criaste">Criaste esta sala.</string>
     <string name="lobby_partilhar">Diz este código a quem vai jogar.</string>
     <string name="lobby_um_jogador">1 jogador</string>
     <string name="lobby_jogadores" tools:ignore="PluralsCandidate">%1$d jogadores</string>
@@ -96,6 +97,21 @@
     <string name="ronda_nao_suportada_texto">Esta ronda fica de fora. O jogo continua quando o tempo acabar.</string>
     <string name="ronda_circuito_titulo">Circuito de Energia</string>
     <string name="circuito_como_jogar">Segura o telemóvel deitado, como um tabuleiro, e inclina-o para a esfera rolar.</string>
+    <!-- O mesmo, para quem ouve com um leitor de ecrã: explica também o que as dicas querem dizer com «a frente». -->
+    <string name="circuito_como_jogar_para_ouvir">Segura o telemóvel deitado, como um tabuleiro, e inclina-o para a esfera rolar. As dicas dizem para que lado inclinar: para a frente é baixar a borda de cima do telemóvel, a mais afastada de ti.</string>
+    <!-- Dicas para quem joga sem ver a arena. O segundo valor é um dos rumos abaixo. -->
+    <string name="circuito_dica_no">Nó %1$d: inclina %2$s.</string>
+    <string name="circuito_dica_meta">Meta: inclina %1$s.</string>
+    <string name="circuito_dica_ficar_no">Estás no nó %1$d: mantém a esfera aí.</string>
+    <string name="circuito_dica_ficar_meta">Estás na meta: mantém a esfera aí.</string>
+    <string name="rumo_direita">para a direita</string>
+    <string name="rumo_frente_direita">para a frente e para a direita</string>
+    <string name="rumo_frente">para a frente</string>
+    <string name="rumo_frente_esquerda">para a frente e para a esquerda</string>
+    <string name="rumo_esquerda">para a esquerda</string>
+    <string name="rumo_tras_esquerda">para trás e para a esquerda</string>
+    <string name="rumo_tras">para trás</string>
+    <string name="rumo_tras_direita">para trás e para a direita</string>
     <string name="circuito_proximo_no">Leva a esfera ao nó %1$d de %2$d e fica lá dentro.</string>
     <string name="circuito_meta">Todos os nós ativos. Leva a esfera à meta e fica lá dentro.</string>
     <string name="circuito_concluido">Circuito concluído. À espera do fim da ronda…</string>

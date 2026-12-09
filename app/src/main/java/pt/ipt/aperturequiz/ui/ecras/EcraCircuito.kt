@@ -8,20 +8,21 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -32,25 +33,37 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.FaseDaRonda
 import pt.ipt.aperturequiz.jogo.RondaEmCurso
+import pt.ipt.aperturequiz.jogo.circuito.Dica
 import pt.ipt.aperturequiz.jogo.circuito.Esfera
 import pt.ipt.aperturequiz.jogo.circuito.Percurso
 import pt.ipt.aperturequiz.jogo.circuito.QuadroDoCircuito
+import pt.ipt.aperturequiz.jogo.circuito.Rumo
 import pt.ipt.aperturequiz.jogo.circuito.alvoAtual
+import pt.ipt.aperturequiz.jogo.circuito.dicas
 import pt.ipt.aperturequiz.jogo.circuito.fracaoDePermanencia
 import pt.ipt.aperturequiz.modelo.DesafioCircuito
 import pt.ipt.aperturequiz.modelo.comoPontos
+import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
+import pt.ipt.aperturequiz.ui.tema.LocalCoresDeDecoracao
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 /** Raio com que a esfera é desenhada, em fração do lado da arena. Para as regras só conta o centro dela. */
 private const val RAIO_DA_ESFERA = 0.028f
 
-/** Margem à volta da arena, em fração do lado do `Canvas`: a esfera e os arcos veem-se inteiros junto às paredes. */
-private const val MARGEM_DA_ARENA = 0.05f
+/**
+ * O disco da cor do fundo por trás da esfera, em relação ao raio dela. Sem ele, a esfera quase
+ * desaparecia em cima de um nó acabado de ativar (que é um disco cheio).
+ */
+private const val HALO_DA_ESFERA = 1.25f
 
 /** A arena nunca ocupa mais do que esta parte da altura do ecrã, para o texto por baixo caber sem deslizar. */
 private const val PARTE_DA_ALTURA = 0.55f
@@ -58,9 +71,11 @@ private const val PARTE_DA_ALTURA = 0.55f
 /**
  * A ronda de Circuito de Energia: a arena e, por baixo, o que o jogador tem de fazer a seguir.
  * Não há botões nem zonas de toque para mover a esfera: só a inclinação do telemóvel.
+ *
+ * `pecas` são as imagens da arena, que a aplicação abre ao arrancar; vale `null` enquanto não chegam.
  */
 @Composable
-fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<QuadroDoCircuito?>, temAcelerometro: Boolean) {
+fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<QuadroDoCircuito?>, temAcelerometro: Boolean, pecas: PecasDoCircuito?) {
     // Textos do servidor: simples.
     Text(desafio.enunciado.ifBlank { stringResource(R.string.ronda_circuito_titulo) }, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
     if (desafio.descricao != null) Text(desafio.descricao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -73,8 +88,12 @@ fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<Q
     val total = desafio.nos.size
     val fase = ronda.fase
     val concluido = fase is FaseDaRonda.CircuitoConcluido
-    Arena(desafio, ronda.indice, quadros, descricao = when {
+    // A arena é um desenho: quem usa leitor de ecrã ouve, em vez dela, para que lado inclinar o
+    // telemóvel. Só enquanto se joga.
+    val dica = if (fase == FaseDaRonda.AJogar) dicaDoCircuito(desafio, ronda.indice, quadros) else null
+    Arena(desafio, ronda.indice, quadros, pecas, descricao = when {
         concluido -> stringResource(R.string.circuito_arena_concluida)
+        dica != null -> textoDaDica(dica)
         else -> stringResource(R.string.circuito_arena_descricao, ronda.nosAtivados, total)
     })
 
@@ -89,47 +108,106 @@ fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<Q
         total == 0 -> stringResource(R.string.circuito_so_meta)
         else -> stringResource(R.string.circuito_meta)
     }
-    Text(situacao, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    // Enquanto há dica, é ela que o leitor de ecrã vai dizendo (já traz o número do nó): duas frases a
+    // anunciarem-se ao mesmo tempo atropelavam-se. Sem dica, anuncia-se a situação.
+    Text(situacao, style = MaterialTheme.typography.titleMedium, modifier = if (dica == null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
     if (fase == FaseDaRonda.AJogar) {
-        Text(stringResource(R.string.circuito_como_jogar), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Para quem ouve em vez de ver, a explicação diz também o que é «a frente» nas dicas.
+        val comoJogarParaOuvir = stringResource(R.string.circuito_como_jogar_para_ouvir)
+        Text(
+            text = stringResource(R.string.circuito_como_jogar),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { contentDescription = comoJogarParaOuvir },
+        )
     }
 }
+
+/**
+ * A dica a dar agora a quem joga sem ver a arena, ou `null` se não há nada a dizer. Segue a esfera,
+ * mas muda poucas vezes: o ritmo é o de `dicas`, em `jogo/circuito/Dica.kt`. Com a aplicação fora
+ * de vista não se calcula nada.
+ */
+@Composable
+private fun dicaDoCircuito(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFlow<QuadroDoCircuito?>): Dica? {
+    val dicas = remember(desafio, indiceDaRonda, quadros) { quadros.dicas(desafio, indiceDaRonda) }
+    return dicas.collectAsStateWithLifecycle(initialValue = null).value
+}
+
+/** A dica por palavras: «Nó 2: inclina para a frente e para a direita.» */
+@Composable
+private fun textoDaDica(dica: Dica): String = when (dica) {
+    is Dica.Ficar -> dica.no?.let { stringResource(R.string.circuito_dica_ficar_no, it) } ?: stringResource(R.string.circuito_dica_ficar_meta)
+    is Dica.Inclinar -> {
+        val rumo = stringResource(
+            when (dica.rumo) {
+                Rumo.DIREITA -> R.string.rumo_direita
+                Rumo.FRENTE_DIREITA -> R.string.rumo_frente_direita
+                Rumo.FRENTE -> R.string.rumo_frente
+                Rumo.FRENTE_ESQUERDA -> R.string.rumo_frente_esquerda
+                Rumo.ESQUERDA -> R.string.rumo_esquerda
+                Rumo.TRAS_ESQUERDA -> R.string.rumo_tras_esquerda
+                Rumo.TRAS -> R.string.rumo_tras
+                Rumo.TRAS_DIREITA -> R.string.rumo_tras_direita
+            },
+        )
+        dica.no?.let { stringResource(R.string.circuito_dica_no, it, rumo) } ?: stringResource(R.string.circuito_dica_meta, rumo)
+    }
+}
+
+/*
+ * Medidas das imagens das peças (em fração de metade do lado da imagem), tiradas dos próprios
+ * ficheiros. Servem para as desenhar à escala: o círculo da imagem de um nó tem de coincidir com o
+ * círculo que conta para o jogo.
+ */
+private const val CIRCULO_DO_NO = 0.614f
+private const val ANEL_DA_META = 0.839f
+private const val DISCO_DA_ESFERA = 0.57f
+private const val CIRCULO_DO_ANEL = 0.60f
+private const val CANTOS_DO_VISOR = 0.824f
 
 /**
  * A arena, desenhada num `Canvas`. O servidor envia posições e raios entre 0 e 1, com a origem no
  * canto superior esquerdo; aqui multiplicam-se pelo lado do quadrado, em píxeis. A arena é quadrada
  * para um círculo do servidor ser um círculo no ecrã.
  *
+ * As peças (carta do chão, nós, visor, anel de permanência, meta, esfera) são imagens geradas, a uma
+ * só cor e com fundo transparente; o código coloca-as nas posições do servidor, dá-lhes o tamanho
+ * certo e pinta-as com a cor do tema. O visor fecha-se sobre o alvo e o anel vai-se revelando
+ * enquanto a esfera lá fica.
+ *
  * A posição da esfera muda 60 vezes por segundo. Para isso não obrigar a refazer o ecrã inteiro, o
  * quadro só é lido dentro do desenho: quando muda, repete-se o desenho e mais nada.
  */
 @Composable
-private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFlow<QuadroDoCircuito?>, descricao: String) {
+private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFlow<QuadroDoCircuito?>, pecas: PecasDoCircuito?, descricao: String) {
     val quadroAtual = quadros.collectAsStateWithLifecycle()
     val cores = MaterialTheme.colorScheme
+    val decoracao = LocalCoresDeDecoracao.current
     val medidor = rememberTextMeasurer()
-    val letra = MaterialTheme.typography.labelLarge
+    val letra = MaterialTheme.typography.labelMedium
     val densidade = LocalDensity.current
+
+    // As tintas: criadas uma vez por tema, e não em cada desenho.
+    val tintaApagada = remember(cores) { ColorFilter.tint(cores.outline) }
+    val tintaDoAlvo = remember(cores) { ColorFilter.tint(cores.primary) }
+    val tintaAtiva = remember(cores) { ColorFilter.tint(cores.secondary) }
+    val tintaDaEsfera = remember(cores) { ColorFilter.tint(cores.onSurface) }
+    val tintaDaCarta = remember(decoracao) { ColorFilter.tint(decoracao.tracoDaArena) }
+    val recorte = remember { Path() }
 
     // O lado da arena: a largura toda, mas nunca mais do que uma parte da altura do ecrã.
     val alturaDoEcra = with(densidade) { LocalWindowInfo.current.containerSize.height.toDp() }
-    var ladoDoCanvas by remember { mutableIntStateOf(0) }
-    val ladoDaArena = ladoDoCanvas * (1 - 2 * MARGEM_DA_ARENA)
-
-    // Os números dos nós medem-se uma vez por tamanho (e não em cada desenho). A letra encolhe com o
-    // nó, para o número caber lá dentro mesmo com a letra do telemóvel no máximo.
-    val numeros = remember(desafio, ladoDoCanvas, letra, densidade) {
-        desafio.nos.mapIndexed { indice, no ->
-            val alturaMaxima = with(densidade) { (no.raio * ladoDaArena * 1.1f).toFloat().toSp() }
-            val tamanho = if (letra.fontSize.value <= alturaMaxima.value) letra.fontSize else alturaMaxima
-            medidor.measure((indice + 1).toString(), letra.copy(fontSize = tamanho))
-        }
-    }
     val fino = with(densidade) { 1.5.dp.toPx() }
-    val grosso = with(densidade) { 4.dp.toPx() }
     val tracoFino = remember(fino) { Stroke(fino) }
-    val tracoGrosso = remember(grosso) { Stroke(grosso) }
-    val tracoDoArco = remember(grosso) { Stroke(grosso, cap = StrokeCap.Round) }
+    val pontilhado = remember(fino) { PathEffect.dashPathEffect(floatArrayOf(fino * 2, fino * 4)) }
+
+    // Os números de ordem dos nós, medidos uma vez; cada um assenta num disco com esta folga à volta.
+    val numeros = remember(desafio, letra, medidor) { desafio.nos.indices.map { medidor.measure((it + 1).toString(), letra) } }
+    val folgaDaEtiqueta = with(densidade) { 3.dp.toPx() }
+    val maiorBase = remember(numeros, folgaDaEtiqueta) { numeros.maxOfOrNull { max(it.size.width, it.size.height) / 2f + folgaDaEtiqueta } ?: 0f }
+    val cantos = remember(desafio, maiorBase) { CantosDasEtiquetas(desafio, maiorBase) }
+    val margem = remember(desafio) { margemDaArena(desafio).toFloat() }
 
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Canvas(
@@ -138,77 +216,197 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clipToBounds()
-                .onSizeChanged { ladoDoCanvas = minOf(it.width, it.height) }
-                .semantics { contentDescription = descricao },
+                // Pede-se ao leitor de ecrã que diga a descrição quando ela muda, sem ser preciso tocar
+                // na arena. (Ele pode saltar anúncios muito seguidos: por isso as dicas são espaçadas.)
+                .semantics {
+                    contentDescription = descricao
+                    liveRegion = LiveRegionMode.Polite
+                },
         ) {
             // Só serve o quadro desta ronda e deste desafio (o de um circuito anterior fica guardado
-            // até este começar). Antes de chegar o primeiro, a esfera aparece no centro.
+            // até este começar). Antes de chegar o primeiro, a esfera aparece no centro; e uma posição
+            // que não seja um número nunca chega ao desenho.
             val quadro = quadroAtual.value?.takeIf { it.indiceDaRonda == indiceDaRonda && it.desafio == desafio }
-            val esfera = quadro?.esfera ?: Esfera()
+            val esfera = quadro?.esfera?.takeIf { it.x.isFinite() && it.y.isFinite() } ?: Esfera()
             val percurso = quadro?.percurso ?: Percurso()
 
-            val lado = size.minDimension * (1 - 2 * MARGEM_DA_ARENA)
+            // A arena ocupa o desenho todo menos a margem de que este circuito precisa a toda a volta.
+            val lado = size.minDimension / (1 + 2 * margem)
             val canto = Offset((size.width - lado) / 2, (size.height - lado) / 2)
             fun ponto(x: Double, y: Double) = Offset(canto.x + (x * lado).toFloat(), canto.y + (y * lado).toFloat())
 
-            drawRect(color = cores.outlineVariant, topLeft = canto, size = Size(lado, lado), style = tracoFino)
+            // O chão da arena: uma carta celeste (círculos, raios e escala na margem), em traço ténue,
+            // dentro das quatro paredes.
+            drawRect(color = cores.surface, topLeft = canto, size = Size(lado, lado))
+            if (pecas != null) {
+                drawImage(
+                    image = pecas.carta,
+                    dstOffset = IntOffset(canto.x.roundToInt(), canto.y.roundToInt()),
+                    dstSize = IntSize(lado.roundToInt(), lado.roundToInt()),
+                    colorFilter = tintaDaCarta,
+                )
+            }
+            drawRect(color = cores.outline, topLeft = canto, size = Size(lado, lado), style = tracoFino)
 
             val nos = desafio.nos
             val meta = desafio.meta
             val ativados = percurso.ativos.size
             val centroDaMeta = ponto(meta.x, meta.y)
+            val raioDaMeta = (meta.raio * lado).toFloat()
+            val centroDaEsfera = ponto(esfera.x, esfera.y)
+            val raioDaEsfera = lado * RAIO_DA_ESFERA
 
-            // O caminho: uma linha fina de nó em nó, pela ordem, até à meta.
+            // O caminho: uma linha pontilhada de nó em nó, pela ordem, até à meta (cheia no que já foi
+            // feito). Cada troço vai da borda de um círculo à borda do seguinte, sem os atravessar.
             for (indice in nos.indices) {
                 val de = ponto(nos[indice].x, nos[indice].y)
-                val para = if (indice + 1 < nos.size) ponto(nos[indice + 1].x, nos[indice + 1].y) else centroDaMeta
-                drawLine(color = if (indice < ativados) cores.primary else cores.outlineVariant, start = de, end = para, strokeWidth = fino)
+                val seguinte = nos.getOrNull(indice + 1)
+                val para = if (seguinte != null) ponto(seguinte.x, seguinte.y) else centroDaMeta
+                val comprimento = (para - de).getDistance()
+                val folgaDe = (nos[indice].raio * lado).toFloat()
+                val folgaPara = ((seguinte?.raio ?: meta.raio) * lado).toFloat()
+                if (comprimento > folgaDe + folgaPara) {
+                    val direcao = (para - de) / comprimento
+                    val feito = indice < ativados
+                    drawLine(
+                        color = if (feito) cores.secondary else cores.outline,
+                        start = de + direcao * folgaDe,
+                        end = para - direcao * folgaPara,
+                        strokeWidth = fino,
+                        pathEffect = if (feito) null else pontilhado,
+                    )
+                }
             }
 
             val alvoAtual = desafio.alvoAtual(percurso)
             val fracao = desafio.fracaoDePermanencia(percurso)
+            val metaEOAlvo = meta === alvoAtual
 
+            if (pecas == null) {
+                // As imagens ainda não chegaram (só pode acontecer nos primeiros instantes da
+                // aplicação): círculos simples nos mesmos sítios, para o jogo nunca ficar às escuras.
+                for (indice in nos.indices) {
+                    val no = nos[indice]
+                    val ativo = indice < ativados
+                    drawCircle(
+                        color = if (ativo) cores.secondary else if (no === alvoAtual) cores.primary else cores.outline,
+                        radius = (no.raio * lado).toFloat(),
+                        center = ponto(no.x, no.y),
+                        style = if (ativo) Fill else tracoFino,
+                    )
+                }
+                drawCircle(color = if (percurso.concluido) cores.secondary else if (metaEOAlvo) cores.primary else cores.outline, radius = raioDaMeta, center = centroDaMeta, style = tracoFino)
+                drawCircle(color = cores.surface, radius = raioDaEsfera * HALO_DA_ESFERA, center = centroDaEsfera)
+                drawCircle(color = cores.onSurface, radius = raioDaEsfera, center = centroDaEsfera)
+                return@Canvas
+            }
+
+            val cantosDasEtiquetas = cantos.para(lado)
             for (indice in nos.indices) {
                 val no = nos[indice]
                 val centro = ponto(no.x, no.y)
                 val raio = (no.raio * lado).toFloat()
                 val ativo = indice < ativados
                 val eOAtual = no === alvoAtual
-                drawCircle(color = if (ativo) cores.primary else cores.surfaceVariant, radius = raio, center = centro)
-                drawCircle(color = if (eOAtual) cores.primary else cores.outline, radius = raio, center = centro, style = if (eOAtual) tracoGrosso else tracoFino)
-                // O número de ordem de cada nó.
-                numeros.getOrNull(indice)?.let { numero ->
-                    drawText(numero, color = if (ativo) cores.onPrimary else cores.onSurfaceVariant, topLeft = centro - Offset(numero.size.width / 2f, numero.size.height / 2f))
+                // A imagem é esticada até o círculo dela ter o raio que o servidor deu ao nó.
+                peca(if (ativo) pecas.noAceso else pecas.noApagado, centro, raio / CIRCULO_DO_NO, if (ativo) tintaAtiva else if (eOAtual) tintaDoAlvo else tintaApagada)
+                // A etiqueta com o número de ordem encosta-se ao círculo do nó, na diagonal; no alvo
+                // atual passa para fora do canto do visor e acompanha-o enquanto ele fecha.
+                val encosto = if (eOAtual) alvo(centro, no.raio, lado, fracao, pecas, tintaDoAlvo, tintaAtiva, recorte) else raio * DIAGONAL.toFloat()
+                val numero = numeros.getOrNull(indice)
+                val cantoDaEtiqueta = cantosDasEtiquetas.getOrNull(indice)
+                if (numero != null && cantoDaEtiqueta != null) {
+                    // O número assenta num pequeno disco da cor do fundo: lê-se sempre com o contraste
+                    // da paleta, sem as linhas da carta por trás.
+                    val raioDaBase = max(numero.size.width, numero.size.height) / 2f + folgaDaEtiqueta
+                    val afastamento = encosto + raioDaBase
+                    val centroDaEtiqueta = centro + Offset(cantoDaEtiqueta.dx * afastamento, cantoDaEtiqueta.dy * afastamento)
+                    drawCircle(color = cores.surface, radius = raioDaBase, center = centroDaEtiqueta)
+                    drawText(
+                        textLayoutResult = numero,
+                        color = if (ativo) cores.secondary else if (eOAtual) cores.primary else cores.onSurfaceVariant,
+                        topLeft = centroDaEtiqueta - Offset(numero.size.width / 2f, numero.size.height / 2f),
+                    )
                 }
-                if (eOAtual && fracao > 0f) arcoDePermanencia(centro, raio + grosso * 1.5f, fracao, cores.tertiary, tracoDoArco)
             }
 
-            // A meta: dois anéis. Só passa a ser o alvo depois de todos os nós estarem ativos.
-            val raioDaMeta = (meta.raio * lado).toFloat()
-            val metaEOAlvo = meta === alvoAtual
-            if (percurso.concluido) drawCircle(color = cores.primary, radius = raioDaMeta, center = centroDaMeta)
-            drawCircle(color = if (metaEOAlvo) cores.primary else cores.outline, radius = raioDaMeta, center = centroDaMeta, style = if (metaEOAlvo) tracoGrosso else tracoFino)
-            drawCircle(color = if (metaEOAlvo) cores.primary else cores.outline, radius = raioDaMeta * 0.6f, center = centroDaMeta, style = tracoFino)
-            if (metaEOAlvo && fracao > 0f) arcoDePermanencia(centroDaMeta, raioDaMeta + grosso * 1.5f, fracao, cores.tertiary, tracoDoArco)
+            // A meta: o diafragma de uma objetiva. Está fechado enquanto faltam nós; abre-se quando
+            // passa a ser o alvo, e fica aberto, já na cor do que está feito, depois de concluída.
+            peca(
+                imagem = if (metaEOAlvo || percurso.concluido) pecas.metaAberta else pecas.metaFechada,
+                centro = centroDaMeta,
+                meioLado = raioDaMeta / ANEL_DA_META,
+                tinta = if (percurso.concluido) tintaAtiva else if (metaEOAlvo) tintaDoAlvo else tintaApagada,
+            )
+            if (metaEOAlvo) alvo(centroDaMeta, meta.raio, lado, fracao, pecas, tintaDoAlvo, tintaAtiva, recorte)
 
-            // A esfera, por cima de tudo.
-            val raioDaEsfera = lado * RAIO_DA_ESFERA
-            val centroDaEsfera = ponto(esfera.x, esfera.y)
-            drawCircle(color = cores.onSurface, radius = raioDaEsfera, center = centroDaEsfera)
-            drawCircle(color = cores.surface, radius = raioDaEsfera * 0.35f, center = centroDaEsfera - Offset(raioDaEsfera * 0.3f, raioDaEsfera * 0.3f))
+            // A esfera, por cima de tudo: um pequeno planeta, sobre um disco da cor do fundo que o
+            // separa do que estiver por baixo. Para as regras só conta o centro dele.
+            drawCircle(color = cores.surface, radius = raioDaEsfera * HALO_DA_ESFERA, center = centroDaEsfera)
+            peca(pecas.esfera, centroDaEsfera, raioDaEsfera / DISCO_DA_ESFERA, tintaDaEsfera)
         }
     }
 }
 
-/** O arco que cresce à volta do alvo enquanto a esfera lá fica: uma volta inteira é a permanência cumprida. */
-private fun DrawScope.arcoDePermanencia(centro: Offset, raio: Float, fracao: Float, cor: Color, traco: Stroke) {
-    drawArc(
-        color = cor,
-        startAngle = -90f,
-        sweepAngle = 360f * fracao,
-        useCenter = false,
-        topLeft = centro - Offset(raio, raio),
-        size = Size(raio * 2, raio * 2),
-        style = traco,
+/**
+ * Os cantos das etiquetas de um circuito para o tamanho a que a arena está a ser desenhada. A
+ * escolha depende do tamanho da etiqueta em relação à arena, que só se conhece no desenho; fica
+ * guardada enquanto o lado não mudar, para não se repetir 60 vezes por segundo.
+ */
+private class CantosDasEtiquetas(private val desafio: DesafioCircuito, private val maiorBase: Float) {
+    private var lado = Float.NaN
+    private var cantos = emptyList<Canto>()
+
+    fun para(lado: Float): List<Canto> {
+        if (lado != this.lado) {
+            cantos = cantosDasEtiquetas(desafio, meiaEtiqueta = if (lado > 0f) (maiorBase / lado).toDouble() else MEIA_ETIQUETA)
+            this.lado = lado
+        }
+        return cantos
+    }
+}
+
+/** Desenha uma imagem quadrada centrada num ponto, com `meioLado` de metade do lado, pintada com uma cor. */
+private fun DrawScope.peca(imagem: ImageBitmap, centro: Offset, meioLado: Float, tinta: ColorFilter) {
+    val lado = (meioLado * 2).roundToInt().coerceAtLeast(1)
+    drawImage(
+        image = imagem,
+        dstOffset = IntOffset((centro.x - meioLado).roundToInt(), (centro.y - meioLado).roundToInt()),
+        dstSize = IntSize(lado, lado),
+        colorFilter = tinta,
     )
+}
+
+/**
+ * O que marca o alvo atual: os cantos de visor, que se fecham sobre ele à medida que a esfera lá
+ * fica, e o anel graduado, que se vai revelando como um ponteiro a dar a volta. Uma volta inteira é
+ * a permanência cumprida.
+ *
+ * `raio` é o do alvo, em fração do lado da arena (as medidas do visor e do anel estão em
+ * `GeometriaDoCircuito`, e a margem da arena é calculada para caberem). Devolve metade do lado do
+ * visor neste momento, em píxeis.
+ */
+private fun DrawScope.alvo(centro: Offset, raio: Double, lado: Float, fracao: Float, pecas: PecasDoCircuito, tintaDoVisor: ColorFilter, tintaDoAnel: ColorFilter, recorte: Path): Float {
+    // O visor começa aberto e «foca»: fecha-se até ficar justo ao anel. Junto a uma parede abre só
+    // até onde cabe no desenho, para não ficar cortado.
+    val focado = (visorFocado(raio) * lado).toFloat()
+    val espaco = minOf(centro.x, centro.y, size.width - centro.x, size.height - centro.y)
+    val aberto = (visorAberto(raio) * lado).toFloat().coerceAtMost(max(focado, espaco))
+    val meioVisor = aberto + (focado - aberto) * fracao
+    peca(pecas.visor, centro, meioVisor / CANTOS_DO_VISOR, tintaDoVisor)
+
+    if (fracao > 0f) {
+        val meioAnel = (raioDoAnel(raio) * lado).toFloat() / CIRCULO_DO_ANEL
+        if (fracao >= 1f) {
+            // Permanência cumprida: o anel inteiro, sem recorte.
+            peca(pecas.anel, centro, meioAnel, tintaDoAnel)
+        } else {
+            recorte.rewind()
+            recorte.moveTo(centro.x, centro.y)
+            recorte.arcTo(Rect(centro.x - meioAnel, centro.y - meioAnel, centro.x + meioAnel, centro.y + meioAnel), -90f, 360f * fracao, false)
+            recorte.close()
+            clipPath(recorte) { peca(pecas.anel, centro, meioAnel, tintaDoAnel) }
+        }
+    }
+    return meioVisor
 }

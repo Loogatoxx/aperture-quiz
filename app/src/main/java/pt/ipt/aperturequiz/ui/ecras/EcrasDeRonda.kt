@@ -3,6 +3,7 @@ package pt.ipt.aperturequiz.ui.ecras
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
@@ -10,8 +11,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,9 +35,12 @@ import pt.ipt.aperturequiz.modelo.DesafioEscolha
 import pt.ipt.aperturequiz.modelo.DesafioNaoSuportado
 import pt.ipt.aperturequiz.modelo.comoPontos
 import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
+import pt.ipt.aperturequiz.ui.componentes.BotaoDeSair
 import pt.ipt.aperturequiz.ui.componentes.Classificacao
 import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
 import pt.ipt.aperturequiz.ui.componentes.FaixaDeLigacao
+import pt.ipt.aperturequiz.ui.componentes.Icone
+import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
 import pt.ipt.aperturequiz.ui.componentes.Temporizador
 
 /** «Ronda 2 de 5» (os índices do servidor começam em zero; para as pessoas, em um). */
@@ -50,6 +54,7 @@ fun EcraRonda(
     estado: EstadoJogo.EmRonda,
     quadrosDoCircuito: StateFlow<QuadroDoCircuito?>,
     temAcelerometro: Boolean,
+    pecasDoCircuito: PecasDoCircuito?,
     aoEscolher: (idDaOpcao: String) -> Unit,
     aoSair: () -> Unit,
 ) {
@@ -67,12 +72,10 @@ fun EcraRonda(
                 if (desafio.enunciado.isNotBlank()) Text(desafio.enunciado, style = MaterialTheme.typography.bodyLarge)
                 Text(stringResource(R.string.ronda_nao_suportada_texto), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            is DesafioCircuito -> Circuito(desafio, ronda, quadrosDoCircuito, temAcelerometro)
+            is DesafioCircuito -> Circuito(desafio, ronda, quadrosDoCircuito, temAcelerometro, pecasDoCircuito)
         }
 
-        TextButton(onClick = aoSair, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
-            Text(stringResource(R.string.sair_do_jogo))
-        }
+        BotaoDeSair(stringResource(R.string.sair_do_jogo), aoSair)
     }
 }
 
@@ -96,6 +99,7 @@ private fun Pergunta(desafio: DesafioEscolha, ronda: RondaEmCurso, ligado: Boole
                 // leitor de ecrã diz-se o mesmo por palavras: o texto da opção e «a tua resposta».
                 val aTuaResposta = stringResource(R.string.ronda_a_tua_resposta)
                 Button(
+                    shape = MaterialTheme.shapes.medium,
                     onClick = {},
                     enabled = false,
                     colors = ButtonDefaults.buttonColors(
@@ -108,7 +112,15 @@ private fun Pergunta(desafio: DesafioEscolha, ronda: RondaEmCurso, ligado: Boole
                     Text(opcao.texto, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             } else {
-                OutlinedButton(onClick = { aoEscolher(opcao.id) }, enabled = podeResponder, contentPadding = margens, modifier = modificador) {
+                OutlinedButton(
+                    onClick = { aoEscolher(opcao.id) },
+                    shape = MaterialTheme.shapes.medium,
+                    enabled = podeResponder,
+                    // Bloqueadas, as outras opções continuam legíveis: o jogador pode querer relê-las.
+                    colors = ButtonDefaults.outlinedButtonColors(disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                    contentPadding = margens,
+                    modifier = modificador,
+                ) {
                     Text(opcao.texto, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
@@ -149,18 +161,25 @@ fun EcraFimDeRonda(estado: EstadoJogo.FimDeRonda, aoSair: () -> Unit) {
 
         when (val desfecho = resultado.desfecho) {
             is Desfecho.Escolha -> {
-                Text(
-                    text = when {
-                        desfecho.escolhida == null -> stringResource(R.string.fim_nao_respondeste)
-                        desfecho.recusada -> stringResource(R.string.fim_resposta_recusada)
-                        desfecho.acertou == true -> stringResource(R.string.fim_acertaste)
-                        desfecho.acertou == false -> stringResource(R.string.fim_nao_acertaste)
-                        // Respondeu, mas o servidor não disse qual era a certa: não se adivinha.
-                        else -> stringResource(R.string.fim_resposta_registada)
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
+                val acertou = desfecho.escolhida != null && !desfecho.recusada && desfecho.acertou == true
+                val errou = desfecho.escolhida != null && !desfecho.recusada && desfecho.acertou == false
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // O ícone repete o que o texto diz (certo ou errado): a cor nunca é a única pista.
+                    if (acertou) Icone(R.drawable.icone_certo, cor = MaterialTheme.colorScheme.secondary, tamanho = 40.dp)
+                    if (errou) Icone(R.drawable.icone_errado, cor = MaterialTheme.colorScheme.error, tamanho = 40.dp)
+                    Text(
+                        text = when {
+                            desfecho.escolhida == null -> stringResource(R.string.fim_nao_respondeste)
+                            desfecho.recusada -> stringResource(R.string.fim_resposta_recusada)
+                            acertou -> stringResource(R.string.fim_acertaste)
+                            errou -> stringResource(R.string.fim_nao_acertaste)
+                            // Respondeu, mas o servidor não disse qual era a certa: não se adivinha.
+                            else -> stringResource(R.string.fim_resposta_registada)
+                        },
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                }
                 if (desfecho.textosCertos.isNotEmpty()) {
                     Text(stringResource(R.string.fim_resposta_certa, desfecho.textosCertos.joinToString(", ")), style = MaterialTheme.typography.titleMedium)
                 }
@@ -198,8 +217,6 @@ fun EcraFimDeRonda(estado: EstadoJogo.FimDeRonda, aoSair: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = aoSair, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
-            Text(stringResource(R.string.sair_do_jogo))
-        }
+        BotaoDeSair(stringResource(R.string.sair_do_jogo), aoSair)
     }
 }

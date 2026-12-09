@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -49,13 +50,14 @@ import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.Aviso
 import pt.ipt.aperturequiz.modelo.Nivel
 import pt.ipt.aperturequiz.ui.EstadoDosNiveis
-import pt.ipt.aperturequiz.ui.JogoViewModel
+import pt.ipt.aperturequiz.ui.FormularioDeEntrada
 import pt.ipt.aperturequiz.ui.ModoDeEntrada
 import pt.ipt.aperturequiz.ui.SoCodigoDeSala
 import pt.ipt.aperturequiz.ui.TAMANHO_MAXIMO_DO_CODIGO_DE_CRIACAO
 import pt.ipt.aperturequiz.ui.TAMANHO_MAXIMO_DO_NOME
 import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
 import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
+import pt.ipt.aperturequiz.ui.componentes.Ilustracao
 import pt.ipt.aperturequiz.ui.textoDoAviso
 
 /**
@@ -65,9 +67,14 @@ import pt.ipt.aperturequiz.ui.textoDoAviso
  */
 @Composable
 fun EcraInicial(
-    modelo: JogoViewModel,
+    formulario: FormularioDeEntrada,
     aviso: Aviso?,
     niveis: EstadoDosNiveis,
+    aoEscolherModo: (ModoDeEntrada) -> Unit,
+    aoEscolherNivel: (idDoNivel: String) -> Unit,
+    aoCarregarNiveis: () -> Unit,
+    aoEntrar: () -> Unit,
+    aoCriar: () -> Unit,
     aoDispensarAviso: () -> Unit,
 ) {
     ColunaDoEcra {
@@ -80,7 +87,7 @@ fun EcraInicial(
         if (aviso != null) CartaoDeAviso(textoDoAviso(aviso), aoDispensarAviso)
 
         OutlinedTextField(
-            state = modelo.nome,
+            state = formulario.nome,
             label = { Text(stringResource(R.string.inicio_nome)) },
             supportingText = { Text(stringResource(R.string.inicio_nome_ajuda)) },
             lineLimits = TextFieldLineLimits.SingleLine,
@@ -93,9 +100,14 @@ fun EcraInicial(
             val modos = listOf(ModoDeEntrada.COM_CODIGO to R.string.inicio_modo_entrar, ModoDeEntrada.CRIAR_SALA to R.string.inicio_modo_criar)
             modos.forEachIndexed { indice, (modo, texto) ->
                 SegmentedButton(
-                    selected = modelo.modo == modo,
-                    onClick = { modelo.escolherModo(modo) },
-                    shape = SegmentedButtonDefaults.itemShape(index = indice, count = modos.size),
+                    selected = formulario.modo == modo,
+                    onClick = { aoEscolherModo(modo) },
+                    shape = SegmentedButtonDefaults.itemShape(index = indice, count = modos.size, baseShape = MaterialTheme.shapes.medium),
+                    // A escolha feita usa o destaque do tema (âmbar), como o resto do ecrã.
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                     modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
                 ) {
                     Text(stringResource(texto))
@@ -103,11 +115,15 @@ fun EcraInicial(
             }
         }
 
-        when (modelo.modo) {
-            ModoDeEntrada.COM_CODIGO -> EntrarComCodigo(modelo)
+        when (formulario.modo) {
+            ModoDeEntrada.COM_CODIGO -> {
+                EntrarComCodigo(formulario, aoEntrar)
+                // Por baixo do que interessa, onde sobra espaço: um observatório, a dar o tom.
+                Ilustracao(R.drawable.ilustracao_entrada, modifier = Modifier.padding(top = 24.dp), tamanho = 200.dp)
+            }
             ModoDeEntrada.CRIAR_SALA -> {
                 Text(stringResource(R.string.inicio_criar_explicacao), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                CriarSala(modelo, niveis)
+                CriarSala(formulario, niveis, aoEscolherNivel, aoCarregarNiveis, aoCriar)
             }
         }
     }
@@ -132,15 +148,23 @@ private fun CartaoDeAviso(texto: String, aoFechar: () -> Unit) {
                 // Lido logo pelo leitor de ecrã: é a razão de se estar outra vez aqui.
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Assertive },
             )
-            TextButton(onClick = aoFechar, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) { Text(stringResource(R.string.fechar_aviso)) }
+            TextButton(
+                onClick = aoFechar,
+                // Dentro do aviso, o botão usa a cor do texto do aviso: o âmbar dos outros botões de
+                // texto não tem contraste que chegue sobre este fundo.
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
+            ) {
+                Text(stringResource(R.string.fechar_aviso))
+            }
         }
     }
 }
 
 @Composable
-private fun EntrarComCodigo(modelo: JogoViewModel) {
+private fun EntrarComCodigo(formulario: FormularioDeEntrada, aoEntrar: () -> Unit) {
     OutlinedTextField(
-        state = modelo.codigoDaSala,
+        state = formulario.codigoDaSala,
         label = { Text(stringResource(R.string.inicio_codigo)) },
         supportingText = { Text(stringResource(R.string.inicio_codigo_ajuda)) },
         lineLimits = TextFieldLineLimits.SingleLine,
@@ -153,12 +177,13 @@ private fun EntrarComCodigo(modelo: JogoViewModel) {
             imeAction = ImeAction.Go,
         ),
         // A tecla de ação do teclado faz o mesmo que o botão.
-        onKeyboardAction = { modelo.entrar() },
+        onKeyboardAction = { aoEntrar() },
         modifier = Modifier.fillMaxWidth(),
     )
     Button(
-        onClick = modelo::entrar,
-        enabled = modelo.podeEntrar,
+        shape = MaterialTheme.shapes.medium,
+        onClick = aoEntrar,
+        enabled = formulario.podeEntrar,
         modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE),
     ) {
         Text(stringResource(R.string.inicio_entrar))
@@ -166,7 +191,13 @@ private fun EntrarComCodigo(modelo: JogoViewModel) {
 }
 
 @Composable
-private fun CriarSala(modelo: JogoViewModel, niveis: EstadoDosNiveis) {
+private fun CriarSala(
+    formulario: FormularioDeEntrada,
+    niveis: EstadoDosNiveis,
+    aoEscolherNivel: (String) -> Unit,
+    aoCarregarNiveis: () -> Unit,
+    aoCriar: () -> Unit,
+) {
     Text(
         text = stringResource(R.string.inicio_nivel),
         style = MaterialTheme.typography.titleMedium,
@@ -190,19 +221,19 @@ private fun CriarSala(modelo: JogoViewModel, niveis: EstadoDosNiveis) {
                 color = MaterialTheme.colorScheme.error,
             )
             // Não se repete sozinho: só quando o jogador pede.
-            OutlinedButton(onClick = modelo::carregarNiveis, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
+            OutlinedButton(onClick = aoCarregarNiveis, shape = MaterialTheme.shapes.medium, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
                 Text(stringResource(R.string.inicio_tentar_de_novo))
             }
         }
         is EstadoDosNiveis.Carregados ->
             if (niveis.niveis.isEmpty()) {
                 Text(stringResource(R.string.inicio_niveis_vazio), style = MaterialTheme.typography.bodyLarge)
-                OutlinedButton(onClick = modelo::carregarNiveis, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
+                OutlinedButton(onClick = aoCarregarNiveis, shape = MaterialTheme.shapes.medium, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
                     Text(stringResource(R.string.inicio_tentar_de_novo))
                 }
             } else {
                 Column(modifier = Modifier.selectableGroup()) {
-                    niveis.niveis.forEach { nivel -> LinhaDeNivel(nivel, escolhido = nivel.id == modelo.idDoNivel, aoEscolher = { modelo.escolherNivel(nivel.id) }) }
+                    niveis.niveis.forEach { nivel -> LinhaDeNivel(nivel, escolhido = nivel.id == formulario.idDoNivel, aoEscolher = { aoEscolherNivel(nivel.id) }) }
                 }
             }
     }
@@ -213,14 +244,14 @@ private fun CriarSala(modelo: JogoViewModel, niveis: EstadoDosNiveis) {
     // Escondido por omissão, porque é um código que não deve aparecer num ecrã projetado: nem a
     // última letra escrita se vê, a não ser que o jogador peça para o mostrar.
     OutlinedSecureTextField(
-        state = modelo.codigoDeCriacao,
+        state = formulario.codigoDeCriacao,
         label = { Text(stringResource(R.string.inicio_codigo_de_criacao)) },
         supportingText = { Text(stringResource(R.string.inicio_codigo_de_criacao_ajuda)) },
         inputTransformation = InputTransformation.maxLength(TAMANHO_MAXIMO_DO_CODIGO_DE_CRIACAO),
         textObfuscationMode = if (codigoVisivel) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
         // A tecla de ação do teclado faz o mesmo que o botão.
-        onKeyboardAction = { modelo.criar() },
+        onKeyboardAction = { aoCriar() },
         modifier = Modifier.fillMaxWidth(),
     )
     Row(
@@ -236,8 +267,9 @@ private fun CriarSala(modelo: JogoViewModel, niveis: EstadoDosNiveis) {
         Text(stringResource(R.string.inicio_mostrar_codigo), style = MaterialTheme.typography.bodyLarge)
     }
     Button(
-        onClick = modelo::criar,
-        enabled = modelo.podeCriar,
+        shape = MaterialTheme.shapes.medium,
+        onClick = aoCriar,
+        enabled = formulario.podeCriar,
         modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE),
     ) {
         Text(stringResource(R.string.inicio_criar))

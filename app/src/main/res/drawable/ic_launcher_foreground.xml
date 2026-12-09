@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícone PROVISÓRIO (um anel e um ponto). O ícone final é uma imagem gerada, na etapa E6. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,54m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0"
-        android:strokeColor="#F2E9D8"
-        android:strokeWidth="3" />
-    <path
-        android:fillColor="#E0A030"
-        android:pathData="M54,54m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
-</vector>
+<!--
+    Primeiro plano do ícone da aplicação: o diafragma aberto com um pequeno planeta (imagem gerada, a
+    uma só cor), pintado de âmbar. O Android corta os ícones em círculo, em quadrado arredondado ou
+    noutra forma, conforme o telemóvel, e só garante que se vê a zona central. Por isso a imagem já
+    traz a margem à volta do símbolo: assim a proporção é a mesma seja qual for o tamanho a que o
+    ícone é desenhado.
+-->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/icone_app"
+    android:tint="@color/icone_traco" />

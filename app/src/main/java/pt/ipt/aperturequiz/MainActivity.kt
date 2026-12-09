@@ -30,7 +30,8 @@ class MainActivity : ComponentActivity() {
         val endereco = enderecoDeEnsaio() ?: Servidor.endereco
         setContent {
             TemaApertureQuiz {
-                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext)) } }))
+                // O que o ViewModel guarda vem do contexto da aplicação, nunca deste ecrã: ele vive mais tempo.
+                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext), applicationContext.resources) } }))
             }
         }
     }

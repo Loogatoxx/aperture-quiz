@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- O mesmo, quando o telemóvel está em modo escuro. -->
-    <style name="Theme.ApertureQuiz" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.ApertureQuiz" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fundo_da_janela</item>
+    </style>
 </resources>
