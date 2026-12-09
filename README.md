@@ -2,7 +2,7 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: joga-se uma partida de escolha múltipla (etapa E4 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se no lobby, responde-se às perguntas, vê-se a correção e a classificação de cada ronda e chega-se ao pódio; foi jogado num telemóvel real contra o servidor do docente. Os ecrãs ainda têm o aspeto de base do Android: o aspeto final é de outra etapa. O Circuito de Energia ainda não se joga. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
+> **Estado em 9 de dezembro de 2026: jogam-se os dois tipos de ronda (etapa E5 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se no lobby, responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. As perguntas foram jogadas num telemóvel real contra o servidor do docente; o circuito, por agora, só contra o servidor de ensaio. Os ecrãs ainda têm o aspeto de base do Android: o aspeto final é da etapa seguinte. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
 
 ## Equipa
 
@@ -33,7 +33,7 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 | Entrar numa sala por código e criar sala de teste | Feito; verificado no telemóvel contra o servidor real |
 | Lobby com lista de jogadores e arranque do jogo | Feito; verificado no telemóvel contra o servidor real |
 | Ronda de escolha múltipla | Feito; verificado no telemóvel contra o servidor real |
-| Ronda de Circuito de Energia com acelerómetro | Por fazer |
+| Ronda de Circuito de Energia com acelerómetro | Feito; jogado no telemóvel contra o servidor de ensaio. Falta jogá-lo contra o servidor real e afinar a sensibilidade |
 | Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto de base; o aspeto final é da etapa de direção artística |
 | Mensagens de erro em português e saída limpa | Feito para sala inexistente, sessão terminada, código de criação inválido e quebras de ligação (verificado no telemóvel contra o servidor de ensaio); sala cheia e sessão expirada só em testes automáticos, por agora |
 | Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
@@ -105,6 +105,7 @@ O jogo é uma **máquina de estados**: em cada momento a aplicação está num e
 - **`jogo/Redutor.kt`** tem as regras todas numa função que não faz mais nada: recebe o estado e o que aconteceu, devolve o estado seguinte e a lista do que há a fazer (enviar uma mensagem, abrir a ligação). Como não toca na rede nem no ecrã, testa-se sem telemóvel, repetindo as partidas reais gravadas em `docs/capturas/`.
 - **`jogo/MotorJogo.kt`** executa o que essa função manda: faz os pedidos HTTP, abre e fecha o WebSocket e trata dos temporizadores. Os acontecimentos entram numa fila e são tratados um de cada vez.
 - **`ui/`** desenha o estado. Não há navegação com histórico: o ecrã é uma função do estado do jogo.
+- **`jogo/circuito/`** trata do Circuito de Energia. O telemóvel faz de tabuleiro: deitado e direito, a esfera fica parada; inclinado, rola para o lado que desce. Só o acelerómetro a move, e do sensor só sai a posição da esfera: as leituras nunca são enviadas. A arena é um `Canvas` quadrado onde as coordenadas do servidor (de 0 a 1) se multiplicam pelo lado em píxeis.
 
 ## Como testar os casos de erro sem incomodar o servidor do docente
 
@@ -137,6 +138,7 @@ aperture-quiz/
 │       │   ├── modelo/    os dados do jogo como a aplicação os usa (níveis, salas, desafios, pontuações)
 │       │   ├── rede/      pedidos HTTP, ligação WebSocket e leitura das mensagens do servidor
 │       │   ├── jogo/      as regras do jogo: os estados, o que faz passar de um a outro e o motor que os põe a andar
+│       │   │   └── circuito/  o Circuito de Energia: movimento da esfera, regras dos nós, acelerómetro e simulação
 │       │   └── ui/        ecrãs (um por estado do jogo), componentes e tema, em Jetpack Compose
 │       ├── main/res/      textos, ícone e configuração de rede
 │       ├── debug/         só nas versões de desenvolvimento: autorização para falar com o servidor de ensaio
