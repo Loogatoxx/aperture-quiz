@@ -2,7 +2,9 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: os dois tipos de ronda jogam-se e a aplicação já tem o aspeto final (etapa E6 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se no lobby, responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. As perguntas foram jogadas num telemóvel real contra o servidor do docente; o circuito, por agora, só contra o servidor de ensaio. O aspeto final (duas paletas, imagens geradas) foi visto em imagens desenhadas a partir das pré-visualizações dos ecrãs e ainda não num telemóvel. Falta o som. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado, dizendo sempre como.
+> **Estado em 9 de dezembro de 2026: os dois tipos de ronda jogam-se e a aplicação já tem o aspeto final (etapa E6 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se na sala de espera (o *lobby*), responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. As perguntas foram jogadas num telemóvel real contra o servidor do docente; o circuito, por agora, só contra o servidor de ensaio. O aspeto final (duas paletas, imagens geradas) foi visto em imagens desenhadas a partir das pré-visualizações dos ecrãs e ainda não num telemóvel. Falta o som. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado, dizendo sempre como.
+
+O enunciado pede quatro coisas neste ficheiro. Estão aqui: a [equipa](#equipa); as [funcionalidades](#funcionalidades), a [arquitetura](#arquitetura) e os [requisitos por concluir](#requisitos-estado-e-o-que-falta); o [`minSdk` e a sua justificação](#minsdk-26-android-80); e as [permissões](#permissões), comentadas.
 
 ## Equipa
 
@@ -13,22 +15,31 @@ Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado
 
 TeSP em Tecnologias e Programação de Sistemas de Informação (TPSI), Instituto Politécnico de Tomar.
 
-## O que a aplicação tem de fazer
+## Funcionalidades
 
-1. **Entrar ou criar uma sala.** O jogador escreve o nome e o código de uma sala (5 caracteres), ou cria uma sala de teste a partir de um nível publicado.
-2. **Esperar no lobby.** Mostra o código da sala e a lista de jogadores em tempo real. Quem criou a sala pode começar o jogo.
+O que a aplicação faz hoje:
+
+1. **Entrar ou criar uma sala.** O jogador escreve o nome e o código de uma sala (5 letras ou algarismos), ou cria uma sala de teste escolhendo um dos níveis que o servidor publica. As salas criadas na aplicação são sempre de teste.
+2. **Esperar no lobby (a sala de espera).** Mostra o código da sala em letras grandes, para se ditar, e a lista de jogadores em tempo real. Só quem criou a sala na aplicação vê o botão «Começar Jogo». Quem entra com o jogo a decorrer espera pela ronda seguinte; quem escreve o código de uma sala cujo jogo já acabou vê a classificação final, sem entrar.
 3. **Jogar rondas de dois tipos**, por qualquer ordem:
-   - **Escolha múltipla:** uma pergunta e várias opções; a resposta é enviada uma única vez.
-   - **Circuito de Energia:** uma esfera controlada pela inclinação do telemóvel (acelerómetro) tem de ativar vários nós pela ordem certa e parar na meta.
-4. **Ver os resultados.** Correção da ronda, classificação intermédia e pódio final.
+   - **Escolha múltipla:** uma pergunta e várias opções; a resposta é enviada uma única vez e as opções ficam logo bloqueadas. A correção só aparece quando o servidor fecha a ronda.
+   - **Circuito de Energia:** uma esfera movida só pela inclinação do telemóvel (acelerómetro) tem de ativar os nós pela ordem certa, mantendo-se dentro de cada um o tempo pedido, e depois manter-se dentro da meta o mesmo tempo. Quem conclui vê os pontos que o servidor lhe deu logo que ele os comunica.
+   - Um tipo de ronda que a aplicação não conhece mostra «Tipo não suportado nesta versão» e o jogo continua na ronda seguinte. É o caso das rondas `true_false` do nível «Fundamentos», que o enunciado não descreve (decisão n.º 29 da equipa).
+   - Em qualquer ronda vê-se o tempo que falta e, nas perguntas, quantos jogadores já responderam.
 
-O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação recolhe o que o jogador faz, envia-o e mostra o que o servidor devolve.
+   A exceção ao «uma única vez»: se a ligação cair antes de o servidor confirmar que recebeu a resposta (ou o resultado do circuito) e a aplicação voltar a entrar na mesma ronda ainda a tempo, o que ficou por confirmar segue mais uma vez, e só uma (decisão n.º 35). Sem isso, quem respondeu a tempo podia ficar sem resposta por causa de uma falha de rede.
+4. **Ver os resultados.** No fim de cada ronda, a correção ou os pontos do circuito e a classificação; no fim do jogo, o pódio, com um botão que fecha a ligação de forma limpa e volta ao início.
+5. **Aguentar os imprevistos.** Mensagens em português para sala inexistente, sala cheia, sessão terminada, sessão expirada e código de criação inválido, sempre com um caminho de volta ao início. Se a rede cair a meio, a aplicação volta a ligar-se sozinha, até cinco vezes. Se o jogo tiver acabado entretanto, a classificação final chega por um de dois caminhos: pela própria ligação, se a reentrada resultar, ou por um pedido HTTP, depois de esgotadas as tentativas. Sair a meio de um jogo pede confirmação, porque no servidor real quem sai perde os pontos.
+6. **Cuidar do telemóvel durante o jogo.** Dentro de uma sala o ecrã não se apaga sozinho (um telemóvel que adormece larga a rede). Com a aplicação fora de vista, o circuito deixa de ler o acelerómetro: um telemóvel no bolso não joga sozinho.
+7. **Dois temas e atenção a quem vê ou ouve pior.** Tema claro («carta celeste») e escuro («céu noturno»), conforme o telemóvel; contraste do texto medido por testes; botões com pelo menos 56 dp de altura; e, no circuito, indicações por palavras para quem usa leitor de ecrã («Nó 2: inclina para a frente e para a direita.»). Estas indicações estão implementadas e testadas, mas ainda não foram ouvidas com o TalkBack num telemóvel.
 
-## Estado dos requisitos
+O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação recolhe o que o jogador faz, envia-o e mostra o que o servidor devolve, sem recalcular nada.
+
+## Requisitos: estado e o que falta
 
 | Requisito do enunciado | Estado |
 |---|---|
-| Projeto 100 % Kotlin e Jetpack Compose, sem WebView | Feito: compila num clone limpo e abre no telemóvel |
+| Projeto 100 % Kotlin e Jetpack Compose, sem WebView | Feito: um clone limpo compila do zero (versão de desenvolvimento e versão final) e a aplicação abre no telemóvel |
 | Ligação HTTP e WebSocket ao servidor, fora da thread principal | Feito |
 | Entrar numa sala por código e criar sala de teste | Feito; verificado no telemóvel contra o servidor real |
 | Lobby com lista de jogadores e arranque do jogo | Feito; verificado no telemóvel contra o servidor real |
@@ -39,17 +50,39 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 | Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
 | Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
 
-Esta tabela é a lista do que falta. Quando o projeto terminar, os requisitos que ficarem por concluir são listados aqui, como pede o enunciado.
+**Por concluir, a 9 de dezembro de 2026:**
 
-## Decisões técnicas já tomadas
+- jogar o Circuito de Energia contra o servidor real (nível «Sensores») e afinar a sensibilidade da esfera;
+- ver num telemóvel o aspeto final, os casos de sala cheia e de sessão expirada e a recuperação da classificação quando a ligação cai no fim;
+- ouvir as indicações do circuito com o leitor de ecrã (TalkBack) e confirmar que um aviso aparece por cima do teclado;
+- o teste de esforço da interface (toques repetidos, sair e voltar, letra no tamanho máximo), previsto para a etapa E8;
+- testar no segundo telemóvel da equipa (o mais antigo);
+- o som e a música, que são uma decisão da equipa e não um requisito do enunciado.
 
-- **Linguagem e interface:** Kotlin e Jetpack Compose (a interface é descrita em código Kotlin, sem ficheiros XML de layout).
-- **`minSdk` 26 (Android 8.0).** O telemóvel mais antigo da equipa é um Pocophone F1, que saiu de fábrica com Android 8.1. O nível 26 cobre-o com margem; descer mais obrigaria a suportar versões que a equipa não tem como testar. O outro aparelho de teste é um Honor Magic8 Lite com Android 16.
+Quando o projeto terminar, o que ficar por concluir fica listado aqui, como pede o enunciado. O que está verificado para cada critério de avaliação, e como, está em [`docs/criterios.md`](docs/criterios.md).
+
+## Arquitetura
+
+O jogo é uma **máquina de estados**: em cada momento a aplicação está num estado (ecrã inicial, a entrar, lobby, ronda, fim de ronda, pódio) e só muda de estado quando acontece alguma coisa (o jogador toca num botão, chega uma mensagem do servidor, acaba um prazo).
+
+- **`jogo/Redutor.kt`** tem as regras todas numa função que não faz mais nada: recebe o estado e o que aconteceu, devolve o estado seguinte e a lista do que há a fazer (enviar uma mensagem, abrir a ligação). Como não toca na rede nem no ecrã, testa-se sem telemóvel, repetindo as partidas reais gravadas em `docs/capturas/`.
+- **`jogo/MotorJogo.kt`** executa o que essa função manda: faz os pedidos HTTP, abre e fecha o WebSocket e trata dos temporizadores. Os acontecimentos entram numa fila e são tratados um de cada vez.
+- **`rede/`** fala com o servidor (pedidos HTTP e ligação WebSocket) e lê as mensagens. Os modelos de dados aceitam campos a mais, campos em falta e as duas formas em que o enunciado e o servidor real diferem.
+- **`ui/`** desenha o estado. Não há navegação com histórico: o ecrã é uma função do estado do jogo.
+- **`jogo/circuito/`** trata do Circuito de Energia. O telemóvel faz de tabuleiro: deitado e direito, a esfera fica parada; inclinado, rola para o lado que desce. Só o acelerómetro a move, e do sensor só sai a posição da esfera: as leituras nunca são enviadas. A arena é um quadrado desenhado num `Canvas`: as coordenadas e os raios do servidor (de 0 a 1) multiplicam-se pelo lado desse quadrado, em píxeis (o `Canvas` é um pouco maior, para o que se desenha à volta dos alvos não ficar cortado junto às paredes).
+
+As escolhas técnicas:
+
+- **Linguagem e interface:** Kotlin e Jetpack Compose (a interface é descrita em código Kotlin, sem ficheiros XML de layout e sem WebView).
 - **Rede:** OkHttp para HTTP e WebSocket; kotlinx.serialization para JSON, configurado para ignorar campos desconhecidos.
 - **Concorrência:** corrotinas e Flows do Kotlin, para a rede nunca bloquear a interface.
 - **Versões:** as mesmas do Gradle, do plugin Android e do Kotlin usadas nos exercícios da disciplina, para o projeto abrir sem surpresas no Android Studio das aulas. Estão todas num só ficheiro, `gradle/libs.versions.toml`.
 
-A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md). O que está verificado para cada critério de avaliação, e como, está em [`docs/criterios.md`](docs/criterios.md).
+A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md).
+
+## `minSdk` 26 (Android 8.0)
+
+A aplicação instala-se em telemóveis com Android 8.0 ou mais recente. O telemóvel mais antigo da equipa é um Pocophone F1, que saiu de fábrica com Android 8.1: o nível 26 cobre-o com margem, e descer mais obrigaria a suportar versões que a equipa não tem como testar. O outro aparelho de teste é um Honor Magic8 Lite com Android 16. A aplicação tem como alvo a API 37 (`targetSdk`) e é compilada com a mesma (`compileSdk`); a versão mínima continua a ser o Android 8.0.
 
 ## O servidor real
 
@@ -62,24 +95,25 @@ Antes de escrever a aplicação, a equipa jogou sessões de teste contra o servi
 - `GET /api/sessions/{code}/results` respondia 500; a aplicação recorre a `GET /api/sessions/{code}`;
 - o nível «Fundamentos» tem uma ronda de um tipo que o enunciado não descreve (`true_false`);
 - quem perde a ligação e volta a entrar com o mesmo nome regressa com 0 pontos, por isso a aplicação faz tudo para manter a ligação durante o jogo;
-- os pontos de quem acerta já vêm nas listas de jogadores antes do fim da ronda, por isso a aplicação não mostra pontuações a meio de uma ronda.
+- os pontos de quem acerta já vêm nas listas de jogadores (`lobby` e `state`) antes do fim da ronda, por isso a aplicação não mostra essas listas a meio de uma ronda. O que mostra são os pontos do próprio jogador num circuito concluído, quando o servidor lhos comunica (`circuit_score`).
 
 Quando o enunciado e o servidor não coincidem, a aplicação segue o servidor, e os modelos de dados aceitam as duas formas.
 
 ## Permissões
 
-A aplicação pede **uma única permissão**:
+A equipa declarou **uma única permissão**. No manifesto final (o que fica dentro do APK) aparece uma segunda, que não foi a equipa a escrever:
 
-| Permissão | Para quê |
-|---|---|
-| `android.permission.INTERNET` | Falar com o servidor do Quiz Arena, por HTTP e por WebSocket. |
+| Permissão | Quem a declara | Para quê |
+|---|---|---|
+| `android.permission.INTERNET` | A equipa, em `app/src/main/AndroidManifest.xml` | Falar com o servidor do Quiz Arena, por HTTP e por WebSocket. |
+| `pt.ipt.aperturequiz.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | A biblioteca `androidx.core`, em todas as aplicações que a incluem | Proteger os recetores internos da própria aplicação. Aparece duas vezes no manifesto final: é criada (`<permission>`) e usada (`<uses-permission>`) pela aplicação. Tem o nível `signature`: só uma aplicação com a mesma assinatura a pode obter. Não dá acesso a nada do telemóvel nem aparece ao utilizador. |
 
 Não pede câmara, microfone, contactos, localização nem armazenamento. O acelerómetro não precisa de permissão no Android; o manifesto só declara (`uses-feature`) que a aplicação precisa de um, por causa do Circuito de Energia.
 
-Dois pormenores para quem inspecionar o APK:
+Dois pormenores sobre a rede, para quem inspecionar o APK:
 
 - **Tráfego sem cifra só para o servidor.** O servidor do docente usa `http://` e `ws://`, que o Android bloqueia por omissão. A exceção está em `app/src/main/res/xml/network_security_config.xml` e vale apenas para o domínio do servidor; para qualquer outro destino o tráfego sem cifra continua proibido.
-- **Uma segunda linha de permissão que não é um pedido.** No manifesto final aparece `pt.ipt.aperturequiz.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Não foi a equipa que a escreveu nem dá acesso a nada do telemóvel: é uma permissão privada (nível `signature`, ou seja, só a própria aplicação a pode usar) que a biblioteca `androidx.core` declara em todas as aplicações que a incluem.
+- **Nas versões de desenvolvimento há mais uma exceção**, em `app/src/debug/res/xml/network_security_config.xml`: o próprio computador (`127.0.0.1` e `localhost`), para a aplicação poder falar com o servidor de ensaio. Não entra na versão final.
 
 ## Como compilar
 
@@ -98,15 +132,6 @@ Pela linha de comandos, com o JDK que vem no Android Studio:
 
 Os testes não precisam de telemóvel nem de rede: usam as mensagens reais do servidor guardadas em `docs/capturas/` e um servidor de ensaio que corre dentro do próprio teste.
 
-## Como a aplicação está organizada
-
-O jogo é uma **máquina de estados**: em cada momento a aplicação está num estado (ecrã inicial, a entrar, lobby, ronda, fim de ronda, pódio) e só muda de estado quando acontece alguma coisa (o jogador toca num botão, chega uma mensagem do servidor, acaba um prazo).
-
-- **`jogo/Redutor.kt`** tem as regras todas numa função que não faz mais nada: recebe o estado e o que aconteceu, devolve o estado seguinte e a lista do que há a fazer (enviar uma mensagem, abrir a ligação). Como não toca na rede nem no ecrã, testa-se sem telemóvel, repetindo as partidas reais gravadas em `docs/capturas/`.
-- **`jogo/MotorJogo.kt`** executa o que essa função manda: faz os pedidos HTTP, abre e fecha o WebSocket e trata dos temporizadores. Os acontecimentos entram numa fila e são tratados um de cada vez.
-- **`ui/`** desenha o estado. Não há navegação com histórico: o ecrã é uma função do estado do jogo.
-- **`jogo/circuito/`** trata do Circuito de Energia. O telemóvel faz de tabuleiro: deitado e direito, a esfera fica parada; inclinado, rola para o lado que desce. Só o acelerómetro a move, e do sensor só sai a posição da esfera: as leituras nunca são enviadas. A arena é um quadrado desenhado num `Canvas`: as coordenadas e os raios do servidor (de 0 a 1) multiplicam-se pelo lado desse quadrado, em píxeis (o `Canvas` é um pouco maior, para o que se desenha à volta dos alvos não ficar cortado junto às paredes).
-
 ## Como testar os casos de erro sem incomodar o servidor do docente
 
 `scripts/servidor_de_ensaio.py` imita o servidor no computador. Com o telemóvel ligado por USB:
@@ -120,10 +145,10 @@ adb reverse tcp:8080 tcp:8080
 ```
 
 ```bash
-adb shell am start -n pt.ipt.aperturequiz/.MainActivity --es servidor http://127.0.0.1:8080
+adb shell am start -S -n pt.ipt.aperturequiz/.MainActivity --es servidor http://127.0.0.1:8080
 ```
 
-O último comando só funciona nas versões de desenvolvimento da aplicação; a versão final só conhece o endereço do enunciado.
+O último comando só funciona nas versões de desenvolvimento da aplicação; a versão final só conhece o endereço do enunciado. O `-S` fecha a aplicação antes de a abrir: o endereço só é lido ao arrancar, e sem ele uma aplicação que já estivesse aberta continuava a falar com o servidor do docente.
 
 ## Estrutura do repositório
 
@@ -154,7 +179,7 @@ aperture-quiz/
 │   ├── direcao-artistica.md   direção visual e sonora
 │   └── ferramentas-ia.md  que ferramenta de IA faz o quê
 ├── historico-ia/          registo integral da utilização de IA
-└── scripts/               captura do protocolo e servidor de ensaio, bridges para outras IA,
+└── scripts/               captura do protocolo e servidor de ensaio, «bridges» (scripts que chamam outras ferramentas de IA),
                            commits da equipa, exportação das conversas, limpeza de termos
                            reservados e os testes destes scripts
 ```

@@ -23,3 +23,4 @@ Gerado automaticamente por `scripts/codex_bridge.sh` e `scripts/agy_bridge.sh`. 
 | 2026-12-09 17:32 | antigravity | escrever | `gemini-4-neon-high` | (no modelo) | e6-fundos | 140 s | ? | concluído | [antigravity/20261209-173244_escrever_e6-fundos](antigravity/20261209-173244_escrever_e6-fundos/) |
 | 2026-12-09 17:37 | codex | rever | `gpt-6.2-astra` | xhigh | rever-e6-direcao-artistica | 336 s | 108205 | concluído | [codex/20261209-173757_rever_rever-e6-direcao-artistica](codex/20261209-173757_rever_rever-e6-direcao-artistica/) |
 | 2026-12-09 18:06 | codex | rever | `gpt-6.2-astra` | xhigh | rever-e6-correcoes | 358 s | 104173 | concluído | [codex/20261209-180655_rever_rever-e6-correcoes](codex/20261209-180655_rever_rever-e6-correcoes/) |
+| 2026-12-09 20:20 | codex | rever | `gpt-6.2-astra` | high | rever-e9-documentos | 188 s | 89845 | concluído | [codex/20261209-202054_rever_rever-e9-documentos](codex/20261209-202054_rever_rever-e9-documentos/) |
