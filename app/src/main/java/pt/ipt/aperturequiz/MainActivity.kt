@@ -13,6 +13,7 @@ import pt.ipt.aperturequiz.jogo.circuito.AcelerometroDoTelemovel
 import pt.ipt.aperturequiz.rede.Servidor
 import pt.ipt.aperturequiz.ui.AppJogo
 import pt.ipt.aperturequiz.ui.JogoViewModel
+import pt.ipt.aperturequiz.ui.som.SomDoTelemovel
 import pt.ipt.aperturequiz.ui.tema.TemaApertureQuiz
 
 /**
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TemaApertureQuiz {
                 // O que o ViewModel guarda vem do contexto da aplicação, nunca deste ecrã: ele vive mais tempo.
-                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext), applicationContext.resources) } }))
+                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext), applicationContext.resources, SomDoTelemovel(applicationContext)) } }))
             }
         }
     }

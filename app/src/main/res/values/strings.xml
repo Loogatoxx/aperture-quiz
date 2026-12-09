@@ -32,6 +32,8 @@
     <string name="inicio_mostrar_codigo">Mostrar o código</string>
     <string name="inicio_criar">Criar sala e entrar</string>
     <string name="fechar_aviso">Fechar</string>
+    <string name="som_titulo">Som</string>
+    <string name="som_ajuda">Com o telemóvel em silêncio ou a vibrar, a aplicação não faz som.</string>
 
     <!-- Motivos para ter voltado ao ecrã inicial -->
     <string name="aviso_sala_inexistente">Sala inexistente. Confirma o código.</string>

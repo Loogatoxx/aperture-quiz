@@ -1,6 +1,7 @@
 package pt.ipt.aperturequiz.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -58,6 +59,7 @@ import pt.ipt.aperturequiz.ui.ecras.EcraRonda
 fun AppJogo(modelo: JogoViewModel) {
     val estado by modelo.estado.collectAsStateWithLifecycle()
     val niveis by modelo.niveis.collectAsStateWithLifecycle()
+    val somLigado by modelo.somLigado.collectAsStateWithLifecycle()
 
     // Avisos discretos (Snackbar): aparecem por cima do ecrã, sem o interromper nem fechar a ligação.
     val avisos = remember { SnackbarHostState() }
@@ -85,9 +87,12 @@ fun AppJogo(modelo: JogoViewModel) {
         if (estado is EstadoJogo.AEntrar) modelo.enviar(Evento.CancelarEntrada) else pedirSaida()
     }
 
-    // Com a aplicação fora de vista o circuito não lê o acelerómetro: um telemóvel no bolso não
-    // joga sozinho. A ligação ao servidor mantém-se.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { modelo.aplicacaoForaDeVista() }
+    // Com a aplicação fora de vista o circuito não lê o acelerómetro (um telemóvel no bolso não
+    // joga sozinho) e o som cala-se. A ligação ao servidor mantém-se. Não conta como «fora de vista»
+    // quando o Android só está a refazer o ecrã (ao mudar de tema, por exemplo): a música não tem
+    // de parar e recomeçar por causa disso.
+    val atividade = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (atividade?.isChangingConfigurations != true) modelo.aplicacaoForaDeVista() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { modelo.aplicacaoAVista() }
 
     // Dentro de uma sala o ecrã não se apaga sozinho: um telemóvel que adormece larga a rede.
@@ -121,6 +126,8 @@ fun AppJogo(modelo: JogoViewModel) {
                             formulario = modelo.formulario,
                             aviso = atual.aviso,
                             niveis = niveis,
+                            somLigado = somLigado,
+                            aoAlternarSom = modelo::alternarSom,
                             aoEscolherModo = modelo::escolherModo,
                             aoEscolherNivel = modelo::escolherNivel,
                             aoCarregarNiveis = modelo::carregarNiveis,

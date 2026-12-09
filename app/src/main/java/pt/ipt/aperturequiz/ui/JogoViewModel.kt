@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import okhttp3.HttpUrl
 import pt.ipt.aperturequiz.jogo.AvisoBreve
+import pt.ipt.aperturequiz.jogo.DiretorDeSom
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.MotorJogo
@@ -41,6 +42,8 @@ import pt.ipt.aperturequiz.rede.Resultado
 import pt.ipt.aperturequiz.rede.Servidor
 import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
 import pt.ipt.aperturequiz.ui.componentes.carregarPecasDoCircuito
+import pt.ipt.aperturequiz.ui.som.AcontecimentoDeSom
+import pt.ipt.aperturequiz.ui.som.SomDoTelemovel
 
 /**
  * O que o jogador escreveu e escolheu no ecrã inicial. Vive no ViewModel, para não se perder quando
@@ -111,7 +114,7 @@ val SoCodigoDeSala: InputTransformation = SoLetrasEAlgarismos.then(InputTransfor
  * por exemplo), por isso é aqui que vivem a ligação ao servidor e o estado da partida: se vivessem
  * no ecrã, cada recriação fechava a ligação, e quem perde a ligação perde os pontos.
  */
-class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos: Resources) : ViewModel() {
+class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos: Resources, private val som: SomDoTelemovel) : ViewModel() {
     private val cliente = Servidor.novoCliente()
     private val pedidos: PedidosQuiz = ApiQuiz(cliente, endereco)
 
@@ -151,11 +154,39 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** A aplicação deixou de estar à vista: o circuito para de ler o sensor (a ligação mantém-se). */
-    fun aplicacaoForaDeVista() = circuito.pausar()
+    // O som tem a sua própria fila, que é uma thread só para ele: as ordens chegam-lhe uma de cada
+    // vez e nunca ocupam a thread principal. Tudo o que mexe no diretor de som corre aqui.
+    private val filaDoSom = viewModelScope + som.fila
+    private val diretorDeSom = DiretorDeSom(saida = som, telemovelEmSilencio = som::telemovelEmSilencio)
+    private val somEstaLigado = MutableStateFlow<Boolean?>(null)
+
+    /**
+     * Se o jogador tem o som ligado (o interruptor do ecrã inicial). A escolha fica guardada no
+     * telemóvel; vale `null` no primeiro instante, enquanto ainda não foi lida.
+     */
+    val somLigado: StateFlow<Boolean?> = somEstaLigado.asStateFlow()
+
+    /** Liga o som se estava desligado, e desliga-o se estava ligado. */
+    fun alternarSom() {
+        val ligado = !(somEstaLigado.value ?: return)
+        somEstaLigado.value = ligado
+        filaDoSom.launch {
+            som.guardarEscolha(ligado)
+            diretorDeSom.ligar(ligado, confirmar = true)
+        }
+    }
+
+    /** A aplicação deixou de estar à vista: o circuito para de ler o sensor e o som cala-se (a ligação mantém-se). */
+    fun aplicacaoForaDeVista() {
+        circuito.pausar()
+        filaDoSom.launch { diretorDeSom.aVista(false) }
+    }
 
     /** A aplicação voltou a estar à vista. */
-    fun aplicacaoAVista() = circuito.retomar()
+    fun aplicacaoAVista() {
+        circuito.retomar()
+        filaDoSom.launch { diretorDeSom.aVista(true) }
+    }
 
     /** O estado do jogo: decide o ecrã que se vê. */
     val estado: StateFlow<EstadoJogo> = motor.estado
@@ -214,11 +245,33 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos
                 if (estado is EstadoJogo.NoLobby && estado.sala.sessao.criador) formulario.codigoDeCriacao.clearText()
             }
         }
+        // O som segue o jogo: a cada mudança de estado, o diretor decide o que há a tocar. Primeiro
+        // lê-se a escolha do jogador (está no disco: lê-se aqui, fora da thread principal).
+        filaDoSom.launch {
+            val ligado = som.lerEscolha()
+            somEstaLigado.value = ligado
+            diretorDeSom.ligar(ligado, confirmar = false)
+            motor.passagens.collect { diretorDeSom.passou(it.antes, it.depois) }
+        }
+        // E segue o telemóvel: modo silencioso, chamadas, outra aplicação a tocar.
+        filaDoSom.launch {
+            som.acontecimentos.collect { acontecimento ->
+                when (acontecimento) {
+                    AcontecimentoDeSom.MODO_DO_TELEMOVEL_MUDOU -> diretorDeSom.modoDoTelemovelMudou()
+                    AcontecimentoDeSom.SOM_TOMADO_POR_MOMENTOS -> diretorDeSom.somTomadoPorMomentos()
+                    AcontecimentoDeSom.SOM_DEVOLVIDO -> diretorDeSom.somDevolvido()
+                    AcontecimentoDeSom.SOM_PERDIDO -> diretorDeSom.somPerdido()
+                    AcontecimentoDeSom.MUSICA_FALHOU -> diretorDeSom.musicaFalhou()
+                }
+            }
+        }
     }
 
     override fun onCleared() {
-        // O ecrã foi fechado de vez: sai-se da sala com um fecho em regra e larga-se o sensor.
+        // O ecrã foi fechado de vez: sai-se da sala com um fecho em regra, larga-se o sensor e o som
+        // (o som liberta-se na fila dele, atrás do que lá estiver a meio).
         motor.encerrar()
         circuito.parar()
+        som.libertar()
     }
 }

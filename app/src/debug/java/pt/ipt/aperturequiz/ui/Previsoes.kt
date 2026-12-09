@@ -93,7 +93,7 @@ private fun Moldura(conteudo: @Composable () -> Unit) {
 
 @Composable
 private fun Inicial(formulario: FormularioDeEntrada, aviso: Aviso? = null, niveis: EstadoDosNiveis = EstadoDosNiveis.PorCarregar) {
-    EcraInicial(formulario, aviso, niveis, aoEscolherModo = {}, aoEscolherNivel = {}, aoCarregarNiveis = {}, aoEntrar = {}, aoCriar = {}, aoDispensarAviso = {})
+    EcraInicial(formulario, aviso, niveis, somLigado = true, aoAlternarSom = {}, aoEscolherModo = {}, aoEscolherNivel = {}, aoCarregarNiveis = {}, aoEntrar = {}, aoCriar = {}, aoDispensarAviso = {})
 }
 
 @PreviewLightDark

@@ -27,6 +27,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,9 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +61,7 @@ import pt.ipt.aperturequiz.ui.TAMANHO_MAXIMO_DO_CODIGO_DE_CRIACAO
 import pt.ipt.aperturequiz.ui.TAMANHO_MAXIMO_DO_NOME
 import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
 import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
+import pt.ipt.aperturequiz.ui.componentes.Icone
 import pt.ipt.aperturequiz.ui.componentes.Ilustracao
 import pt.ipt.aperturequiz.ui.textoDoAviso
 
@@ -70,6 +75,8 @@ fun EcraInicial(
     formulario: FormularioDeEntrada,
     aviso: Aviso?,
     niveis: EstadoDosNiveis,
+    somLigado: Boolean?,
+    aoAlternarSom: () -> Unit,
     aoEscolherModo: (ModoDeEntrada) -> Unit,
     aoEscolherNivel: (idDoNivel: String) -> Unit,
     aoCarregarNiveis: () -> Unit,
@@ -116,16 +123,51 @@ fun EcraInicial(
         }
 
         when (formulario.modo) {
-            ModoDeEntrada.COM_CODIGO -> {
-                EntrarComCodigo(formulario, aoEntrar)
-                // Por baixo do que interessa, onde sobra espaço: um observatório, a dar o tom.
-                Ilustracao(R.drawable.ilustracao_entrada, modifier = Modifier.padding(top = 24.dp), tamanho = 200.dp)
-            }
+            ModoDeEntrada.COM_CODIGO -> EntrarComCodigo(formulario, aoEntrar)
             ModoDeEntrada.CRIAR_SALA -> {
                 Text(stringResource(R.string.inicio_criar_explicacao), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 CriarSala(formulario, niveis, aoEscolherNivel, aoCarregarNiveis, aoCriar)
             }
         }
+
+        InterruptorDeSom(somLigado, aoAlternarSom)
+
+        // Por baixo do que interessa, onde sobra espaço: um observatório, a dar o tom.
+        if (formulario.modo == ModoDeEntrada.COM_CODIGO) Ilustracao(R.drawable.ilustracao_entrada, modifier = Modifier.padding(top = 8.dp), tamanho = 200.dp)
+    }
+}
+
+/**
+ * Liga ou desliga o som da aplicação (efeitos e música). A escolha fica guardada no telemóvel. Numa
+ * sala de aula com trinta telemóveis, o som tem de se poder desligar antes de entrar.
+ *
+ * `escolha` vale `null` no primeiro instante, enquanto a escolha guardada ainda não foi lida: o
+ * interruptor já ocupa o seu lugar (para o resto do ecrã não saltar quando ele aparece), mas ainda
+ * não se vê nem se pode tocar.
+ */
+@Composable
+private fun InterruptorDeSom(escolha: Boolean?, aoAlternar: () -> Unit) {
+    val jaSeSabe = escolha != null
+    val ligado = escolha ?: true
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ALTURA_DE_TOQUE)
+            .alpha(if (jaSeSabe) 1f else 0f)
+            .clip(MaterialTheme.shapes.medium)
+            // A linha inteira é o interruptor, com a explicação incluída: o leitor de ecrã lê tudo
+            // de uma vez («Som. Com o telemóvel em silêncio… Interruptor, ligado»).
+            .then(if (jaSeSabe) Modifier.toggleable(value = ligado, onValueChange = { aoAlternar() }, role = Role.Switch) else Modifier.clearAndSetSemantics { })
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icone(if (ligado) R.drawable.icone_som else R.drawable.icone_sem_som, cor = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.som_titulo), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.som_ajuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = ligado, onCheckedChange = null)
     }
 }
 

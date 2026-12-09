@@ -110,6 +110,7 @@ class MotorJogoTest {
         val circuito = CircuitoDeEnsaio()
         val ligacoes = mutableListOf<LigacaoDeEnsaio>()
         val avisos = mutableListOf<AvisoBreve>()
+        val passagens = mutableListOf<Passagem>()
         val motor = MotorJogo(
             ambito = ambito.backgroundScope,
             pedidos = pedidos,
@@ -120,6 +121,7 @@ class MotorJogoTest {
 
         init {
             ambito.backgroundScope.launch { motor.avisos.collect { avisos += it } }
+            ambito.backgroundScope.launch { motor.passagens.collect { passagens += it } }
         }
 
         val estado: EstadoJogo get() = motor.estado.value
@@ -184,6 +186,35 @@ class MotorJogoTest {
         // O prazo de entrada foi cancelado: passado muito tempo, continua no lobby.
         cena.passam(60_000)
         assertTrue(cena.estado is EstadoJogo.NoLobby)
+    }
+
+    @Test
+    fun `cada mudanca de estado e publicada uma vez, pela ordem, sem saltar nenhuma`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.chega(pergunta(0))
+        // Tocar numa opção e a confirmação do servidor entram na fila do motor de seguida, antes de
+        // ele tratar a primeira: quem só visse o estado final perdia o passo do meio.
+        cena.motor.enviar(Evento.EscolherOpcao("b"))
+        cena.motor.enviar(Evento.DaLigacao(EventoLigacao.Recebida(lerMensagem("""{"t":"answer_ack","d":{"round_idx":0}}"""))))
+        runCurrent()
+        cena.chega(fimDeRonda(0))
+
+        // Cada passagem começa onde a anterior acabou, desde o ecrã inicial até ao estado de agora.
+        assertEquals(EstadoJogo.Inicio(), cena.passagens.first().antes)
+        cena.passagens.zipWithNext { uma, seguinte -> assertEquals(uma.depois, seguinte.antes) }
+        assertEquals(cena.estado, cena.passagens.last().depois)
+        assertTrue("nenhuma passagem é de um estado para ele próprio", cena.passagens.none { it.antes == it.depois })
+
+        // E lá estão os dois passos da resposta, um a seguir ao outro.
+        val fases = cena.passagens.mapNotNull { ((it.depois as? EstadoJogo.EmRonda)?.ronda?.fase as? FaseDaRonda.RespostaEnviada)?.envio }
+        assertEquals(listOf(Envio.ENVIADA, Envio.ACEITE), fases)
+        assertTrue(cena.passagens.last().depois is EstadoJogo.FimDeRonda)
+
+        // Um evento que não muda nada não publica passagem nenhuma.
+        val quantas = cena.passagens.size
+        cena.dar(Evento.DispensarAviso)
+        assertEquals(quantas, cena.passagens.size)
     }
 
     @Test

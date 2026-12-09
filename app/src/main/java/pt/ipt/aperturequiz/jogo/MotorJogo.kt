@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,9 @@ interface Circuito {
 
     fun parar()
 }
+
+/** Uma mudança de estado do jogo: como estava e como ficou. */
+data class Passagem(val antes: EstadoJogo, val depois: EstadoJogo)
 
 /**
  * Põe o jogo a andar: recebe os eventos (do jogador, da rede, do relógio), pede a [reduzir] o estado
@@ -65,6 +69,15 @@ class MotorJogo(
 
     /** Os avisos discretos, um de cada vez, para quem os mostra (um único sítio). */
     val avisos: Flow<AvisoBreve> = filaDeAvisos.receiveAsFlow()
+
+    private val filaDePassagens = Channel<Passagem>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /**
+     * Cada mudança de estado, uma a uma e pela ordem, para quem precisa de saber o que mudou e não
+     * só como as coisas estão (o som, num único sítio). `estado` não serve para isso: quem o
+     * observa pode ver só o fim de duas mudanças muito seguidas.
+     */
+    val passagens: Flow<Passagem> = filaDePassagens.receiveAsFlow()
 
     // A ligação atual. Só a corrotina do motor a troca; `encerrar` pode tirá-la de outra thread.
     private val ligacao = AtomicReference<Ligacao?>(null)
@@ -116,8 +129,10 @@ class MotorJogo(
             is Entrada.DaLigacao -> if (entrada.numero == numeroDaLigacao) Evento.DaLigacao(entrada.evento) else return
             is Entrada.PrazoDeEntrada -> if (entrada.numero == numeroDaLigacao) Evento.PrazoDeEntradaEsgotado else return
         }
-        val transicao = reduzir(estadoAtual.value, evento, relogio())
+        val antes = estadoAtual.value
+        val transicao = reduzir(antes, evento, relogio())
         estadoAtual.value = transicao.estado
+        if (transicao.estado != antes) filaDePassagens.trySend(Passagem(antes, transicao.estado))
         transicao.efeitos.forEach(::executar)
     }
 
