@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Aperture Quiz</string>
+    <string name="provisorio_titulo">Aperture Quiz</string>
+    <string name="provisorio_texto">Aplicação em construção. O jogo chega nas próximas etapas.</string>
+    <string name="provisorio_versao">Versão %1$s</string>
+</resources>

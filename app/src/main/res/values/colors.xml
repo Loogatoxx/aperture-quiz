@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cor de fundo do ícone provisório. O ícone final é feito na etapa de direção artística. -->
+    <color name="icone_fundo">#12203A</color>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    O servidor do Quiz Arena só fala HTTP e WebSocket sem cifra. Por omissão, o Android recusa esse
+    tráfego; aqui é autorizado apenas para o domínio do servidor. Qualquer outro endereço continua
+    a exigir ligação cifrada.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">quiz-arena.pmonteiro.ovh</domain>
+    </domain-config>
+</network-security-config>
