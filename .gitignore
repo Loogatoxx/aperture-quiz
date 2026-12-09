@@ -1,0 +1,48 @@
+# Sistema operativo
+.DS_Store
+
+# Android / Gradle / Android Studio
+.gradle/
+.kotlin/
+.idea/
+*.iml
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.ap_
+*.dex
+
+# Segredos e binários compilados (nunca entram no repositório)
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+*.apk
+*.aab
+
+# Ficheiros próprios de cada máquina: tudo o que tem «.local.» no nome fica só aqui
+# (AMBIENTE.local.md, historico-ia/redigir.local.txt, .claude/settings.local.json)
+*.local.*
+.mcp.json
+
+# Registos de sessão em bruto: têm resultados de ferramentas e dados pessoais
+# (para o repositório vai a transcrição limpa, gerada por scripts/exportar_conversa.py)
+*.jsonl
+
+# Material que não é da equipa e que por isso não é distribuído
+# (enunciado do docente e imagens de referência retiradas de um vídeo)
+docs/enunciado/
+referencias/
+
+# Zona de trabalho das bridges: só o que é verificado passa para o projeto
+rascunhos/
+
+# Registos das bridges: chamadas ainda em curso (por limpar) e saída completa das ferramentas,
+# que inclui o conteúdo dos ficheiros lidos pelo modelo. O pedido e a resposta de cada chamada
+# ficam no repositório.
+historico-ia/bridges/.em-curso/
+historico-ia/bridges/**/execucao.log

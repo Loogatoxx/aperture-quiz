@@ -1,0 +1,83 @@
+# Aperture Quiz
+
+Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
+
+> **Estado em 9 de dezembro de 2026: preparação.** O repositório, o método de trabalho e as ferramentas estão prontos. A aplicação Android ainda não tem código. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado (num telemóvel real, sempre que houver comportamento da aplicação para testar).
+
+## Equipa
+
+| Nome | N.º de estudante | GitHub |
+|---|---|---|
+| Carlos Gameiro | 28504 | [Loogatoxx](https://github.com/Loogatoxx) |
+| Afonso Trindade | 28292 | [Afonso4538](https://github.com/Afonso4538) |
+
+TeSP em Tecnologias e Programação de Sistemas de Informação (TPSI), Instituto Politécnico de Tomar.
+
+## O que a aplicação tem de fazer
+
+1. **Entrar ou criar uma sala.** O jogador escreve o nome e o código de uma sala (5 caracteres), ou cria uma sala de teste a partir de um nível publicado.
+2. **Esperar no lobby.** Mostra o código da sala e a lista de jogadores em tempo real. Quem criou a sala pode começar o jogo.
+3. **Jogar rondas de dois tipos**, por qualquer ordem:
+   - **Escolha múltipla:** uma pergunta e várias opções; a resposta é enviada uma única vez.
+   - **Circuito de Energia:** uma esfera controlada pela inclinação do telemóvel (acelerómetro) tem de ativar vários nós pela ordem certa e parar na meta.
+4. **Ver os resultados.** Correção da ronda, classificação intermédia e pódio final.
+
+O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação recolhe o que o jogador faz, envia-o e mostra o que o servidor devolve.
+
+## Estado dos requisitos
+
+| Requisito do enunciado | Estado |
+|---|---|
+| Projeto 100 % Kotlin e Jetpack Compose, sem WebView | Por fazer |
+| Ligação HTTP e WebSocket ao servidor, fora da thread principal | Por fazer |
+| Entrar numa sala por código e criar sala de teste | Por fazer |
+| Lobby com lista de jogadores e arranque do jogo | Por fazer |
+| Ronda de escolha múltipla | Por fazer |
+| Ronda de Circuito de Energia com acelerómetro | Por fazer |
+| Ecrãs de espera, resultado da ronda e pódio | Por fazer |
+| Mensagens de erro em português e saída limpa | Por fazer |
+| Ecrã bloqueado na vertical, sem permissões intrusivas | Por fazer |
+| Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
+
+Esta tabela é a lista do que falta. Quando o projeto terminar, os requisitos que ficarem por concluir são listados aqui, como pede o enunciado.
+
+## Decisões técnicas já tomadas
+
+- **Linguagem e interface:** Kotlin e Jetpack Compose (a interface é descrita em código Kotlin, sem ficheiros XML de layout).
+- **`minSdk` 26 (Android 8.0).** O telemóvel mais antigo da equipa é um Pocophone F1, que saiu de fábrica com Android 8.1. O nível 26 cobre-o com margem; descer mais obrigaria a suportar versões que a equipa não tem como testar. O outro aparelho de teste é um Honor Magic8 Lite com Android 16.
+- **Rede:** OkHttp para HTTP e WebSocket; kotlinx.serialization para JSON, configurado para ignorar campos desconhecidos.
+- **Concorrência:** corrotinas e Flows do Kotlin, para a rede nunca bloquear a interface.
+- **Permissões previstas:** apenas `android.permission.INTERNET`, necessária para falar com o servidor. Como o servidor usa `http://` e `ws://`, o tráfego sem cifra vai ser autorizado só para o domínio do servidor e não para toda a aplicação. Câmara, microfone, contactos e armazenamento não são pedidos.
+
+A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md).
+
+## Como compilar
+
+A preencher quando o projeto Android existir. O objetivo é o do enunciado: clonar o repositório, abrir a pasta no Android Studio e executar, sem passos manuais nem dependências fora do Git.
+
+## Estrutura do repositório
+
+```
+aperture-quiz/
+├── README.md              este ficheiro
+├── CLAUDE.md              regras do projeto para o Claude Code
+├── AGENTS.md              regras do projeto para o Codex e o Antigravity
+├── docs/
+│   ├── decisoes.md        decisões tomadas e porquê
+│   ├── plano.md           etapas do trabalho e estado de cada uma
+│   ├── direcao-artistica.md   direção visual e sonora
+│   └── ferramentas-ia.md  que ferramenta de IA faz o quê
+├── historico-ia/          registo integral da utilização de IA
+└── scripts/               bridges para outras IA, commits da equipa, exportação das conversas,
+                           limpeza de termos reservados e os testes destes scripts
+```
+
+O projeto Android (Gradle) vai ficar na raiz do repositório, para abrir diretamente no Android Studio.
+
+## Registo de utilização de IA
+
+Este trabalho é feito com assistência de IA, de forma declarada. A pasta [`historico-ia/`](historico-ia/) guarda, para cada elemento do grupo, o histórico de prompts e um diário de bordo, e ainda a transcrição integral das conversas e o registo de cada pedido feito a outras ferramentas (Codex e Antigravity). O [`historico-ia/README.md`](historico-ia/README.md) explica como cada registo é produzido.
+
+## Direção visual e créditos
+
+A estética da aplicação é inspirada no ambiente de astronomia e fotografia do nível «Aperture», criado por chunlv1 no jogo Geometry Dash: cartas celestes, órbitas em traço fino e molduras de visor. É apenas inspiração. Todas as imagens, sons e músicas da aplicação vão ser originais, gerados para este projeto; nada é copiado do jogo. Detalhes em [`docs/direcao-artistica.md`](docs/direcao-artistica.md).
