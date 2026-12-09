@@ -450,3 +450,15 @@ Ao ler no enunciado o que se pede para o README, a linha do anexo com o código 
 
 **Objetivo:** Retomar as verificações que dependem do telemóvel: aspeto final, som, religação e casos de erro.
 
+### Prompt 7 — 22:29
+
+**Prompt:**
+
+> Já ativei
+
+**Resposta (resumo):** O Claude voltou a procurar o telemóvel e continuou a não o ver no `adb`. Foi ver o que o Honor está a mostrar ao Mac pela porta USB: só a transferência de ficheiros (duas interfaces, «MTP» e «Mass Storage»), sem a interface de depuração, e com o mesmo identificador de antes. Ou seja, o cabo está no modo de transferência de ficheiros, mas a depuração USB continua desligada no telemóvel (nos Honor desliga-se sozinha quando se tira o cabo, e ao ligá-la é preciso confirmar um aviso). Explicou ao Carlos como confirmar que a opção está mesmo ligada, pediu-lhe para tirar e voltar a pôr o cabo e deixou uma verificação a correr, para arrancar com os testes mal o telemóvel apareça. Avisou também que o disco voltou a descer abaixo do limite combinado (4,4 GB livres): a memória de troca do macOS cresceu de 11 para 15 GB em dez minutos.
+
+**Modificações:** Só este registo.
+
+**Objetivo:** Conseguir a ligação de depuração ao telemóvel, para fazer as verificações que dependem dele.
+
