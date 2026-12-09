@@ -49,7 +49,7 @@ Esta tabela é a lista do que falta. Quando o projeto terminar, os requisitos qu
 - **Concorrência:** corrotinas e Flows do Kotlin, para a rede nunca bloquear a interface.
 - **Versões:** as mesmas do Gradle, do plugin Android e do Kotlin usadas nos exercícios da disciplina, para o projeto abrir sem surpresas no Android Studio das aulas. Estão todas num só ficheiro, `gradle/libs.versions.toml`.
 
-A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md).
+A lista completa das decisões e do porquê de cada uma está em [`docs/decisoes.md`](docs/decisoes.md). O plano por etapas está em [`docs/plano.md`](docs/plano.md). O que está verificado para cada critério de avaliação, e como, está em [`docs/criterios.md`](docs/criterios.md).
 
 ## O servidor real
 
