@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Só nas versões de desenvolvimento (substitui o ficheiro com o mesmo nome em src/main).
+    Além do servidor do Quiz Arena, deixa falar sem cifra com o próprio telemóvel, que é onde
+    «adb reverse» faz aparecer o servidor de ensaio que corre no computador. A versão final só
+    autoriza o servidor do enunciado.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">quiz-arena.pmonteiro.ovh</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

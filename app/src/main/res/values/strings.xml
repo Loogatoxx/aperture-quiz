@@ -1,6 +1,141 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        Todos os textos da aplicação, em português de Portugal.
+
+        Os textos com quantidades têm duas versões escritas à mão («1 jogador», «%d jogadores») em
+        vez de <plurals>. Com <plurals>, quem escolhe entre singular e plural é a língua do
+        telemóvel: num aparelho em português do Brasil, zero conta como singular («0 segundo»).
+        Assim a frase sai igual em qualquer telemóvel. É por isso que três deles levam
+        tools:ignore="PluralsCandidate".
+    -->
     <string name="app_name">Aperture Quiz</string>
-    <string name="provisorio_titulo">Aperture Quiz</string>
-    <string name="provisorio_texto">Aplicação em construção. O jogo chega nas próximas etapas.</string>
-    <string name="provisorio_versao">Versão %1$s</string>
+
+    <!-- Ecrã inicial -->
+    <string name="inicio_nome">Nome</string>
+    <string name="inicio_nome_ajuda">É o nome que os outros jogadores vão ver.</string>
+    <string name="inicio_modo_entrar">Tenho um código</string>
+    <string name="inicio_modo_criar">Criar sala</string>
+    <string name="inicio_criar_explicacao">As salas criadas aqui são de teste.</string>
+    <string name="inicio_codigo">Código da sala</string>
+    <string name="inicio_codigo_ajuda">5 letras ou algarismos.</string>
+    <string name="inicio_entrar">Entrar na sala</string>
+    <string name="inicio_nivel">Nível</string>
+    <string name="inicio_niveis_a_carregar">A carregar os níveis…</string>
+    <string name="inicio_niveis_falhou">Não foi possível carregar os níveis.</string>
+    <string name="inicio_niveis_sem_ligacao">Sem ligação ao servidor. Confirma a Internet do telemóvel.</string>
+    <string name="inicio_niveis_vazio">O servidor não tem níveis publicados.</string>
+    <string name="inicio_tentar_de_novo">Tentar de novo</string>
+    <string name="inicio_nivel_uma_ronda">1 ronda</string>
+    <string name="inicio_nivel_rondas" tools:ignore="PluralsCandidate">%1$d rondas</string>
+    <string name="inicio_codigo_de_criacao">Código de criação</string>
+    <string name="inicio_codigo_de_criacao_ajuda">Só é preciso se o docente o tiver dado.</string>
+    <string name="inicio_mostrar_codigo">Mostrar o código</string>
+    <string name="inicio_criar">Criar sala e entrar</string>
+    <string name="fechar_aviso">Fechar</string>
+
+    <!-- Motivos para ter voltado ao ecrã inicial -->
+    <string name="aviso_sala_inexistente">Sala inexistente. Confirma o código.</string>
+    <string name="aviso_sala_cheia">Sala cheia. Já não cabe mais ninguém.</string>
+    <string name="aviso_sessao_expirada">Sessão expirada. A sala já não existe no servidor.</string>
+    <string name="aviso_codigo_de_criacao_invalido">Código de criação inválido</string>
+    <string name="aviso_nivel_indisponivel">Esse nível já não está disponível. Escolhe outro.</string>
+    <string name="aviso_sem_ligacao">Sem ligação ao servidor. Confirma a Internet do telemóvel e tenta de novo.</string>
+    <string name="aviso_sem_resposta">O servidor não respondeu a tempo. Tenta de novo.</string>
+    <string name="aviso_ligacao_perdida">A ligação à sala caiu e não foi possível voltar a entrar.</string>
+    <string name="aviso_entrada_recusada">O servidor recusou a entrada: %1$s</string>
+    <string name="aviso_erro_do_servidor">O servidor respondeu com um erro (%1$d). Tenta de novo daqui a pouco.</string>
+    <string name="aviso_erro_do_servidor_sem_codigo">O servidor deu uma resposta que não se percebe. Tenta de novo daqui a pouco.</string>
+
+    <!-- Avisos discretos -->
+    <string name="breve_erro_do_servidor">O servidor respondeu: %1$s</string>
+    <string name="breve_ronda_expirada">O tempo desta ronda já tinha acabado no servidor.</string>
+    <string name="breve_ja_respondida">O servidor já tinha uma resposta tua nesta ronda.</string>
+    <string name="breve_opcao_invalida">O servidor não reconheceu essa opção.</string>
+    <string name="breve_resposta_em_falta">A resposta chegou vazia ao servidor.</string>
+    <string name="breve_arranque_falhou">Não foi possível começar o jogo (erro %1$d).</string>
+    <string name="breve_arranque_sem_ligacao">Não foi possível começar o jogo. Tenta de novo.</string>
+    <string name="breve_pontos_perdidos">A ligação caiu e o servidor pôs a tua pontuação a zero.</string>
+
+    <!-- A entrar -->
+    <string name="entrar_a_criar">A criar a sala…</string>
+    <string name="entrar_a_verificar">A procurar a sala %1$s…</string>
+    <string name="entrar_a_ligar">A ligar à sala %1$s…</string>
+    <string name="entrar_a_espera">A entrar na sala %1$s…</string>
+    <string name="cancelar">Cancelar</string>
+
+    <!-- Lobby -->
+    <string name="lobby_sala">Sala</string>
+    <string name="lobby_codigo_descricao">Código da sala: %1$s</string>
+    <string name="lobby_partilhar">Diz este código a quem vai jogar.</string>
+    <string name="lobby_um_jogador">1 jogador</string>
+    <string name="lobby_jogadores" tools:ignore="PluralsCandidate">%1$d jogadores</string>
+    <string name="lobby_tu">%1$s (tu)</string>
+    <string name="lobby_comecar">Começar Jogo</string>
+    <string name="lobby_a_comecar">A começar…</string>
+    <string name="lobby_a_espera">À espera de que o jogo comece.</string>
+    <string name="sair_da_sala">Sair da sala</string>
+
+    <!-- Ligação -->
+    <string name="ligacao_a_religar">Ligação perdida. A tentar religar (%1$d de %2$d)…</string>
+    <string name="ligacao_a_recuperar">Sem ligação. A ver se o jogo já acabou…</string>
+
+    <!-- Ronda -->
+    <string name="ronda_n_de_m">Ronda %1$d de %2$d</string>
+    <string name="ronda_n">Ronda %1$d</string>
+    <string name="ronda_segundos">%1$d s</string>
+    <string name="ronda_tempo_descricao" tools:ignore="PluralsCandidate">Faltam %1$d segundos</string>
+    <string name="ronda_tempo_descricao_um">Falta 1 segundo</string>
+    <string name="ronda_resposta_enviada">Resposta enviada.</string>
+    <string name="ronda_resposta_aceite">Resposta recebida pelo servidor.</string>
+    <string name="ronda_resposta_recusada">O servidor não aceitou a resposta.</string>
+    <string name="ronda_a_espera_do_resultado">O resultado aparece quando o tempo acabar.</string>
+    <string name="ronda_tempo_esgotado">O tempo acabou. À espera do resultado…</string>
+    <string name="ronda_respostas">%1$d de %2$d já responderam.</string>
+    <string name="ronda_a_tua_resposta">a tua resposta</string>
+    <string name="ronda_nao_suportada">Tipo não suportado nesta versão</string>
+    <string name="ronda_nao_suportada_texto">Esta ronda fica de fora. O jogo continua quando o tempo acabar.</string>
+    <string name="ronda_circuito_titulo">Circuito de Energia</string>
+    <string name="ronda_circuito_por_fazer">Esta ronda joga-se inclinando o telemóvel. Ainda não está pronta nesta versão.</string>
+    <string name="sair_do_jogo">Sair do jogo</string>
+
+    <!-- Fim de ronda -->
+    <string name="fim_ronda_titulo">Fim da ronda %1$d</string>
+    <string name="fim_acertaste">Acertaste.</string>
+    <string name="fim_nao_acertaste">Não acertaste.</string>
+    <string name="fim_nao_respondeste">Não respondeste a tempo.</string>
+    <string name="fim_resposta_registada">Resposta registada.</string>
+    <string name="fim_resposta_recusada">O servidor não aceitou a tua resposta.</string>
+    <string name="fim_resposta_certa">Resposta certa: %1$s</string>
+    <string name="fim_a_tua_resposta">A tua resposta: %1$s</string>
+    <string name="fim_circuito_concluido">Circuito concluído.</string>
+    <string name="fim_circuito_pontos">O servidor deu-te %1$s pontos nesta ronda.</string>
+    <string name="fim_circuito_um_ponto">O servidor deu-te 1 ponto nesta ronda.</string>
+    <string name="fim_circuito_por_concluir">O tempo acabou: ativaste %1$d de %2$d nós.</string>
+    <string name="fim_entraste_a_meio">Entraste com esta ronda a meio.</string>
+    <string name="fim_ronda_de_fora">Esta ronda era de um tipo não suportado e ficou de fora.</string>
+    <string name="fim_proxima">A próxima ronda começa dentro de momentos.</string>
+    <string name="fim_ultima">A classificação final vem a seguir.</string>
+    <string name="classificacao">Classificação</string>
+    <string name="classificacao_lugar">%1$d.º</string>
+    <string name="classificacao_linha_descricao">%1$d.º lugar: %2$s, %3$s pontos</string>
+    <string name="classificacao_linha_descricao_um">%1$d.º lugar: %2$s, %3$s ponto</string>
+    <string name="classificacao_vazia">O servidor não enviou nenhuma pontuação.</string>
+
+    <!-- À espera de ronda -->
+    <string name="espera_titulo">O jogo já começou.</string>
+    <string name="espera_texto">Entras na próxima ronda.</string>
+
+    <!-- Pódio -->
+    <string name="podio_titulo">Classificação final</string>
+    <string name="podio_sessao_terminada">Esta sessão já terminou</string>
+    <string name="podio_sessao_terminada_texto">Não dá para entrar. Fica a classificação final da sala.</string>
+    <string name="podio_sessao_terminada_vazia">Não dá para entrar, e já não está ninguém na sala.</string>
+    <string name="podio_recuperada_texto">A ligação caiu antes do fim. Esta é a lista que o servidor ainda tinha: pode faltar quem já saiu.</string>
+    <string name="podio_voltar">Voltar ao início</string>
+
+    <!-- Confirmação de saída -->
+    <string name="saida_titulo">Sair do jogo?</string>
+    <string name="saida_texto">Se saíres agora perdes os pontos: o servidor trata quem volta a entrar como um jogador novo.</string>
+    <string name="saida_confirmar">Sair</string>
+    <string name="saida_ficar">Continuar a jogar</string>
 </resources>

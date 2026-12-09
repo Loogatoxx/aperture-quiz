@@ -1,0 +1,271 @@
+package pt.ipt.aperturequiz.ui.ecras
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import pt.ipt.aperturequiz.R
+import pt.ipt.aperturequiz.jogo.Aviso
+import pt.ipt.aperturequiz.modelo.Nivel
+import pt.ipt.aperturequiz.ui.EstadoDosNiveis
+import pt.ipt.aperturequiz.ui.JogoViewModel
+import pt.ipt.aperturequiz.ui.ModoDeEntrada
+import pt.ipt.aperturequiz.ui.SoCodigoDeSala
+import pt.ipt.aperturequiz.ui.TAMANHO_MAXIMO_DO_CODIGO_DE_CRIACAO
+import pt.ipt.aperturequiz.ui.TAMANHO_MAXIMO_DO_NOME
+import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
+import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
+import pt.ipt.aperturequiz.ui.textoDoAviso
+
+/**
+ * Ecrã inicial: o nome do jogador e, à escolha, o código de uma sala que já existe ou a criação de
+ * uma sala de teste a partir de um nível. Não há escolha de modo de jogo: as salas criadas aqui são
+ * sempre de teste, como diz o enunciado.
+ */
+@Composable
+fun EcraInicial(
+    modelo: JogoViewModel,
+    aviso: Aviso?,
+    niveis: EstadoDosNiveis,
+    aoDispensarAviso: () -> Unit,
+) {
+    ColunaDoEcra {
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+
+        if (aviso != null) CartaoDeAviso(textoDoAviso(aviso), aoDispensarAviso)
+
+        OutlinedTextField(
+            state = modelo.nome,
+            label = { Text(stringResource(R.string.inicio_nome)) },
+            supportingText = { Text(stringResource(R.string.inicio_nome_ajuda)) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            inputTransformation = InputTransformation.maxLength(TAMANHO_MAXIMO_DO_NOME),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            val modos = listOf(ModoDeEntrada.COM_CODIGO to R.string.inicio_modo_entrar, ModoDeEntrada.CRIAR_SALA to R.string.inicio_modo_criar)
+            modos.forEachIndexed { indice, (modo, texto) ->
+                SegmentedButton(
+                    selected = modelo.modo == modo,
+                    onClick = { modelo.escolherModo(modo) },
+                    shape = SegmentedButtonDefaults.itemShape(index = indice, count = modos.size),
+                    modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
+                ) {
+                    Text(stringResource(texto))
+                }
+            }
+        }
+
+        when (modelo.modo) {
+            ModoDeEntrada.COM_CODIGO -> EntrarComCodigo(modelo)
+            ModoDeEntrada.CRIAR_SALA -> {
+                Text(stringResource(R.string.inicio_criar_explicacao), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CriarSala(modelo, niveis)
+            }
+        }
+    }
+}
+
+/** O motivo por que se voltou a este ecrã, com um botão para o fechar. */
+@Composable
+private fun CartaoDeAviso(texto: String, aoFechar: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = texto,
+                style = MaterialTheme.typography.bodyLarge,
+                // Lido logo pelo leitor de ecrã: é a razão de se estar outra vez aqui.
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Assertive },
+            )
+            TextButton(onClick = aoFechar, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) { Text(stringResource(R.string.fechar_aviso)) }
+        }
+    }
+}
+
+@Composable
+private fun EntrarComCodigo(modelo: JogoViewModel) {
+    OutlinedTextField(
+        state = modelo.codigoDaSala,
+        label = { Text(stringResource(R.string.inicio_codigo)) },
+        supportingText = { Text(stringResource(R.string.inicio_codigo_ajuda)) },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        textStyle = MaterialTheme.typography.headlineSmall,
+        inputTransformation = SoCodigoDeSala,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Characters,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Go,
+        ),
+        // A tecla de ação do teclado faz o mesmo que o botão.
+        onKeyboardAction = { modelo.entrar() },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Button(
+        onClick = modelo::entrar,
+        enabled = modelo.podeEntrar,
+        modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE),
+    ) {
+        Text(stringResource(R.string.inicio_entrar))
+    }
+}
+
+@Composable
+private fun CriarSala(modelo: JogoViewModel, niveis: EstadoDosNiveis) {
+    Text(
+        text = stringResource(R.string.inicio_nivel),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() },
+    )
+    when (niveis) {
+        EstadoDosNiveis.PorCarregar, EstadoDosNiveis.ACarregar ->
+            Row(
+                // O leitor de ecrã lê a roda e o texto como uma coisa só.
+                modifier = Modifier.semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator()
+                Text(stringResource(R.string.inicio_niveis_a_carregar), style = MaterialTheme.typography.bodyLarge)
+            }
+        is EstadoDosNiveis.Falhou -> {
+            Text(
+                text = stringResource(if (niveis.semLigacao) R.string.inicio_niveis_sem_ligacao else R.string.inicio_niveis_falhou),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+            )
+            // Não se repete sozinho: só quando o jogador pede.
+            OutlinedButton(onClick = modelo::carregarNiveis, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
+                Text(stringResource(R.string.inicio_tentar_de_novo))
+            }
+        }
+        is EstadoDosNiveis.Carregados ->
+            if (niveis.niveis.isEmpty()) {
+                Text(stringResource(R.string.inicio_niveis_vazio), style = MaterialTheme.typography.bodyLarge)
+                OutlinedButton(onClick = modelo::carregarNiveis, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
+                    Text(stringResource(R.string.inicio_tentar_de_novo))
+                }
+            } else {
+                Column(modifier = Modifier.selectableGroup()) {
+                    niveis.niveis.forEach { nivel -> LinhaDeNivel(nivel, escolhido = nivel.id == modelo.idDoNivel, aoEscolher = { modelo.escolherNivel(nivel.id) }) }
+                }
+            }
+    }
+
+    // De propósito sem `rememberSaveable`: se o ecrã for recriado, o código volta a ficar escondido.
+    var codigoVisivel by remember { mutableStateOf(false) }
+    // Campo de palavra-passe: mostra pontos, não deixa copiar o texto e o leitor de ecrã não o lê.
+    // Escondido por omissão, porque é um código que não deve aparecer num ecrã projetado: nem a
+    // última letra escrita se vê, a não ser que o jogador peça para o mostrar.
+    OutlinedSecureTextField(
+        state = modelo.codigoDeCriacao,
+        label = { Text(stringResource(R.string.inicio_codigo_de_criacao)) },
+        supportingText = { Text(stringResource(R.string.inicio_codigo_de_criacao_ajuda)) },
+        inputTransformation = InputTransformation.maxLength(TAMANHO_MAXIMO_DO_CODIGO_DE_CRIACAO),
+        textObfuscationMode = if (codigoVisivel) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        // A tecla de ação do teclado faz o mesmo que o botão.
+        onKeyboardAction = { modelo.criar() },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ALTURA_DE_TOQUE)
+            // A linha inteira é o alvo de toque, não só o quadrado.
+            .toggleable(value = codigoVisivel, onValueChange = { codigoVisivel = it }, role = Role.Checkbox),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = codigoVisivel, onCheckedChange = null)
+        Text(stringResource(R.string.inicio_mostrar_codigo), style = MaterialTheme.typography.bodyLarge)
+    }
+    Button(
+        onClick = modelo::criar,
+        enabled = modelo.podeCriar,
+        modifier = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE),
+    ) {
+        Text(stringResource(R.string.inicio_criar))
+    }
+}
+
+@Composable
+private fun LinhaDeNivel(nivel: Nivel, escolhido: Boolean, aoEscolher: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ALTURA_DE_TOQUE)
+            // A linha inteira é o alvo de toque, não só o círculo.
+            .selectable(selected = escolhido, onClick = aoEscolher, role = Role.RadioButton),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = escolhido, onClick = null)
+        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+            // Nome e descrição vêm do servidor: texto simples.
+            Text(nivel.nome, style = MaterialTheme.typography.bodyLarge)
+            val pormenores = listOfNotNull(
+                nivel.rondas?.let { if (it == 1) stringResource(R.string.inicio_nivel_uma_ronda) else stringResource(R.string.inicio_nivel_rondas, it) },
+                nivel.descricao,
+            )
+            if (pormenores.isNotEmpty()) {
+                Text(pormenores.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}

@@ -1,0 +1,174 @@
+package pt.ipt.aperturequiz.ui
+
+import android.os.SystemClock
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.then
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
+import okhttp3.HttpUrl
+import pt.ipt.aperturequiz.jogo.AvisoBreve
+import pt.ipt.aperturequiz.jogo.EstadoJogo
+import pt.ipt.aperturequiz.jogo.Evento
+import pt.ipt.aperturequiz.jogo.MotorJogo
+import pt.ipt.aperturequiz.modelo.Nivel
+import pt.ipt.aperturequiz.rede.ApiQuiz
+import pt.ipt.aperturequiz.rede.FalhaHttp
+import pt.ipt.aperturequiz.rede.LigacaoJogo
+import pt.ipt.aperturequiz.rede.PedidosQuiz
+import pt.ipt.aperturequiz.rede.Resultado
+import pt.ipt.aperturequiz.rede.Servidor
+
+/** A lista de níveis para criar uma sala de teste, e em que ponto está o pedido dela. */
+sealed interface EstadoDosNiveis {
+    data object PorCarregar : EstadoDosNiveis
+    data object ACarregar : EstadoDosNiveis
+    data class Carregados(val niveis: List<Nivel>) : EstadoDosNiveis
+    data class Falhou(val semLigacao: Boolean) : EstadoDosNiveis
+}
+
+/** De que maneira o jogador quer entrar: numa sala que já existe, ou numa que cria agora. */
+enum class ModoDeEntrada { COM_CODIGO, CRIAR_SALA }
+
+/** Tamanho do código de uma sala. */
+const val TAMANHO_DO_CODIGO: Int = 5
+
+/** Tamanho máximo do nome, para caber nas listas sem partir a linha. */
+const val TAMANHO_MAXIMO_DO_NOME: Int = 24
+
+/** Tamanho máximo do código de criação: muito acima de qualquer código real, só para haver um limite. */
+const val TAMANHO_MAXIMO_DO_CODIGO_DE_CRIACAO: Int = 64
+
+/**
+ * Deixa passar só letras sem acentos e algarismos, e põe as letras em maiúsculas. Tudo o resto
+ * (espaços, hífenes) é tirado à medida que se escreve.
+ *
+ * É uma «transformação de entrada» do campo de texto, e não uma correção feita depois, porque só
+ * assim o teclado do telemóvel fica a par do que foi aceite; corrigir depois baralhava-o e
+ * perdiam-se letras. As trocas fazem-se carácter a carácter, do fim para o princípio, para o cursor
+ * ficar onde o jogador o tinha.
+ */
+private object SoLetrasEAlgarismos : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        for (posicao in length - 1 downTo 0) {
+            val escrito = charAt(posicao)
+            val maiuscula = escrito.uppercaseChar()
+            when {
+                maiuscula !in 'A'..'Z' && maiuscula !in '0'..'9' -> replace(posicao, posicao + 1, "")
+                maiuscula != escrito -> replace(posicao, posicao + 1, maiuscula.toString())
+            }
+        }
+    }
+}
+
+/**
+ * O que se pode escrever no campo do código da sala: letras e algarismos, em maiúsculas, até cinco.
+ * Com os cinco já escritos, o que se tente acrescentar é recusado (não empurra nada para fora).
+ */
+val SoCodigoDeSala: InputTransformation = SoLetrasEAlgarismos.then(InputTransformation.maxLength(TAMANHO_DO_CODIGO))
+
+/**
+ * Liga os ecrãs ao jogo. Um ViewModel sobrevive às recriações do ecrã (mudar para o tema escuro,
+ * por exemplo), por isso é aqui que vivem a ligação ao servidor e o estado da partida: se vivessem
+ * no ecrã, cada recriação fechava a ligação, e quem perde a ligação perde os pontos.
+ */
+class JogoViewModel(endereco: HttpUrl = Servidor.endereco) : ViewModel() {
+    private val cliente = Servidor.novoCliente()
+    private val pedidos: PedidosQuiz = ApiQuiz(cliente, endereco)
+
+    // O motor trabalha fora da thread principal; os ecrãs só leem o estado que ele publica.
+    private val motor = MotorJogo(
+        ambito = viewModelScope + Dispatchers.Default,
+        pedidos = pedidos,
+        abrirLigacao = { codigo -> LigacaoJogo(cliente, codigo, endereco) },
+        relogio = SystemClock::elapsedRealtime,
+    )
+
+    /** O estado do jogo: decide o ecrã que se vê. */
+    val estado: StateFlow<EstadoJogo> = motor.estado
+
+    /** Avisos discretos, para mostrar por cima do ecrã atual. */
+    val avisos: Flow<AvisoBreve> = motor.avisos
+
+    private val estadoDosNiveis = MutableStateFlow<EstadoDosNiveis>(EstadoDosNiveis.PorCarregar)
+    val niveis: StateFlow<EstadoDosNiveis> = estadoDosNiveis.asStateFlow()
+
+    // O que o jogador escreveu no ecrã inicial. Fica aqui para não se perder quando uma entrada
+    // falha e se volta a esse ecrã. O código de criação nunca é guardado fora da memória.
+    val nome = TextFieldState()
+    val codigoDaSala = TextFieldState()
+    val codigoDeCriacao = TextFieldState()
+    var modo by mutableStateOf(ModoDeEntrada.COM_CODIGO)
+        private set
+    var idDoNivel by mutableStateOf<String?>(null)
+        private set
+
+    fun escolherNivel(id: String) {
+        idDoNivel = id
+    }
+
+    fun escolherModo(novo: ModoDeEntrada) {
+        modo = novo
+        if (novo == ModoDeEntrada.CRIAR_SALA && estadoDosNiveis.value == EstadoDosNiveis.PorCarregar) carregarNiveis()
+    }
+
+    /** O nome não pode ser vazio nem ter só espaços (regra do enunciado). */
+    val podeEntrar: Boolean get() = nome.text.isNotBlank() && codigoDaSala.text.length == TAMANHO_DO_CODIGO
+    val podeCriar: Boolean get() = nome.text.isNotBlank() && idDoNivel != null
+
+    fun entrar() {
+        if (podeEntrar) motor.enviar(Evento.PedirEntrada(nome.text.toString(), codigoDaSala.text.toString()))
+    }
+
+    fun criar() {
+        val nivel = idDoNivel
+        if (podeCriar && nivel != null) motor.enviar(Evento.PedirCriacao(nome.text.toString(), nivel, codigoDeCriacao.text.toString()))
+    }
+
+    /** Pede a lista de níveis. Só se repete se o jogador carregar em «Tentar de novo». */
+    fun carregarNiveis() {
+        if (estadoDosNiveis.value == EstadoDosNiveis.ACarregar) return
+        estadoDosNiveis.value = EstadoDosNiveis.ACarregar
+        viewModelScope.launch {
+            estadoDosNiveis.value = when (val resultado = pedidos.niveis()) {
+                is Resultado.Sucesso -> {
+                    // Se o nível escolhido deixou de existir, a escolha deixa de valer.
+                    if (resultado.valor.none { it.id == idDoNivel }) idDoNivel = resultado.valor.singleOrNull()?.id
+                    EstadoDosNiveis.Carregados(resultado.valor)
+                }
+                is Resultado.Falha -> EstadoDosNiveis.Falhou(semLigacao = resultado.falha == FalhaHttp.SemLigacao)
+            }
+        }
+    }
+
+    /** Entrega ao jogo uma ação do jogador. */
+    fun enviar(evento: Evento) = motor.enviar(evento)
+
+    init {
+        // O código de criação é do docente: mal a sala criada fica pronta, sai do campo, para não
+        // ficar à mão de quem pegar no telemóvel a seguir.
+        viewModelScope.launch {
+            motor.estado.collect { estado ->
+                if (estado is EstadoJogo.NoLobby && estado.sala.sessao.criador) codigoDeCriacao.clearText()
+            }
+        }
+    }
+
+    override fun onCleared() {
+        // O ecrã foi fechado de vez: sai-se da sala com um fecho em regra.
+        motor.encerrar()
+    }
+}

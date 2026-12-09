@@ -1,23 +1,17 @@
 package pt.ipt.aperturequiz
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import pt.ipt.aperturequiz.rede.Servidor
+import pt.ipt.aperturequiz.ui.AppJogo
+import pt.ipt.aperturequiz.ui.JogoViewModel
 import pt.ipt.aperturequiz.ui.tema.TemaApertureQuiz
 
 /**
@@ -29,48 +23,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Desenha por baixo das barras do sistema; o Scaffold devolve as margens a respeitar.
         enableEdgeToEdge()
+        // Nada do que se escreve nesta aplicação é para os gestores de palavras-passe guardarem
+        // ou preencherem: nem o nome, nem os códigos.
+        window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        val endereco = enderecoDeEnsaio() ?: Servidor.endereco
         setContent {
             TemaApertureQuiz {
-                EcraProvisorio()
+                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco) } }))
             }
         }
     }
-}
 
-/** Ecrã da etapa E2: só confirma que a aplicação compila, instala e abre. */
-@Composable
-fun EcraProvisorio() {
-    Scaffold(modifier = Modifier.fillMaxSize()) { margens ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(margens)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.provisorio_titulo),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Text(
-                text = stringResource(R.string.provisorio_texto),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.provisorio_versao, BuildConfig.VERSION_NAME),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun EcraProvisorioPreview() {
-    TemaApertureQuiz {
-        EcraProvisorio()
-    }
+    /**
+     * Só nas versões de desenvolvimento: deixa apontar a aplicação para o servidor de ensaio que
+     * corre no computador (`scripts/servidor_de_ensaio.py`), para testar os casos de erro sem
+     * incomodar o servidor do docente. Lança-se com
+     * `adb shell am start -n pt.ipt.aperturequiz/.MainActivity --es servidor http://127.0.0.1:8080`.
+     * Na versão final este caminho não existe: o endereço é sempre o do enunciado.
+     */
+    private fun enderecoDeEnsaio() = if (BuildConfig.DEBUG) intent?.getStringExtra("servidor")?.toHttpUrlOrNull() else null
 }
