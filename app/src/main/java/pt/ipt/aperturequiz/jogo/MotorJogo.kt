@@ -6,7 +6,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -56,6 +59,9 @@ class MotorJogo(
         data class DaLigacao(val numero: Int, val evento: EventoLigacao) : Entrada
 
         data class PrazoDeEntrada(val numero: Int) : Entrada
+
+        /** A resposta à verificação da sala pedida por uma tentativa de religação, com o número da ligação em uso quando foi pedida. */
+        data class DaVerificacao(val numero: Int, val evento: Evento) : Entrada
     }
 
     private val fila = Channel<Entrada>(Channel.UNLIMITED)
@@ -70,14 +76,15 @@ class MotorJogo(
     /** Os avisos discretos, um de cada vez, para quem os mostra (um único sítio). */
     val avisos: Flow<AvisoBreve> = filaDeAvisos.receiveAsFlow()
 
-    private val filaDePassagens = Channel<Passagem>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val passagensPublicadas = MutableSharedFlow<Passagem>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /**
      * Cada mudança de estado, uma a uma e pela ordem, para quem precisa de saber o que mudou e não
-     * só como as coisas estão (o som, num único sítio). `estado` não serve para isso: quem o
-     * observa pode ver só o fim de duas mudanças muito seguidas.
+     * só como as coisas estão (o som; a limpeza do código de criação). `estado` não serve para
+     * isso: quem o observa pode ver só o fim de duas mudanças muito seguidas. Só recebe as mudanças
+     * quem já estiver à escuta quando elas acontecem.
      */
-    val passagens: Flow<Passagem> = filaDePassagens.receiveAsFlow()
+    val passagens: SharedFlow<Passagem> = passagensPublicadas.asSharedFlow()
 
     // A ligação atual. Só a corrotina do motor a troca; `encerrar` pode tirá-la de outra thread.
     private val ligacao = AtomicReference<Ligacao?>(null)
@@ -128,11 +135,13 @@ class MotorJogo(
             // O que vem de uma ligação que já foi trocada ou fechada não pode mexer no jogo.
             is Entrada.DaLigacao -> if (entrada.numero == numeroDaLigacao) Evento.DaLigacao(entrada.evento) else return
             is Entrada.PrazoDeEntrada -> if (entrada.numero == numeroDaLigacao) Evento.PrazoDeEntradaEsgotado else return
+            // Idem para a verificação da sala de uma tentativa de religação que já ficou para trás.
+            is Entrada.DaVerificacao -> if (entrada.numero == numeroDaLigacao) entrada.evento else return
         }
         val antes = estadoAtual.value
         val transicao = reduzir(antes, evento, relogio())
         estadoAtual.value = transicao.estado
-        if (transicao.estado != antes) filaDePassagens.trySend(Passagem(antes, transicao.estado))
+        if (transicao.estado != antes) passagensPublicadas.tryEmit(Passagem(antes, transicao.estado))
         transicao.efeitos.forEach(::executar)
     }
 
@@ -148,7 +157,19 @@ class MotorJogo(
     private fun executar(efeito: Efeito) {
         when (efeito) {
             is Efeito.CriarSala -> pedir { Evento.SalaCriada(pedidos.criarSala(efeito.idDoNivel, efeito.codigoDeCriacao)) }
-            is Efeito.VerificarSala -> pedir { Evento.SalaVerificada(efeito.codigo, pedidos.sala(efeito.codigo)) }
+            is Efeito.VerificarSala ->
+                if (efeito.tentativa == null) {
+                    pedir { Evento.SalaVerificada(efeito.codigo, pedidos.sala(efeito.codigo)) }
+                } else {
+                    // Pedida por uma tentativa de religação: a resposta só vale enquanto a tentativa
+                    // for a mesma. Se entretanto passar do prazo, ou a ligação for trocada, o número
+                    // muda e a resposta, quando chegar, é posta de parte (como o prazo de entrada).
+                    val numero = numeroDaLigacao
+                    pedidosEmCurso.removeAll { it.isCompleted }
+                    pedidosEmCurso += ambito.launch {
+                        fila.trySend(Entrada.DaVerificacao(numero, Evento.SalaVerificada(efeito.codigo, pedidos.sala(efeito.codigo), efeito.tentativa)))
+                    }
+                }
             is Efeito.Arrancar -> pedir { Evento.ArranqueRespondido(pedidos.arrancar(efeito.codigo)) }
             is Efeito.RecuperarClassificacao -> pedir { Evento.ClassificacaoRecuperada(pedidos.classificacaoFinal(efeito.codigo)) }
 

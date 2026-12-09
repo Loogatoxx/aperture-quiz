@@ -45,11 +45,14 @@
     <string name="aviso_sem_resposta">O servidor não respondeu a tempo. Tenta de novo.</string>
     <string name="aviso_ligacao_perdida">A ligação à sala caiu e não foi possível voltar a entrar.</string>
     <string name="aviso_entrada_recusada">O servidor recusou a entrada: %1$s</string>
+    <string name="aviso_entrada_recusada_sem_texto">O servidor recusou a entrada.</string>
+    <string name="aviso_aplicacao_reaberta">O Android fechou a aplicação enquanto estavas na sala. Podes voltar a entrar com o mesmo código, mas a pontuação recomeça do zero.</string>
     <string name="aviso_erro_do_servidor">O servidor respondeu com um erro (%1$d). Tenta de novo daqui a pouco.</string>
     <string name="aviso_erro_do_servidor_sem_codigo">O servidor deu uma resposta que não se percebe. Tenta de novo daqui a pouco.</string>
 
     <!-- Avisos discretos -->
     <string name="breve_erro_do_servidor">O servidor respondeu: %1$s</string>
+    <string name="breve_erro_do_servidor_sem_texto">O servidor recusou o último pedido.</string>
     <string name="breve_ronda_expirada">O tempo desta ronda já tinha acabado no servidor.</string>
     <string name="breve_ja_respondida">O servidor já tinha uma resposta tua nesta ronda.</string>
     <string name="breve_opcao_invalida">O servidor não reconheceu essa opção.</string>
@@ -121,6 +124,8 @@
     <string name="circuito_concluido_com_um_ponto">Circuito concluído. O servidor deu-te 1 ponto nesta ronda.</string>
     <string name="circuito_concluido_sem_ligacao">Chegaste à meta. O resultado segue quando a ligação voltar.</string>
     <string name="circuito_so_meta">Leva a esfera à meta e fica lá dentro.</string>
+    <string name="circuito_recusado">Chegaste à meta, mas a ronda já tinha fechado no servidor: o circuito não contou como concluído.</string>
+    <string name="lobby_marca_tu">(tu)</string>
     <string name="circuito_arena_concluida">Arena do circuito: circuito concluído.</string>
     <string name="circuito_sem_acelerometro">Este telemóvel não tem acelerómetro: não dá para jogar o circuito.</string>
     <string name="circuito_arena_descricao">Arena do circuito: %1$d de %2$d nós ativos.</string>
@@ -166,4 +171,7 @@
     <string name="saida_texto">Se saíres agora perdes os pontos: o servidor trata quem volta a entrar como um jogador novo.</string>
     <string name="saida_confirmar">Sair</string>
     <string name="saida_ficar">Continuar a jogar</string>
+    <string name="saida_do_lobby_titulo">Sair da sala que criaste?</string>
+    <string name="saida_do_lobby_texto">Sem ti, ninguém consegue começar o jogo: quem volta a entrar com o código entra como um jogador qualquer.</string>
+    <string name="saida_do_lobby_ficar">Ficar na sala</string>
 </resources>

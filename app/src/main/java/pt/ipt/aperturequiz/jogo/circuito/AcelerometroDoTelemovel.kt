@@ -5,8 +5,11 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.HandlerThread
+import android.view.Display
+import android.view.Surface
 
 /**
  * O acelerómetro verdadeiro do telemóvel. Só está ligado enquanto se joga um circuito: fora disso
@@ -15,6 +18,9 @@ import android.os.HandlerThread
 class AcelerometroDoTelemovel(contexto: Context) : FonteDeInclinacao, SensorEventListener {
     private val sensores = contexto.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val acelerometro: Sensor? = sensores.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+
+    /** O ecrã do telemóvel, para saber se está rodado em relação à posição natural do aparelho. */
+    private val ecra: Display? = (contexto.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.getDisplay(Display.DEFAULT_DISPLAY)
 
     // Escrito por quem liga e desliga, lido pela thread do sensor: `@Volatile` garante que uma vê o que a outra escreveu.
     @Volatile
@@ -47,8 +53,10 @@ class AcelerometroDoTelemovel(contexto: Context) : FonteDeInclinacao, SensorEven
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        // values[0] e values[1] são a aceleração nos eixos x e y do telemóvel, em m/s².
-        aoLer?.invoke(event.values[0], event.values[1])
+        // values[0] e values[1] são a aceleração nos eixos x e y do telemóvel, em m/s². Quem as
+        // recebe quer-nas nos eixos do ecrã, que só diferem se o ecrã estiver rodado.
+        val receber = aoLer ?: return
+        comOsEixosDoEcra(event.values[0], event.values[1], ecra?.rotation ?: Surface.ROTATION_0, receber)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit

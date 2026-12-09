@@ -18,14 +18,13 @@ interface FonteDeInclinacao {
  * Guarda a inclinação mais recente, já nos eixos do ecrã e sem o tremor das leituras.
  *
  * O telemóvel faz de tabuleiro: deitado e direito, a esfera fica parada; inclinado, a esfera rola
- * para o lado que desce. O ecrã está bloqueado na vertical, por isso os eixos do sensor são sempre
- * os do ecrã:
- *  - `x` do sensor é positivo quando o lado esquerdo desce: a esfera vai para a esquerda (−x do ecrã);
- *  - `y` do sensor é positivo quando o fundo do telemóvel desce: a esfera vai para baixo (+y do ecrã).
+ * para o lado que desce. As leituras chegam aqui já nos eixos do ecrã:
+ *  - `x` é positivo quando o lado esquerdo do ecrã desce: a esfera vai para a esquerda (−x do ecrã);
+ *  - `y` é positivo quando o fundo do ecrã desce: a esfera vai para baixo (+y do ecrã).
  *
- * Isto vale para telemóveis, cuja posição natural é a vertical. Num tablet cuja posição natural
- * seja a horizontal, os eixos do sensor vêm rodados em relação a um ecrã bloqueado na vertical; a
- * aplicação é para telemóveis e não trata esse caso.
+ * O ecrã está bloqueado na vertical e, num telemóvel, os eixos do sensor coincidem com os do ecrã.
+ * Quem entrega as leituras (`AcelerometroDoTelemovel`) passa-as primeiro por `comOsEixosDoEcra`,
+ * para o caso de algum aparelho mostrar a aplicação rodada.
  *
  * As leituras chegam numa thread e a simulação lê-as noutra, por isso os métodos são sincronizados.
  * Nada disto sai do telemóvel: ao servidor só vai a posição da esfera.
@@ -81,3 +80,22 @@ const val VALIDADE_DA_LEITURA_MS: Long = 300
 
 /** Constante de tempo da suavização das leituras, em milissegundos. */
 const val SUAVIZACAO_DA_LEITURA_MS: Double = 60.0
+
+/**
+ * Passa uma leitura do acelerómetro dos eixos do telemóvel para os eixos do ecrã.
+ *
+ * O sensor mede sempre em relação à posição natural do telemóvel (de pé). A aplicação está
+ * bloqueada na vertical, e aí as duas coisas coincidem; mas em alguns aparelhos (tablets, ecrãs
+ * dobráveis) o Android pode mostrá-la rodada na mesma, e sem esta conta a esfera fugia para o lado
+ * errado. `quartosDeVolta` é quanto o ecrã está rodado, em quartos de volta (os valores de
+ * `Surface.ROTATION_0` a `ROTATION_270`: 0, 1, 2 e 3).
+ */
+inline fun comOsEixosDoEcra(x: Float, y: Float, quartosDeVolta: Int, usar: (x: Float, y: Float) -> Unit) {
+    when (quartosDeVolta) {
+        1 -> usar(-y, x)
+        2 -> usar(-x, -y)
+        3 -> usar(y, -x)
+        else -> usar(x, y)
+    }
+}
+

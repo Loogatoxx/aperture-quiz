@@ -7,10 +7,12 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.input.then
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -25,11 +27,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import okhttp3.HttpUrl
+import pt.ipt.aperturequiz.jogo.Aviso
 import pt.ipt.aperturequiz.jogo.AvisoBreve
 import pt.ipt.aperturequiz.jogo.DiretorDeSom
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.MotorJogo
+import pt.ipt.aperturequiz.jogo.aMeioDoJogo
+import pt.ipt.aperturequiz.jogo.salaAtual
 import pt.ipt.aperturequiz.jogo.circuito.FonteDeInclinacao
 import pt.ipt.aperturequiz.jogo.circuito.QuadroDoCircuito
 import pt.ipt.aperturequiz.jogo.circuito.SimuladorDoCircuito
@@ -71,6 +76,11 @@ sealed interface EstadoDosNiveis {
 
 /** De que maneira o jogador quer entrar: numa sala que já existe, ou numa que cria agora. */
 enum class ModoDeEntrada { COM_CODIGO, CRIAR_SALA }
+
+/** Os nomes com que se guarda o que sobrevive ao fecho da aplicação pelo Android. */
+private const val CHAVE_NOME = "nome"
+private const val CHAVE_CODIGO = "codigo"
+private const val CHAVE_NA_SALA = "naSala"
 
 /** Tamanho do código de uma sala. */
 const val TAMANHO_DO_CODIGO: Int = 5
@@ -114,7 +124,22 @@ val SoCodigoDeSala: InputTransformation = SoLetrasEAlgarismos.then(InputTransfor
  * por exemplo), por isso é aqui que vivem a ligação ao servidor e o estado da partida: se vivessem
  * no ecrã, cada recriação fechava a ligação, e quem perde a ligação perde os pontos.
  */
-class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos: Resources, private val som: SomDoTelemovel) : ViewModel() {
+class JogoViewModel(
+    endereco: HttpUrl,
+    acelerometro: FonteDeInclinacao,
+    recursos: Resources,
+    private val som: SomDoTelemovel,
+    /**
+     * O pouco que o Android guarda se fechar a aplicação para libertar memória (acontece nos
+     * telemóveis com menos memória, quando se atende uma chamada a meio do jogo): o nome, o código
+     * da sala e se o jogador lá estava dentro. O código de criação nunca é guardado.
+     */
+    private val guardado: SavedStateHandle,
+) : ViewModel() {
+    // Se a aplicação foi fechada pelo Android com o jogador numa sala, volta a abrir no início, com
+    // o nome e o código já escritos e a explicação do que aconteceu.
+    private val foiFechadaNaSala = guardado.get<Boolean>(CHAVE_NA_SALA) == true
+
     private val cliente = Servidor.novoCliente()
     private val pedidos: PedidosQuiz = ApiQuiz(cliente, endereco)
 
@@ -136,6 +161,7 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos
         abrirLigacao = { codigo -> LigacaoJogo(cliente, codigo, endereco) },
         relogio = SystemClock::elapsedRealtime,
         circuito = circuito,
+        estadoInicial = EstadoJogo.Inicio(if (foiFechadaNaSala) Aviso.AplicacaoReaberta else null),
     )
 
     /** O circuito em curso, quadro a quadro, para a arena o desenhar. */
@@ -198,7 +224,10 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos
     val niveis: StateFlow<EstadoDosNiveis> = estadoDosNiveis.asStateFlow()
 
     /** O que o jogador escreveu no ecrã inicial. */
-    val formulario = FormularioDeEntrada()
+    val formulario = FormularioDeEntrada().apply {
+        guardado.get<String>(CHAVE_NOME)?.let { nome.setTextAndPlaceCursorAtEnd(it) }
+        guardado.get<String>(CHAVE_CODIGO)?.let { codigoDaSala.setTextAndPlaceCursorAtEnd(it) }
+    }
 
     fun escolherNivel(id: String) {
         formulario.idDoNivel = id
@@ -238,11 +267,29 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos
     fun enviar(evento: Evento) = motor.enviar(evento)
 
     init {
-        // O código de criação é do docente: mal a sala criada fica pronta, sai do campo, para não
-        // ficar à mão de quem pegar no telemóvel a seguir.
+        // O código de criação é do docente: mal o servidor cria a sala, sai do campo, para não ficar
+        // à mão de quem pegar no telemóvel a seguir (mesmo que a entrada na sala falhe logo depois).
+        // Segue-se mudança a mudança, e não pelo estado: o passo «sala criada» pode durar um instante.
+        viewModelScope.launch {
+            motor.passagens.collect { passagem ->
+                val estado = passagem.depois
+                val salaJaCriada = (estado is EstadoJogo.AEntrar && estado.criador && estado.codigo != null) || estado.salaAtual?.sessao?.criador == true
+                if (salaJaCriada) formulario.codigoDeCriacao.clearText()
+            }
+        }
         viewModelScope.launch {
             motor.estado.collect { estado ->
-                if (estado is EstadoJogo.NoLobby && estado.sala.sessao.criador) formulario.codigoDeCriacao.clearText()
+                // O que fica guardado para o caso de o Android fechar a aplicação. Só conta como
+                // «estava numa sala» antes de o jogo acabar: no pódio já não há nada a retomar.
+                val sessao = estado.salaAtual?.sessao
+                if (sessao != null) {
+                    guardado[CHAVE_NOME] = sessao.nome
+                    guardado[CHAVE_CODIGO] = sessao.codigo
+                }
+                guardado[CHAVE_NA_SALA] = estado is EstadoJogo.NoLobby || estado.aMeioDoJogo
+
+                // O nível escolhido deixou de existir: vai-se buscar a lista outra vez.
+                if (estado is EstadoJogo.Inicio && estado.aviso == Aviso.NivelIndisponivel) carregarNiveis()
             }
         }
         // O som segue o jogo: a cada mudança de estado, o diretor decide o que há a tocar. Primeiro
@@ -273,5 +320,10 @@ class JogoViewModel(endereco: HttpUrl, acelerometro: FonteDeInclinacao, recursos
         motor.encerrar()
         circuito.parar()
         som.libertar()
+        // E larga-se a rede: as threads e as ligações paradas do cliente HTTP não ficam à espera de
+        // prazo nenhum. (O fecho da ligação à sala, pedido acima, ainda segue.)
+        // (Fechar ligações é trabalho de rede: faz-se nas threads do cliente, não na principal.)
+        runCatching { cliente.dispatcher.executorService.execute { cliente.connectionPool.evictAll() } }
+        cliente.dispatcher.executorService.shutdown()
     }
 }

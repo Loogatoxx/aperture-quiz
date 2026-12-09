@@ -85,13 +85,16 @@ sealed interface FaseDaRonda {
     /**
      * Chegou à meta. `enviada` diz se o resultado já seguiu para o servidor (não segue enquanto a
      * ligação estiver caída); `confirmada` passa a `true` quando o servidor responde com
-     * `circuit_score`; `reenviada` diz se o resultado já voltou a seguir depois de uma quebra.
+     * `circuit_score`; `reenviada` diz se o resultado já voltou a seguir depois de uma quebra;
+     * `recusada` passa a `true` se o servidor disser que já não o aceita (a ronda tinha fechado do
+     * lado dele): nesse caso o circuito não conta como concluído.
      */
     data class CircuitoConcluido(
         val conclusao: Conclusao,
         val enviada: Boolean = true,
         val confirmada: Boolean = false,
         val reenviada: Boolean = false,
+        val recusada: Boolean = false,
     ) : FaseDaRonda
 
     /** O tempo local acabou sem resposta: a interação fica bloqueada até chegar `round_end`. */
@@ -172,6 +175,9 @@ sealed interface Aviso {
 
     /** O servidor recusou a entrada com este texto (em inglês, tal como veio). */
     data class EntradaRecusada(val textoDoServidor: String) : Aviso
+
+    /** O Android fechou a aplicação com o jogador dentro de uma sala, e ela voltou a abrir no início. */
+    data object AplicacaoReaberta : Aviso
 
     /** O servidor respondeu com um erro que não é nenhum dos anteriores. */
     data class ErroDoServidor(val estadoHttp: Int?) : Aviso

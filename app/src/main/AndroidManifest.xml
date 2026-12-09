@@ -26,7 +26,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ApertureQuiz">
         <!--
-            O enunciado pede a aplicação bloqueada na vertical.
+            O enunciado pede a aplicação bloqueada na vertical. resizeableActivity="false" completa o
+            bloqueio: sem ele, pôr a aplicação em ecrã dividido deixava-a rodar na mesma. (As
+            ferramentas do Android desaconselham as duas coisas em geral; aqui são um requisito.)
             launchMode="singleTask": nunca há duas cópias deste ecrã. Voltar à aplicação pelo ícone,
             a meio de um jogo, mostra o jogo em curso em vez de abrir um ecrã inicial novo por cima
             dele (o que deixaria o jogador a pensar que tinha saído da sala).
@@ -35,9 +37,10 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:resizeableActivity="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            tools:ignore="DiscouragedApi,LockedOrientationActivity,NonResizeableActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

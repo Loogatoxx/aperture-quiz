@@ -33,8 +33,11 @@ sealed interface Evento {
 
     data class SalaCriada(val resultado: Resultado<String>) : Evento
 
-    /** Resposta à verificação da sala com este código (pedida antes de abrir a ligação). */
-    data class SalaVerificada(val codigo: String, val resultado: Resultado<InfoSala>) : Evento
+    /**
+     * Resposta à verificação da sala com este código (pedida antes de abrir a ligação). `tentativa`
+     * é o número da tentativa de religação que a pediu, ou `null` se foi pedida ao entrar.
+     */
+    data class SalaVerificada(val codigo: String, val resultado: Resultado<InfoSala>, val tentativa: Int? = null) : Evento
 
     data class ArranqueRespondido(val resultado: Resultado<Unit>) : Evento
 
@@ -76,7 +79,8 @@ sealed interface Evento {
 sealed interface Efeito {
     data class CriarSala(val idDoNivel: String, val codigoDeCriacao: String?) : Efeito
 
-    data class VerificarSala(val codigo: String) : Efeito
+    /** Ver por HTTP como está a sala. `tentativa` volta na resposta: serve para pôr de parte a de uma tentativa de religação antiga. */
+    data class VerificarSala(val codigo: String, val tentativa: Int? = null) : Efeito
 
     /** Abrir uma ligação WebSocket nova à sala; a anterior, se existir, é largada. */
     data class AbrirLigacao(val codigo: String) : Efeito

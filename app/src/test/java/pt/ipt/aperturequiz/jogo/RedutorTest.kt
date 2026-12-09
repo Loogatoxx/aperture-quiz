@@ -647,7 +647,12 @@ class RedutorTest {
         )
         for (tentativa in 1 until MAXIMO_DE_RELIGACOES) {
             assertEquals(Religacao(tentativa), banco.estado.salaAtual!!.religacao)
-            assertEquals(listOf(Efeito.AbrirLigacao("ABC12"), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)), banco.dar(Evento.HoraDeReligar(tentativa)))
+            // Primeiro vê-se a sala por HTTP; se lá estiver, abre-se a ligação. Cada passo tem o seu prazo.
+            assertEquals(listOf(Efeito.VerificarSala("ABC12", tentativa), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)), banco.dar(Evento.HoraDeReligar(tentativa)))
+            assertEquals(
+                listOf(Efeito.AbrirLigacao("ABC12"), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)),
+                banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.A_JOGAR)), tentativa)),
+            )
             assertEquals(
                 listOf(Efeito.LargarLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.AgendarReligacao(tentativa + 1, esperaAntesDeReligar(tentativa + 1))),
                 banco.daLigacao(EventoLigacao.Falhou(null)),
@@ -655,8 +660,9 @@ class RedutorTest {
         }
         // A quinta tentativa também falha: acabaram-se. A meio do jogo, vê-se por HTTP se ele acabou.
         banco.dar(Evento.HoraDeReligar(MAXIMO_DE_RELIGACOES))
+        banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.A_JOGAR)), MAXIMO_DE_RELIGACOES))
         assertEquals(
-            listOf(Efeito.LargarLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.RecuperarClassificacao("ABC12")),
+            listOf(Efeito.LargarLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.PararCircuito, Efeito.RecuperarClassificacao("ABC12")),
             banco.daLigacao(EventoLigacao.Falhou(null)),
         )
         assertEquals(Religacao(MAXIMO_DE_RELIGACOES, aRecuperarClassificacao = true), banco.estado.salaAtual!!.religacao)
@@ -666,7 +672,10 @@ class RedutorTest {
         assertEquals(emptyList<Efeito>(), banco.dar(Evento.PrazoDeEntradaEsgotado))
         assertEquals(emptyList<Efeito>(), banco.daLigacao(EventoLigacao.Falhou(null)))
         assertEquals(emptyList<Efeito>(), banco.daLigacao(EventoLigacao.Aberta))
-        assertTrue(banco.efeitos.count { it is Efeito.AbrirLigacao } == MAXIMO_DE_RELIGACOES)
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.A_JOGAR)), MAXIMO_DE_RELIGACOES)))
+        // Ao todo: cinco verificações e cinco ligações, nem mais uma.
+        assertEquals(MAXIMO_DE_RELIGACOES, banco.efeitos.count { it is Efeito.VerificarSala })
+        assertEquals(MAXIMO_DE_RELIGACOES, banco.efeitos.count { it is Efeito.AbrirLigacao })
     }
 
     @Test
@@ -1208,15 +1217,205 @@ class RedutorTest {
         assertEquals(EstadoJogo.Inicio(), banco.estado)
     }
 
+    // ------------------------------------------------------------------ ver a sala antes de religar
+
+    /** Uma pergunta a decorrer, com a ligação caída e a primeira tentativa de religar a começar. */
+    private fun aVerASala(): Banco = naPergunta().also {
+        it.daLigacao(EventoLigacao.Falhou(null), 5_000)
+        it.dar(Evento.HoraDeReligar(1), 6_000)
+    }
+
+    @Test
+    fun `se o jogo acabou enquanto nao havia ligacao nao se volta a entrar - pede-se a classificacao final`() {
+        val banco = aVerASala()
+        val efeitos = banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.TERMINADA, "Ana" to 30.0, "Rui" to 10.0)), 1), 6_200)
+        // Nem ligação nova nem `join`: o servidor punha este jogador outra vez na sala, com zero pontos.
+        assertEquals(listOf(Efeito.CancelarPrazoDeEntrada, Efeito.PararCircuito, Efeito.RecuperarClassificacao("ABC12")), efeitos)
+        assertTrue(banco.efeitos.none { it is Efeito.AbrirLigacao })
+        assertEquals(Religacao(1, aRecuperarClassificacao = true), banco.estado.salaAtual!!.religacao)
+
+        // A classificação chega pelo pedido próprio (o que tenta `/results` e recorre à sala).
+        banco.dar(Evento.ClassificacaoRecuperada(sucesso(sala(FaseSala.TERMINADA, "Rui" to 10.0, "Ana" to 30.0))), 6_500)
+        val podio = banco.estadoComo<EstadoJogo.Podio>()
+        assertEquals(OrigemDoPodio.RECUPERADA, podio.origem)
+        assertEquals(listOf(Pontuacao("Ana", 30.0), Pontuacao("Rui", 10.0)), podio.classificacao)
+        assertTrue("nunca se enviou join", banco.enviadas.none { "join" in it })
+    }
+
+    @Test
+    fun `se a sala deixou de existir ao religar a sessao expirou`() {
+        val banco = aVerASala()
+        val efeitos = banco.dar(Evento.SalaVerificada("ABC12", recusa(404), 1))
+        assertEquals(EstadoJogo.Inicio(Aviso.SessaoExpirada), banco.estado)
+        assertEquals(listOf(Efeito.PararCircuito, Efeito.CancelarPendentes, Efeito.LargarLigacao), efeitos)
+    }
+
+    @Test
+    fun `se nao se conseguir ver a sala a tentativa conta como falhada`() {
+        for (falha in listOf<Resultado<Nothing>>(Resultado.Falha(FalhaHttp.SemLigacao), recusa(500))) {
+            val banco = aVerASala()
+            assertEquals(
+                listOf(Efeito.LargarLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.AgendarReligacao(2, 2_000)),
+                banco.dar(Evento.SalaVerificada("ABC12", falha, 1)),
+            )
+            assertEquals(Religacao(2), banco.estado.salaAtual!!.religacao)
+        }
+        // E o prazo vale também para este passo: sem resposta nenhuma, passa-se à tentativa seguinte.
+        val semResposta = aVerASala()
+        semResposta.dar(Evento.PrazoDeEntradaEsgotado)
+        assertEquals(Religacao(2), semResposta.estado.salaAtual!!.religacao)
+    }
+
+    @Test
+    fun `a resposta a verificacao de uma tentativa que ja passou e posta de parte`() {
+        val banco = aVerASala()
+        // A primeira tentativa ficou sem resposta até ao prazo; a segunda ainda não começou.
+        banco.dar(Evento.PrazoDeEntradaEsgotado)
+        val terminada = sucesso(sala(FaseSala.TERMINADA, "Ana" to 30.0))
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.SalaVerificada("ABC12", terminada, 1)))
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.SalaVerificada("ABC12", Resultado.Falha(FalhaHttp.SemLigacao), 1)))
+        assertEquals(Religacao(2), banco.estado.salaAtual!!.religacao)
+        // Uma verificação sem número de tentativa (a da entrada na sala) também não conta aqui.
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.SalaVerificada("ABC12", terminada)))
+        // Com a ligação boa, uma resposta atrasada não mexe em nada.
+        val ligado = naPergunta()
+        assertEquals(emptyList<Efeito>(), ligado.dar(Evento.SalaVerificada("ABC12", terminada, 1)))
+        assertTrue(ligado.estado is EstadoJogo.EmRonda)
+    }
+
+    @Test
+    fun `no lobby tambem se ve a sala antes de religar`() {
+        val banco = noLobby().also { it.daLigacao(EventoLigacao.Falhou(null)) }
+        assertEquals(listOf(Efeito.VerificarSala("ABC12", 1), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)), banco.dar(Evento.HoraDeReligar(1)))
+        assertEquals(
+            listOf(Efeito.AbrirLigacao("ABC12"), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)),
+            banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.LOBBY)), 1)),
+        )
+    }
+
+    @Test
+    fun `no lobby, se o jogo comecou enquanto a ligacao esteve caida espera-se pela ronda seguinte`() {
+        val banco = noLobby().also { it.daLigacao(EventoLigacao.Falhou(null)) }
+        banco.dar(Evento.HoraDeReligar(1))
+        banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.A_JOGAR)), 1))
+        assertEquals(listOf(Efeito.Enviar(MensagensCliente.join("Ana"))), banco.daLigacao(EventoLigacao.Aberta))
+        banco.receber(state("active", 1, "Rui" to 10, "Ana" to 0))
+        val espera = banco.estadoComo<EstadoJogo.AEsperaDeRonda>()
+        assertEquals(1, espera.rondaEmCurso)
+        assertNull(espera.sala.religacao)
+    }
+
+    @Test
+    fun `no lobby, se o jogo ja acabou enquanto a ligacao esteve caida mostra-se a classificacao sem voltar a entrar`() {
+        val banco = noLobby().also { it.daLigacao(EventoLigacao.Falhou(null)) }
+        banco.dar(Evento.HoraDeReligar(1))
+        val efeitos = banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.TERMINADA, "Rui" to 20.0)), 1))
+        assertEquals(listOf(Efeito.CancelarPrazoDeEntrada, Efeito.PararCircuito, Efeito.RecuperarClassificacao("ABC12")), efeitos)
+        banco.dar(Evento.ClassificacaoRecuperada(sucesso(sala(FaseSala.TERMINADA, "Rui" to 20.0))))
+        assertEquals(listOf(Pontuacao("Rui", 20.0)), banco.estadoComo<EstadoJogo.Podio>().classificacao)
+        assertTrue(banco.enviadas.none { "join" in it })
+    }
+
+    // ------------------------------------------------------------------ o servidor recusa o resultado do circuito
+
+    @Test
+    fun `se os pontos do circuito chegarem depois de um erro o circuito conta como concluido`() {
+        // O erro era a resposta a uma posição enviada mesmo no fim, e não ao resultado: o servidor
+        // aceitou o resultado e dá os pontos. Os pontos é que mandam.
+        val banco = circuitoPorConfirmar()
+        banco.receber(erro("round expired"), 60_950)
+        banco.receber("""{"t":"circuit_score","d":{"round_idx":0,"points":200}}""", 60_980)
+        val fase = banco.ronda().fase as FaseDaRonda.CircuitoConcluido
+        assertTrue(fase.confirmada)
+        assertFalse(fase.recusada)
+        banco.receber(fimDeCircuito(0, "Ana" to 200), 61_200)
+        val desfecho = banco.estadoComo<EstadoJogo.FimDeRonda>().resultado.desfecho as Desfecho.Circuito
+        assertTrue(desfecho.concluido)
+        assertEquals(200.0, desfecho.pontos!!, 0.0)
+
+        // E se os pontos só chegarem depois de a ronda fechar, o resultado também fica certo.
+        val tarde = circuitoPorConfirmar()
+        tarde.receber(erro("round expired"), 60_950)
+        tarde.receber(fimDeCircuito(0, "Ana" to 200), 61_200)
+        assertFalse((tarde.estadoComo<EstadoJogo.FimDeRonda>().resultado.desfecho as Desfecho.Circuito).concluido)
+        tarde.receber("""{"t":"circuit_score","d":{"round_idx":0,"points":200}}""", 61_250)
+        val depois = tarde.estadoComo<EstadoJogo.FimDeRonda>().resultado.desfecho as Desfecho.Circuito
+        assertTrue(depois.concluido)
+        assertEquals(200.0, depois.pontos!!, 0.0)
+    }
+
+    /** Um circuito concluído mesmo no fim do tempo, com o resultado enviado e ainda sem resposta. */
+    private fun circuitoPorConfirmar(): Banco = noCircuito().also {
+        it.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 60_900, tsMs = 1L), 60_900)
+    }
+
+    @Test
+    fun `se o servidor disser que a ronda ja fechou o circuito nao conta como concluido`() {
+        val banco = circuitoPorConfirmar()
+        assertTrue((banco.ronda().fase as FaseDaRonda.CircuitoConcluido).enviada)
+        val efeitos = banco.receber(erro("round expired"), 61_050)
+        assertEquals(listOf(Efeito.Avisar(AvisoBreve.ErroDoServidor("round expired"))), efeitos)
+        assertTrue((banco.ronda().fase as FaseDaRonda.CircuitoConcluido).recusada)
+
+        // No fim da ronda, o resultado não diz «concluído»: os pontos são os que o servidor der.
+        banco.receber(fimDeCircuito(0, "Ana" to 20), 61_200)
+        val desfecho = banco.estadoComo<EstadoJogo.FimDeRonda>().resultado.desfecho as Desfecho.Circuito
+        assertFalse(desfecho.concluido)
+        assertEquals(2, desfecho.nosAtivados)
+    }
+
+    @Test
+    fun `um resultado recusado nao volta a seguir depois de uma quebra de ligacao`() {
+        val banco = circuitoPorConfirmar()
+        banco.receber(erro("round expired"), 60_950)
+        val enviadasAntes = banco.enviadas.size
+        banco.daLigacao(EventoLigacao.Falhou(null), 60_960)
+        banco.dar(Evento.HoraDeReligar(1), 60_970)
+        banco.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.A_JOGAR)), 1), 60_975)
+        banco.daLigacao(EventoLigacao.Aberta, 60_980)
+        banco.receber(state("active", 0, "Ana" to 0), 60_990)
+        // Só seguiu o `join` da reentrada: nem `progress` final nem `circuit_result`.
+        assertEquals(listOf(MensagensCliente.join("Ana")), banco.enviadas.drop(enviadasAntes))
+    }
+
+    @Test
+    fun `se o servidor ja tinha o resultado do circuito fica dado como entregue, sem alarme`() {
+        val banco = circuitoPorConfirmar()
+        assertEquals(emptyList<Efeito>(), banco.receber(erro("already answered"), 60_950))
+        val fase = banco.ronda().fase as FaseDaRonda.CircuitoConcluido
+        assertTrue(fase.confirmada)
+        assertFalse(fase.recusada)
+        // E um erro que não tem a ver com o resultado é só um aviso: o circuito continua concluído.
+        val outro = circuitoPorConfirmar()
+        assertEquals(listOf(Efeito.Avisar(AvisoBreve.ErroDoServidor("qualquer coisa"))), outro.receber(erro("qualquer coisa"), 60_950))
+        assertFalse((outro.ronda().fase as FaseDaRonda.CircuitoConcluido).recusada)
+    }
+
+    @Test
+    fun `depois de se desistir de religar o circuito para e ja nao se conclui`() {
+        val banco = noCircuito()
+        assertTrue(Efeito.PararCircuito in banco.esgotarReligacoes())
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.MetaConcluida(0, listOf("e1", "e2"), 0.5, 0.8, instanteMs = 30_000, tsMs = 1L), 30_000))
+        assertEquals(FaseDaRonda.AJogar, banco.ronda().fase)
+    }
+
     @Test
     fun `sair a meio do jogo ou do lobby fecha a ligacao e arruma tudo`() {
         for (banco in listOf(noLobby(), naPergunta(), noCircuito(), naPergunta().also { it.receber(fimDeRonda(0, "Ana" to 0)) })) {
             assertEquals(listOf(Efeito.PararCircuito, Efeito.CancelarPendentes, Efeito.FecharLigacao), banco.dar(Evento.Sair))
             assertEquals(EstadoJogo.Inicio(), banco.estado)
         }
-        // Com a ligação caída já não há a quem enviar o fecho.
+        // A meio de uma religação é igual: o fecho em regra vai para a ligação nova, se já ia a meio de
+        // abrir; se não há ligação nenhuma, não faz nada.
         val semLigacao = naPergunta().also { it.daLigacao(EventoLigacao.Falhou(null)) }
-        assertEquals(listOf(Efeito.PararCircuito, Efeito.CancelarPendentes, Efeito.LargarLigacao), semLigacao.dar(Evento.Sair))
+        assertEquals(listOf(Efeito.PararCircuito, Efeito.CancelarPendentes, Efeito.FecharLigacao), semLigacao.dar(Evento.Sair))
+        val aReentrar = naPergunta().also {
+            it.daLigacao(EventoLigacao.Falhou(null))
+            it.dar(Evento.HoraDeReligar(1))
+            it.dar(Evento.SalaVerificada("ABC12", sucesso(sala(FaseSala.A_JOGAR)), 1))
+            it.daLigacao(EventoLigacao.Aberta)
+        }
+        assertEquals(listOf(Efeito.PararCircuito, Efeito.CancelarPendentes, Efeito.FecharLigacao), aReentrar.dar(Evento.Sair))
     }
 
     @Test

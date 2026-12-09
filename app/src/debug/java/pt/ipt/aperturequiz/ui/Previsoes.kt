@@ -1,10 +1,12 @@
 package pt.ipt.aperturequiz.ui
 
+import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.coroutines.flow.MutableStateFlow
 import pt.ipt.aperturequiz.jogo.Aviso
@@ -85,6 +87,11 @@ private fun ronda(desafio: Desafio, fase: FaseDaRonda = FaseDaRonda.AJogar, nosA
     val agora = SystemClock.elapsedRealtime()
     return RondaEmCurso(indice = 1, total = 3, desafio = desafio, inicioMs = agora - 6_000, prazoMs = agora + 14_000, fase = fase, respostas = Respostas(2, 4), nosAtivados = nosAtivados, pontosDoCircuito = pontos)
 }
+
+/** Para ver um ecrã com a letra do telemóvel no tamanho máximo (o dobro), nos dois temas. */
+@Preview(name = "letra grande, claro", fontScale = 2f)
+@Preview(name = "letra grande, escuro", fontScale = 2f, uiMode = Configuration.UI_MODE_NIGHT_YES)
+private annotation class LetraGrande
 
 @Composable
 private fun Moldura(conteudo: @Composable () -> Unit) {
@@ -221,3 +228,30 @@ private fun PodioFinal() = Moldura {
 private fun SessaoJaTerminada() = Moldura {
     EcraPodio(EstadoJogo.Podio(classificacao, OrigemDoPodio.SALA_JA_TERMINADA, "Ana", sala = null), aoSair = {})
 }
+
+// ---- Os mesmos ecrãs com a letra do telemóvel no tamanho máximo: nada pode ficar cortado.
+
+@LetraGrande
+@Composable
+private fun InicioComAvisoEmLetraGrande() = Moldura {
+    Inicial(
+        formulario = FormularioDeEntrada().apply {
+            nome.setTextAndPlaceCursorAtEnd("Um nome mesmo muito comprido")
+            codigoDaSala.setTextAndPlaceCursorAtEnd("KB7R7")
+        },
+        aviso = Aviso.AplicacaoReaberta,
+    )
+}
+
+@LetraGrande
+@Composable
+private fun LobbyEmLetraGrande() = Moldura {
+    EcraLobby(EstadoJogo.NoLobby(sala.copy(sessao = sessao.copy(nome = "Um nome mesmo muito comprido"))), aoComecar = {}, aoSair = {})
+}
+
+@LetraGrande
+@Composable
+private fun PodioEmLetraGrande() = Moldura {
+    EcraPodio(EstadoJogo.Podio(classificacao, OrigemDoPodio.FIM_DO_JOGO, "Um nome mesmo muito comprido", sala), aoSair = {})
+}
+

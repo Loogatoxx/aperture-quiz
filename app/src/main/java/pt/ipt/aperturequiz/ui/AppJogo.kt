@@ -34,7 +34,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import pt.ipt.aperturequiz.R
+import pt.ipt.aperturequiz.jogo.AvisoBreve
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.aMeioDoJogo
@@ -47,6 +50,9 @@ import pt.ipt.aperturequiz.ui.ecras.EcraInicial
 import pt.ipt.aperturequiz.ui.ecras.EcraLobby
 import pt.ipt.aperturequiz.ui.ecras.EcraPodio
 import pt.ipt.aperturequiz.ui.ecras.EcraRonda
+
+/** Porque é que sair pede confirmação: a pergunta só vale enquanto esse motivo se mantiver. */
+private enum class MotivoDaConfirmacao { LOBBY_DE_QUEM_CRIOU, A_MEIO_DO_JOGO }
 
 /**
  * A aplicação inteira: mostra o ecrã que corresponde ao estado do jogo e trata do que é comum a
@@ -69,18 +75,42 @@ fun AppJogo(modelo: JogoViewModel) {
         // Só com a aplicação à vista: um aviso que chegue com ela em segundo plano espera na fila,
         // em vez de aparecer e desaparecer sem ninguém o ver.
         cicloDeVida.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            modelo.avisos.collect { aviso -> avisos.showSnackbar(textoDoAvisoBreve(contexto, aviso)) }
+            var aVista: Job? = null
+            var avisoAVista: AvisoBreve? = null
+            modelo.avisos.collect { aviso ->
+                // Uma rajada de erros do servidor (acontece com a rede fraca) não fica a desfilar
+                // pelo ecrã durante a ronda seguinte: um aviso igual ao que ainda está à vista não
+                // volta a aparecer, e um erro do servidor dá logo o lugar ao aviso seguinte. Os
+                // outros avisos (a perda de pontos, por exemplo) ficam à vista o seu tempo todo.
+                if (aVista?.isActive == true) {
+                    if (aviso == avisoAVista) return@collect
+                    if (avisoAVista is AvisoBreve.ErroDoServidor) aVista?.cancel() else aVista?.join()
+                }
+                avisoAVista = aviso
+                aVista = launch { avisos.showSnackbar(textoDoAvisoBreve(contexto, aviso)) }
+            }
         }
     }
 
-    // Sair a meio de um jogo é perder os pontos, por isso pede confirmação. O pedido só vale
-    // enquanto o jogo decorre: se entretanto acabar, a pergunta desaparece.
-    var saidaPedida by rememberSaveable { mutableStateOf(false) }
-    val aConfirmarSaida = saidaPedida && estado.aMeioDoJogo
-    LaunchedEffect(estado.aMeioDoJogo) {
-        if (!estado.aMeioDoJogo) saidaPedida = false
+    // Sair a meio de um jogo é perder os pontos, por isso pede confirmação. E quem criou a sala
+    // também confirma antes de sair do lobby: sem ele, ninguém consegue começar o jogo (quem volta
+    // a entrar com o código entra como um jogador qualquer). O pedido só vale enquanto a situação
+    // se mantiver: se entretanto mudar, a pergunta desaparece.
+    val lobbyDeQuemCriou = (estado as? EstadoJogo.NoLobby)?.sala?.sessao?.criador == true
+    // A pergunta fica associada à situação em que foi feita: se o jogo começar com a pergunta do
+    // lobby aberta, ela fecha-se, em vez de ficar por cima da ronda com o texto trocado.
+    val motivoAgora = when {
+        estado.aMeioDoJogo -> MotivoDaConfirmacao.A_MEIO_DO_JOGO
+        lobbyDeQuemCriou -> MotivoDaConfirmacao.LOBBY_DE_QUEM_CRIOU
+        else -> null
     }
-    val pedirSaida = { if (estado.aMeioDoJogo) saidaPedida = true else modelo.enviar(Evento.Sair) }
+    var saidaPedida by rememberSaveable { mutableStateOf<MotivoDaConfirmacao?>(null) }
+    val aConfirmarSaida = saidaPedida != null && saidaPedida == motivoAgora
+    LaunchedEffect(motivoAgora) {
+        if (saidaPedida != motivoAgora) saidaPedida = null
+    }
+    val pedirSaida = { if (motivoAgora != null) saidaPedida = motivoAgora else modelo.enviar(Evento.Sair) }
+    val pedidaNoLobby = saidaPedida == MotivoDaConfirmacao.LOBBY_DE_QUEM_CRIOU
 
     // O botão de voltar do telemóvel nunca fecha a ligação sem querer.
     BackHandler(enabled = estado !is EstadoJogo.Inicio) {
@@ -156,13 +186,13 @@ fun AppJogo(modelo: JogoViewModel) {
 
     if (aConfirmarSaida) {
         AlertDialog(
-            onDismissRequest = { saidaPedida = false },
-            title = { Text(stringResource(R.string.saida_titulo)) },
-            text = { Text(stringResource(R.string.saida_texto)) },
+            onDismissRequest = { saidaPedida = null },
+            title = { Text(stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_titulo else R.string.saida_titulo)) },
+            text = { Text(stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_texto else R.string.saida_texto)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        saidaPedida = false
+                        saidaPedida = null
                         modelo.enviar(Evento.Sair)
                     },
                     modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
@@ -171,7 +201,9 @@ fun AppJogo(modelo: JogoViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { saidaPedida = false }, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) { Text(stringResource(R.string.saida_ficar)) }
+                TextButton(onClick = { saidaPedida = null }, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
+                    Text(stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_ficar else R.string.saida_ficar))
+                }
             },
         )
     }

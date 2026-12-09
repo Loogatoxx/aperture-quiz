@@ -87,7 +87,9 @@ fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<Q
 
     val total = desafio.nos.size
     val fase = ronda.fase
-    val concluido = fase is FaseDaRonda.CircuitoConcluido
+    // Chegar à meta só conta como concluir se o servidor não recusou o resultado (ronda já fechada).
+    val recusado = fase is FaseDaRonda.CircuitoConcluido && fase.recusada
+    val concluido = fase is FaseDaRonda.CircuitoConcluido && !recusado
     // A arena é um desenho: quem usa leitor de ecrã ouve, em vez dela, para que lado inclinar o
     // telemóvel. Só enquanto se joga.
     val dica = if (fase == FaseDaRonda.AJogar) dicaDoCircuito(desafio, ronda.indice, quadros) else null
@@ -99,6 +101,7 @@ fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<Q
 
     val pontos = ronda.pontosDoCircuito
     val situacao = when {
+        recusado -> stringResource(R.string.circuito_recusado)
         fase is FaseDaRonda.CircuitoConcluido && !fase.enviada -> stringResource(R.string.circuito_concluido_sem_ligacao)
         concluido && pontos == 1.0 -> stringResource(R.string.circuito_concluido_com_um_ponto)
         concluido && pontos != null -> stringResource(R.string.circuito_concluido_com_pontos, pontos.comoPontos())

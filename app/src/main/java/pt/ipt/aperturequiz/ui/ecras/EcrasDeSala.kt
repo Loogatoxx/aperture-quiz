@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -79,9 +80,11 @@ private fun CodigoDaSala(codigo: String) {
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             letterSpacing = 4.sp,
-            // Sempre numa linha, mesmo com a letra do telemóvel no tamanho máximo.
+            // Sempre numa linha e sempre inteiro: se não couber (letra do telemóvel no tamanho
+            // máximo, ecrã estreito), a letra encolhe até caber, em vez de se cortar o último carácter.
             maxLines = 1,
             softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = MaterialTheme.typography.displaySmall.fontSize, stepSize = 2.sp),
             // O leitor de ecrã soletra o código em vez de tentar lê-lo como uma palavra.
             modifier = Modifier.semantics { contentDescription = descricao },
         )
@@ -101,15 +104,23 @@ private fun Jogadores(nomes: List<String>, meuNome: String) {
             // O servidor só envia nomes: se houver dois jogadores com o mesmo, não há como saber
             // qual deles é este, e os dois ficam assinalados (como na classificação).
             val sou = nome == meuNome
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // O leitor de ecrã lê a linha de uma vez («Ana (tu)»).
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.semantics(mergeDescendants = true) { },
+            ) {
                 Icone(R.drawable.icone_jogador, cor = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Um nome comprido encurta-se com reticências; a marca «(tu)» fica sempre inteira.
                 Text(
-                    text = if (sou) stringResource(R.string.lobby_tu, nome) else nome,
+                    text = nome,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (sou) FontWeight.Bold else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                if (sou) Text(stringResource(R.string.lobby_marca_tu), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -131,7 +142,8 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
             }
         }
         Text(stringResource(R.string.lobby_partilhar), style = MaterialTheme.typography.bodyLarge)
-        Jogadores(sala.jogadores, sala.sessao.nome)
+        // O botão de começar fica antes da lista de jogadores: com uma turma inteira na sala, a
+        // lista é comprida e empurrava-o para fora do ecrã.
         if (sala.sessao.criador) {
             Button(
                 shape = MaterialTheme.shapes.medium,
@@ -144,6 +156,7 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
         } else {
             Text(stringResource(R.string.lobby_a_espera), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Jogadores(sala.jogadores, sala.sessao.nome)
         BotaoDeSair(stringResource(R.string.sair_da_sala), aoSair)
         Ilustracao(R.drawable.ilustracao_espera, modifier = Modifier.padding(top = 16.dp))
     }

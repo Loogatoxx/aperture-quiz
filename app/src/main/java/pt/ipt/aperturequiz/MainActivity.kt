@@ -5,6 +5,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TemaApertureQuiz {
                 // O que o ViewModel guarda vem do contexto da aplicação, nunca deste ecrã: ele vive mais tempo.
-                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext), applicationContext.resources, SomDoTelemovel(applicationContext)) } }))
+                AppJogo(viewModel(factory = viewModelFactory { initializer { JogoViewModel(endereco, AcelerometroDoTelemovel(applicationContext), applicationContext.resources, SomDoTelemovel(applicationContext), createSavedStateHandle()) } }))
             }
         }
     }

@@ -146,7 +146,7 @@ def exportar_sessao(nome: str, ficha_da_sessao: dict) -> tuple[subprocess.Comple
 
 
 linhas = [ORIGEM_DA_SESSAO]
-reg("user", "Background (from the session that started this one):\nContexto\n\nTask:\nPedido redigido pela sessão anterior", 1)
+reg("user", "Background (from the session that started this one):\nContexto\n\nTask:\nPedido redigido pela sessão anterior\n\nShared notes folder for this group of sessions (outside the repo): /Users/alguem/Library/notas/local_123", 1)
 reg("assistant", [{"type": "tool_use", "id": "B1", "name": "Bash", "input": {"description": "Primeira ação", "command": "ls"}}], 2)
 reg("user", [{"type": "tool_result", "tool_use_id": "B1", "content": "resultado"}], 3, parentUuid=u(2))
 reg("user", "Primeiro prompt escrito pela equipa", 4, origin=HUMANO, parentUuid=u(3))
@@ -154,6 +154,7 @@ reg("user", "Texto automático posterior", 5, parentUuid=u(4))
 sessao_aberta = list(linhas)
 r, md5 = exportar_sessao("aberta", {"autor_por_omissao": "Carlos", "autores": {"1": "Claude (sessão anterior)"}})
 verifica("sessão aberta por outra: o pedido de abertura é o prompt 1, com o autor da ficha", r.returncode == 0 and "## Prompt 1 — Claude (sessão anterior)" in md5 and "Pedido redigido pela sessão anterior" in md5)
+verifica("sessão aberta por outra: a pasta de notas que a aplicação acrescenta ao pedido não é reproduzida", "Shared notes folder" not in md5 and "/Users/alguem" not in md5 and "local_123" not in md5 and "pasta de notas partilhada entre sessões" in md5 and "Pedido redigido pela sessão anterior" in md5)
 verifica("sessão aberta por outra: pedido assinalado e sessão de origem indicada", "Pedido de abertura: esta sessão foi aberta pela sessão `sessao-de-origem`" in md5 and "**Sessão aberta por:** sessão `sessao-de-origem`" in md5)
 verifica("sessão aberta por outra: o pedido de abertura não conta como prompt da equipa", "**Prompts da equipa:** 1, mais o pedido de abertura (prompt 1)" in md5 and "(1 prompts," in r.stdout)
 verifica("sessão aberta por outra: o prompt da equipa é o 2", "## Prompt 2 — Carlos" in md5 and "Primeiro prompt escrito pela equipa" in md5)

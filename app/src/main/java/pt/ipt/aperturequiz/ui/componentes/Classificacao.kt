@@ -66,17 +66,18 @@ fun Classificacao(pontuacoes: List<Pontuacao>, meuNome: String?, modifier: Modif
                     color = cor,
                     modifier = Modifier.widthIn(min = 40.dp),
                 )
-                // O nome vem do servidor: é mostrado como texto simples, numa só linha.
+                // O nome vem do servidor: é mostrado como texto simples. Pode ocupar duas linhas (com a
+                // letra do telemóvel grande, numa só mal cabia); os pontos ficam sempre numa.
                 Text(
                     text = pontuacao.nome,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = peso,
                     color = cor,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Text(text = pontos, style = MaterialTheme.typography.titleMedium, fontWeight = peso, color = cor)
+                Text(text = pontos, style = MaterialTheme.typography.titleMedium, fontWeight = peso, color = cor, maxLines = 1, softWrap = false)
             }
         }
     }

@@ -19,7 +19,9 @@ import org.junit.Test
 import pt.ipt.aperturequiz.modelo.FaseSala
 import pt.ipt.aperturequiz.modelo.InfoSala
 import pt.ipt.aperturequiz.modelo.Nivel
+import pt.ipt.aperturequiz.modelo.Pontuacao
 import pt.ipt.aperturequiz.rede.EventoLigacao
+import pt.ipt.aperturequiz.rede.FalhaHttp
 import pt.ipt.aperturequiz.rede.Ligacao
 import pt.ipt.aperturequiz.rede.PedidosQuiz
 import pt.ipt.aperturequiz.rede.Resultado
@@ -122,6 +124,8 @@ class MotorJogoTest {
         init {
             ambito.backgroundScope.launch { motor.avisos.collect { avisos += it } }
             ambito.backgroundScope.launch { motor.passagens.collect { passagens += it } }
+            // Quem quer as passagens tem de estar à escuta antes de elas acontecerem.
+            ambito.runCurrent()
         }
 
         val estado: EstadoJogo get() = motor.estado.value
@@ -399,6 +403,93 @@ class MotorJogoTest {
         assertEquals(Religacao(2), cena.estado.salaAtual!!.religacao)
         cena.passam(2_000)
         assertEquals(3, cena.ligacoes.size)
+    }
+
+    // ---- Ver a sala por HTTP antes de religar
+
+    private val salaNoLobby: Resultado<InfoSala> = Resultado.Sucesso(InfoSala("ABC12", FaseSala.LOBBY, emptyList(), 0, 40))
+
+    @Test
+    fun `uma verificacao da sala que fica sem resposta conta como tentativa falhada ao fim do prazo`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        val semResposta = CompletableDeferred<Resultado<InfoSala>>()
+        cena.pedidos.aoVerificar = { semResposta.await() }
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.passam(1_000)
+        // A verificação está pendurada: ainda não se abriu ligação nenhuma.
+        assertEquals(1, cena.ligacoes.size)
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+        cena.passam(PRAZO_DE_ENTRADA_MS)
+        assertEquals(Religacao(2), cena.estado.salaAtual!!.religacao)
+
+        // A resposta da primeira tentativa chega agora, atrasada: já não conta para nada.
+        cena.pedidos.aoVerificar = { salaNoLobby }
+        semResposta.complete(Resultado.Falha(FalhaHttp.SemLigacao))
+        runCurrent()
+        assertEquals(Religacao(2), cena.estado.salaAtual!!.religacao)
+        assertEquals(1, cena.ligacoes.size)
+
+        // A segunda tentativa vê a sala e abre a ligação.
+        cena.passam(2_000)
+        assertEquals(2, cena.ligacoes.size)
+    }
+
+    @Test
+    fun `a resposta atrasada de uma quebra anterior nao mexe na religacao seguinte`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        val atrasada = CompletableDeferred<Resultado<InfoSala>>()
+        var verificacoes = 0
+        cena.pedidos.aoVerificar = { if (verificacoes++ == 0) atrasada.await() else salaNoLobby }
+
+        // Primeira quebra: a verificação da tentativa 1 fica pendurada; a tentativa 2 resulta.
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.passam(1_000)
+        cena.passam(PRAZO_DE_ENTRADA_MS)
+        cena.passam(2_000)
+        assertEquals(2, cena.ligacoes.size)
+        cena.acontece(EventoLigacao.Aberta)
+        cena.chega(ESTADO_LOBBY)
+        assertNull(cena.estado.salaAtual!!.religacao)
+
+        // Segunda quebra: volta a haver uma «tentativa 1».
+        cena.acontece(EventoLigacao.Falhou(null))
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+
+        // A resposta da primeira quebra chega agora, e diz que falhou. Não pode gastar a tentativa
+        // nova (os números das tentativas coincidem, mas a ligação em causa já não é a mesma).
+        atrasada.complete(Resultado.Falha(FalhaHttp.SemLigacao))
+        runCurrent()
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+        assertEquals(2, cena.ligacoes.size)
+
+        // A tentativa nova segue o seu caminho.
+        cena.passam(1_000)
+        assertEquals(3, cena.ligacoes.size)
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+    }
+
+    @Test
+    fun `se o jogo acabou enquanto a ligacao esteve caida mostra-se o podio sem voltar a entrar`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.chega(pergunta(0))
+        cena.pedidos.aoVerificar = { Resultado.Sucesso(InfoSala("ABC12", FaseSala.TERMINADA, listOf(Pontuacao("Ana", 10.0)), null, null)) }
+        cena.pedidos.aoRecuperar = { Resultado.Sucesso(InfoSala("ABC12", FaseSala.TERMINADA, listOf(Pontuacao("Rui", 5.0), Pontuacao("Ana", 10.0)), null, null)) }
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.passam(1_000)
+
+        val podio = cena.estado as EstadoJogo.Podio
+        assertEquals(OrigemDoPodio.RECUPERADA, podio.origem)
+        assertEquals(listOf(Pontuacao("Ana", 10.0), Pontuacao("Rui", 5.0)), podio.classificacao)
+        // Só existiu a ligação inicial, com um único `join`: não se voltou a entrar na sala terminada.
+        assertEquals(1, cena.ligacoes.size)
+        assertEquals(1, cena.ligacoes.single().enviadas.count { "\"join\"" in it })
+        assertTrue("recuperar ABC12" in cena.pedidos.feitos)
+        // E passado muito tempo não há mais tentativas.
+        cena.passam(120_000)
+        assertEquals(1, cena.ligacoes.size)
     }
 
     @Test

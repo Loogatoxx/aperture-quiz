@@ -18,7 +18,10 @@ fun textoDoAviso(aviso: Aviso): String = when (aviso) {
     Aviso.SemLigacao -> stringResource(R.string.aviso_sem_ligacao)
     Aviso.SemResposta -> stringResource(R.string.aviso_sem_resposta)
     Aviso.LigacaoPerdida -> stringResource(R.string.aviso_ligacao_perdida)
-    is Aviso.EntradaRecusada -> stringResource(R.string.aviso_entrada_recusada, aviso.textoDoServidor)
+    // Sem texto do servidor, a frase acaba onde deve, em vez de ficar com dois pontos pendurados.
+    is Aviso.EntradaRecusada ->
+        if (aviso.textoDoServidor.isBlank()) stringResource(R.string.aviso_entrada_recusada_sem_texto) else stringResource(R.string.aviso_entrada_recusada, aviso.textoDoServidor)
+    Aviso.AplicacaoReaberta -> stringResource(R.string.aviso_aplicacao_reaberta)
     is Aviso.ErroDoServidor ->
         if (aviso.estadoHttp != null) stringResource(R.string.aviso_erro_do_servidor, aviso.estadoHttp) else stringResource(R.string.aviso_erro_do_servidor_sem_codigo)
 }
@@ -35,6 +38,7 @@ fun textoDoAvisoBreve(contexto: Context, aviso: AvisoBreve): String = when (avis
             "already answered" in texto -> contexto.getString(R.string.breve_ja_respondida)
             "invalid option" in texto -> contexto.getString(R.string.breve_opcao_invalida)
             "answer required" in texto -> contexto.getString(R.string.breve_resposta_em_falta)
+            aviso.textoDoServidor.isBlank() -> contexto.getString(R.string.breve_erro_do_servidor_sem_texto)
             else -> contexto.getString(R.string.breve_erro_do_servidor, aviso.textoDoServidor)
         }
     }

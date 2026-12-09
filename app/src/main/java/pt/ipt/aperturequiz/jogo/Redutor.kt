@@ -216,9 +216,9 @@ private fun entrou(sala: Sala, info: InfoSala): Transicao {
 private fun naSala(estado: EstadoJogo, sala: Sala, evento: Evento, agoraMs: Long): Transicao {
     val aReligar = sala.religacao != null && !sala.religacao.aRecuperarClassificacao
     return when (evento) {
-        // Com a ligação boa, sai-se com o fecho 1000; se estava caída, já não há a quem dizer adeus.
-        Evento.Sair, Evento.CancelarEntrada ->
-            Transicao(EstadoJogo.Inicio(), ARRUMAR + if (sala.religacao == null) Efeito.FecharLigacao else Efeito.LargarLigacao)
+        // Sair por vontade própria é sempre um fecho em regra, com o código 1000. Se a ligação estava
+        // caída, o fecho não faz nada; se uma ligação nova já ia a meio de abrir, é ela que o recebe.
+        Evento.Sair, Evento.CancelarEntrada -> Transicao(EstadoJogo.Inicio(), ARRUMAR + Efeito.FecharLigacao)
 
         is Evento.DaLigacao -> when (val daLigacao = evento.evento) {
             EventoLigacao.Aberta ->
@@ -230,10 +230,16 @@ private fun naSala(estado: EstadoJogo, sala: Sala, evento: Evento, agoraMs: Long
 
         is Evento.HoraDeReligar ->
             if (aReligar && sala.religacao?.tentativa == evento.tentativa) {
-                Transicao(estado, listOf(Efeito.AbrirLigacao(sala.sessao.codigo), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)))
+                // Antes de voltar a entrar, vê-se por HTTP como está a sala: se o jogo acabou
+                // entretanto, não se entra (ver `salaVistaAoReligar`). Este passo tem o seu prazo.
+                Transicao(estado, listOf(Efeito.VerificarSala(sala.sessao.codigo, evento.tentativa), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)))
             } else {
                 Transicao(estado)
             }
+
+        // Só conta a resposta pedida pela tentativa em curso: a de uma tentativa que já passou do prazo é posta de parte.
+        is Evento.SalaVerificada ->
+            if (aReligar && evento.tentativa != null && evento.tentativa == sala.religacao?.tentativa) salaVistaAoReligar(estado, sala, evento.resultado) else Transicao(estado)
 
         // A tentativa de religar ficou sem resposta: conta como falhada.
         Evento.PrazoDeEntradaEsgotado -> if (aReligar) tentativaFalhada(estado, sala, Efeito.LargarLigacao) else Transicao(estado)
@@ -313,7 +319,8 @@ private fun recebida(estado: EstadoJogo, sala: Sala, mensagem: MensagemServidor,
         is EstadoJogo.FimDeRonda -> {
             val desfecho = estado.resultado.desfecho
             if (desfecho is Desfecho.Circuito && (mensagem.indice == null || mensagem.indice == estado.resultado.indice)) {
-                Transicao(estado.copy(resultado = estado.resultado.copy(desfecho = desfecho.copy(pontos = mensagem.pontos))))
+                // O servidor só dá pontos de circuito a quem o concluiu: se chegaram, o circuito contou.
+                Transicao(estado.copy(resultado = estado.resultado.copy(desfecho = desfecho.copy(concluido = true, pontos = mensagem.pontos))))
             } else {
                 Transicao(estado)
             }
@@ -349,6 +356,17 @@ private fun erroDoServidor(estado: EstadoJogo, sala: Sala, texto: String): Trans
                 // O servidor diz que a resposta não serviu: deixa de estar «por confirmar».
                 contem("round expired") || contem("invalid option") || contem("answer required") ->
                     return Transicao(estado.copy(ronda = estado.ronda.copy(fase = fase.copy(envio = Envio.RECUSADA))), aviso)
+            }
+        }
+        // O mesmo para o resultado de um circuito que o servidor ainda não confirmou.
+        if (fase is FaseDaRonda.CircuitoConcluido && fase.enviada && !fase.confirmada && !fase.recusada) {
+            fun contem(parte: String) = texto.contains(parte, ignoreCase = true)
+            when {
+                // O servidor já o tinha (foi repetido depois de uma quebra de ligação): está entregue.
+                contem("already answered") -> return Transicao(estado.copy(ronda = estado.ronda.copy(fase = fase.copy(confirmada = true))))
+                // A ronda já tinha fechado do lado do servidor quando o resultado lá chegou: o circuito
+                // não conta como concluído, e o resultado não volta a seguir.
+                contem("round expired") -> return Transicao(estado.copy(ronda = estado.ronda.copy(fase = fase.copy(recusada = true))), aviso)
             }
         }
     }
@@ -425,8 +443,8 @@ private fun desfecho(ronda: RondaEmCurso, certa: OpcaoCerta): Desfecho = when (v
     }
     is DesafioCircuito ->
         Desfecho.Circuito(
-            // Só conta como concluído se o resultado chegou a seguir para o servidor.
-            concluido = (ronda.fase as? FaseDaRonda.CircuitoConcluido)?.enviada == true,
+            // Só conta como concluído se o resultado chegou a seguir para o servidor e ele não o recusou.
+            concluido = (ronda.fase as? FaseDaRonda.CircuitoConcluido)?.let { it.enviada && !it.recusada } == true,
             pontos = ronda.pontosDoCircuito,
             nosAtivados = ronda.nosAtivados,
             totalDeNos = desafio.nos.size,
@@ -489,7 +507,9 @@ private fun naRonda(estado: EstadoJogo.EmRonda, evento: Evento, agoraMs: Long): 
             // temporizador tenha passado à frente na fila.
             val concluiuATempo = ronda.prazoMs == null || evento.instanteMs < ronda.prazoMs
             val podeConcluir = ronda.fase == FaseDaRonda.AJogar || ronda.fase == FaseDaRonda.TempoEsgotado
-            if (evento.indiceDaRonda != ronda.indice || !podeConcluir || ronda.desafio !is DesafioCircuito || !concluiuATempo) {
+            // Se já se desistiu de religar, o resultado não tem para onde seguir.
+            val semVolta = estado.sala.religacao?.aRecuperarClassificacao == true
+            if (evento.indiceDaRonda != ronda.indice || !podeConcluir || ronda.desafio !is DesafioCircuito || !concluiuATempo || semVolta) {
                 Transicao(estado) // o resultado do circuito envia-se uma única vez, e só dentro do tempo
             } else {
                 val conclusao = Conclusao(evento.ativos, evento.x, evento.y, decorridoMs = (evento.instanteMs - ronda.inicioMs).coerceAtLeast(0), tsMs = evento.tsMs)
@@ -533,8 +553,10 @@ private fun daRonda(estado: EstadoJogo.EmRonda, mensagem: MensagemServidor): Tra
                 Transicao(estado)
             } else {
                 // Os pontos são os que o servidor atribuiu; a aplicação limita-se a guardá-los. A
-                // chegada deles confirma que o resultado do circuito foi recebido.
-                val fase = (ronda.fase as? FaseDaRonda.CircuitoConcluido)?.copy(confirmada = true) ?: ronda.fase
+                // chegada deles confirma que o resultado do circuito foi recebido e aceite: se um
+                // erro anterior (em resposta a um `progress` atrasado, por exemplo) o tinha dado como
+                // recusado, deixa de estar.
+                val fase = (ronda.fase as? FaseDaRonda.CircuitoConcluido)?.copy(confirmada = true, recusada = false) ?: ronda.fase
                 Transicao(estado.copy(ronda = ronda.copy(fase = fase, pontosDoCircuito = mensagem.pontos)))
             }
         else -> Transicao(estado)
@@ -575,10 +597,35 @@ private fun tentativaFalhada(estado: EstadoJogo, sala: Sala, daLigacao: Efeito, 
     } else {
         // A meio de um jogo, vê-se primeiro por HTTP se ele entretanto acabou (o enunciado pede que a
         // classificação final se recupere assim quando a ligação cai no fim da partida).
+        // Já não se volta a esta ronda: o circuito, se estava a decorrer, para de ler o sensor.
         Transicao(
             estado.comSala(sala.copy(religacao = Religacao(MAXIMO_DE_RELIGACOES, aRecuperarClassificacao = true))),
-            listOf(daLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.RecuperarClassificacao(sala.sessao.codigo)),
+            listOf(daLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.PararCircuito, Efeito.RecuperarClassificacao(sala.sessao.codigo)),
         )
+    }
+}
+
+/**
+ * A meio de uma religação, o estado da sala visto por HTTP, antes de se abrir a ligação.
+ *
+ * Se o jogo acabou enquanto não havia ligação, não se volta a entrar: o servidor aceitava o `join`
+ * e punha este jogador outra vez na sala, com zero pontos, numa classificação que já estava fechada.
+ * Pede-se a classificação final por HTTP, como o enunciado manda.
+ */
+private fun salaVistaAoReligar(estado: EstadoJogo, sala: Sala, resultado: Resultado<InfoSala>): Transicao {
+    val recusa = (resultado as? Resultado.Falha)?.falha as? FalhaHttp.Recusado
+    return when {
+        resultado is Resultado.Sucesso && resultado.valor.fase == FaseSala.TERMINADA ->
+            Transicao(
+                estado.comSala(sala.copy(religacao = Religacao(sala.religacao?.tentativa ?: MAXIMO_DE_RELIGACOES, aRecuperarClassificacao = true))),
+                listOf(Efeito.CancelarPrazoDeEntrada, Efeito.PararCircuito, Efeito.RecuperarClassificacao(sala.sessao.codigo)),
+            )
+        // A sala lá está, por começar ou a meio do jogo: volta-se a entrar. O prazo recomeça para a ligação nova.
+        resultado is Resultado.Sucesso -> Transicao(estado, listOf(Efeito.AbrirLigacao(sala.sessao.codigo), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)))
+        // A sala deixou de existir.
+        recusa?.estado == 404 -> Transicao(EstadoJogo.Inicio(Aviso.SessaoExpirada), ARRUMAR + Efeito.LargarLigacao)
+        // Sem rede, ou o servidor a falhar: é uma tentativa perdida.
+        else -> tentativaFalhada(estado, sala, Efeito.LargarLigacao)
     }
 }
 
@@ -648,7 +695,7 @@ private fun porConfirmar(ronda: RondaEmCurso): Pair<FaseDaRonda, List<Efeito>> =
     is FaseDaRonda.CircuitoConcluido -> when {
         // Chegou à meta sem ligação: o resultado segue agora, pela primeira vez.
         !fase.enviada -> fase.copy(enviada = true) to enviosDaConclusao(ronda.indice, fase.conclusao)
-        !fase.confirmada && !fase.reenviada -> fase.copy(reenviada = true) to enviosDaConclusao(ronda.indice, fase.conclusao)
+        !fase.confirmada && !fase.reenviada && !fase.recusada -> fase.copy(reenviada = true) to enviosDaConclusao(ronda.indice, fase.conclusao)
         else -> fase to emptyList()
     }
     FaseDaRonda.AJogar, FaseDaRonda.TempoEsgotado -> fase to emptyList()

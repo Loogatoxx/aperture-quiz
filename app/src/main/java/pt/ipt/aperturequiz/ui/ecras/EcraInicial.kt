@@ -3,6 +3,9 @@ package pt.ipt.aperturequiz.ui.ecras
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -103,7 +106,9 @@ fun EcraInicial(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        // As duas metades têm sempre a mesma altura: a da mais alta (com a letra do telemóvel grande,
+        // um dos textos parte-se em duas linhas e o outro não).
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             val modos = listOf(ModoDeEntrada.COM_CODIGO to R.string.inicio_modo_entrar, ModoDeEntrada.CRIAR_SALA to R.string.inicio_modo_criar)
             modos.forEachIndexed { indice, (modo, texto) ->
                 SegmentedButton(
@@ -115,7 +120,7 @@ fun EcraInicial(
                         activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),
-                    modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
+                    modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE).fillMaxHeight(),
                 ) {
                     Text(stringResource(texto))
                 }
@@ -180,15 +185,14 @@ private fun CartaoDeAviso(texto: String, aoFechar: () -> Unit) {
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        // O botão fica por baixo do texto, e não ao lado: com a letra do telemóvel grande, ao lado
+        // ficava com metade da largura e espremia a mensagem.
+        Column(modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp, end = 4.dp), horizontalAlignment = Alignment.End) {
             Text(
                 text = texto,
                 style = MaterialTheme.typography.bodyLarge,
                 // Lido logo pelo leitor de ecrã: é a razão de se estar outra vez aqui.
-                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Assertive },
+                modifier = Modifier.fillMaxWidth().padding(end = 12.dp).semantics { liveRegion = LiveRegionMode.Assertive },
             )
             TextButton(
                 onClick = aoFechar,

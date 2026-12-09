@@ -11,10 +11,13 @@ import org.junit.Test
 import pt.ipt.aperturequiz.modelo.DesafioCircuito
 import pt.ipt.aperturequiz.modelo.DesafioEscolha
 import pt.ipt.aperturequiz.modelo.DesafioNaoSuportado
+import pt.ipt.aperturequiz.modelo.FaseSala
+import pt.ipt.aperturequiz.modelo.InfoSala
 import pt.ipt.aperturequiz.modelo.Opcao
 import pt.ipt.aperturequiz.modelo.Pontuacao
 import pt.ipt.aperturequiz.rede.EventoLigacao
 import pt.ipt.aperturequiz.rede.MensagensCliente
+import pt.ipt.aperturequiz.rede.Resultado
 
 /**
  * As partidas gravadas no servidor real (docs/capturas), repetidas através da máquina de estados:
@@ -312,9 +315,15 @@ class PartidasReaisTest {
                     assertEquals(listOf(Efeito.LargarLigacao, Efeito.CancelarPrazoDeEntrada, Efeito.AgendarReligacao(1, 1_000)), aoCair)
                     assertEquals(Religacao(1), banco.estadoComo<EstadoJogo.EmRonda>().sala.religacao)
                     // Passado um segundo, a aplicação tenta religar.
+                    // Primeiro vê por HTTP se a sala lá está (está, a meio do jogo) e só depois abre a ligação.
+                    assertEquals(
+                        listOf(Efeito.VerificarSala("SAW2K", 1), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)),
+                        banco.dar(Evento.HoraDeReligar(1), passo.ms + 1_000),
+                    )
+                    val aMeioDoJogo = Resultado.Sucesso(InfoSala("SAW2K", FaseSala.A_JOGAR, emptyList(), rondaAtual = null, lotacao = 40))
                     assertEquals(
                         listOf(Efeito.AbrirLigacao("SAW2K"), Efeito.AgendarPrazoDeEntrada(PRAZO_DE_ENTRADA_MS)),
-                        banco.dar(Evento.HoraDeReligar(1), passo.ms + 1_000),
+                        banco.dar(Evento.SalaVerificada("SAW2K", aMeioDoJogo, 1), passo.ms + 1_050),
                     )
                 }
                 "ws_recebido" -> {

@@ -81,6 +81,14 @@ RE_PASTA_SKILL = re.compile(r"^Base directory for this skill: .*?/skills/([^/\n]
 RE_COMANDO_LOCAL = re.compile(r"<command-name>(.*?)</command-name>", re.DOTALL)
 RE_ARGUMENTOS_LOCAIS = re.compile(r"<command-args>(.*?)</command-args>", re.DOTALL)
 
+# Linha que a aplicação acrescenta ao pedido de abertura de uma sessão aberta por outra: indica uma
+# pasta de notas no computador de quem a usa. Não foi escrita por ninguém da equipa nem pelo modelo.
+RE_PASTA_DE_NOTAS = re.compile(r"\n*^Shared notes folder for this group of sessions[^\n]*$", re.MULTILINE)
+NOTA_PASTA_DE_NOTAS = (
+    "\n\n[A aplicação acrescentou aqui a indicação de uma pasta de notas partilhada entre sessões, no "
+    "computador de quem a usa; não é reproduzida.]"
+)
+
 # Ações internas da aplicação que não acrescentam informação ao leitor.
 ACOES_IGNORADAS = {"mcp__visualize__read_me"}
 # Ferramentas em que o resultado devolvido é uma resposta da equipa: faz parte do registo.
@@ -106,8 +114,8 @@ AUTOR_DA_ABERTURA = "Claude (sessão que abriu esta)"
 NOTA_ABERTURA = (
     "*Pedido de abertura: esta sessão foi aberta pela sessão `{sessao}`, e este texto foi redigido pelo Claude "
     "dessa sessão a pedido da equipa (está também na transcrição dessa sessão, no bloco «Sessão nova aberta»). "
-    "Os rótulos em inglês que o enquadram («Background…», «Task:», «Shared notes folder…») são acrescentados "
-    "pela aplicação.*"
+    "Os rótulos em inglês que o enquadram («Background…», «Task:») são acrescentados pela aplicação, tal como "
+    "uma linha no fim com uma pasta de notas no computador de quem a usa, que não é reproduzida.*"
 )
 
 
@@ -492,7 +500,8 @@ def ler_sessao(ficheiro: Path, termos: list[str], aberta_por: str | None = None,
         if abertura is not None and identificador == abertura:
             # O pedido de abertura é reconhecido pelo registo, não pelo que o texto diz: pode citar
             # marcas da aplicação (por exemplo «<command-name>») sem deixar de ser o pedido.
-            escrito = limpar(conteudo if isinstance(conteudo, str) else texto_de_resultado(conteudo), termos)
+            bruto = conteudo if isinstance(conteudo, str) else texto_de_resultado(conteudo)
+            escrito = limpar(RE_PASTA_DE_NOTAS.sub(NOTA_PASTA_DE_NOTAS, bruto), termos)
             if escrito:
                 juntar("prompt", escrito, quando, abertura=True)
             continue
