@@ -191,3 +191,33 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 
 - Etapa E5: o Circuito de Energia. O movimento, as regras e a simulação já estão escritos e testados numa pasta de trabalho; falta trazê-los para o repositório, ligar a arena e o acelerómetro e experimentar no telemóvel. A sensibilidade só se afina com o telemóvel na mão.
 - Sala cheia e sessão expirada ainda só foram testadas em testes automáticos.
+
+### Circuito de Energia (etapa E5) — 16:20 às 17:15
+
+**Feito**
+
+- O circuito joga-se: o acelerómetro move a esfera, os nós ativam-se pela ordem depois de um segundo seguido lá dentro, a meta conclui, e o resultado segue uma única vez.
+- Jogado no Honor contra o servidor de ensaio: três nós, meta e 200 pontos, à primeira tentativa de quem pegou no telemóvel.
+- Medido no aparelho: `progress` a 12,3 por segundo, no máximo 13 num segundo (o enunciado pede 10 a 15).
+
+**Decisões** (`docs/decisoes.md`, n.os 40 a 43)
+
+- O telemóvel faz de tabuleiro, sem calibração: deitado e direito, a esfera fica parada.
+- Os números do movimento (sensibilidade, atrito, zona morta) estão todos no objeto `Movimento`, para a equipa os afinar.
+- Em segundo plano o circuito para; a atividade é única.
+
+**Problemas encontrados**
+
+- A revisão do Antigravity (15 achados, 3 altos) apanhou uma espera que podia fazer perder um circuito concluído no último instante, e o sensor a continuar ligado em segundo plano.
+- Ao testar a pausa em segundo plano apareceu outro defeito: voltar à aplicação por outro caminho abria um segundo ecrã inicial por cima do jogo.
+
+**Conceitos novos desta etapa**
+
+- Integração no tempo: calcular a posição seguinte a partir da velocidade e do tempo que passou. Aqui usa-se a solução exata da equação, por isso a esfera anda o mesmo num telemóvel rápido e num lento.
+- Zona morta: uma faixa de inclinações pequenas que contam como zero, para o tremor da mão não mexer a esfera.
+- Teste de mutação: quase cinquenta regras foram estragadas de propósito, uma de cada vez; os testes apanharam todas as que mudavam o comportamento.
+
+**Por fazer**
+
+- A equipa: jogar o nível «Sensores» no servidor real e dizer se a esfera está fácil de controlar.
+- Etapa E6: direção artística (paletas, tipografia e imagens geradas pelas bridges).

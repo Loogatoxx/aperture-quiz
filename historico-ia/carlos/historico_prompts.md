@@ -305,6 +305,14 @@ A revisão do Antigravity à etapa trouxe 17 achados (4 altos, 7 médios, 6 baix
 
 No fim: 172 testes a passar, lint sem erros, aplicação reinstalada e reverificada no Honor. O disco desceu para 4,5 GB livres, abaixo do limite combinado de 5 GB; a causa é a memória de troca do macOS e não o projeto.
 
+**Etapa E5 (Circuito de Energia), ainda no mesmo prompt.** Enquanto a revisão da E4 corria, o Claude escreveu o circuito numa pasta de trabalho: o movimento da esfera (inclinação, atrito, zona morta, paredes), as regras (nós pela ordem, permanência contínua, meta), a leitura do acelerómetro e a simulação que entrega ao jogo a posição 12,5 vezes por segundo. Decidiu que o telemóvel faz de tabuleiro, sem calibração, como nos exercícios da disciplina.
+
+Com a aplicação instalada no Honor e uma ronda de circuito aberta no servidor de ensaio, o registo do que o telemóvel enviava mostrou que alguém pegou no aparelho e jogou: os três nós pela ordem, a meta, um único `circuit_result` e 200 pontos. O Claude mediu também o ritmo do `progress` no aparelho: 12,3 por segundo, nunca mais de 13 num segundo.
+
+A revisão do Antigravity ao circuito trouxe 15 achados (3 altos, 7 médios, 5 baixos), todos tratados. Os altos: uma espera antes de comunicar a conclusão podia fazer perder um circuito acabado nos últimos instantes; o sensor podia ficar ligado se a aplicação fechasse num certo instante; e a aplicação continuava a ler o sensor em segundo plano (num Android 8, um telemóvel no bolso jogava sozinho). Ao testar a correção deste último no Honor apareceu mais um defeito: voltar à aplicação por outro caminho abria um segundo ecrã inicial por cima do jogo; a atividade passou a ser única.
+
+No fim: 209 testes a passar, lint sem erros. Ao longo das etapas E4 e E5, quase cinquenta regras foram estragadas de propósito, uma de cada vez: os testes apanharam todas as que mudavam o comportamento. Ficam dois pontos que precisam de mãos: jogar o nível «Sensores» no servidor real e dizer se a esfera está fácil de controlar.
+
 **Modificações:**
 
 - `app/src/main/java/pt/ipt/aperturequiz/modelo/` e `rede/` — modelos, DTO tolerantes, cliente HTTP (`ApiQuiz`), ligação WebSocket (`LigacaoJogo`), leitura e escrita das mensagens; `app/src/test/` com 69 testes.
@@ -316,5 +324,8 @@ No fim: 172 testes a passar, lint sem erros, aplicação reinstalada e reverific
 - `app/src/main/java/pt/ipt/aperturequiz/ui/` — `JogoViewModel.kt`, `AppJogo.kt`, `Textos.kt`, `ecras/`, `componentes/`; `MainActivity.kt`; `res/values/strings.xml`; `app/src/debug/res/xml/network_security_config.xml`.
 - `rede/ApiQuiz.kt`, `rede/LigacaoJogo.kt` (interfaces `PedidosQuiz` e `Ligacao`), `rede/Mensagens.kt` (duração máxima de uma ronda).
 - `README.md` (estado, organização do código, como testar os casos de erro), `docs/decisoes.md` (n.os 33 a 39), `docs/plano.md` (E4 feita).
+- `app/src/main/java/pt/ipt/aperturequiz/jogo/circuito/` — `Fisica.kt`, `Percurso.kt`, `Inclinacao.kt`, `SimuladorDoCircuito.kt`, `AcelerometroDoTelemovel.kt`; `ui/ecras/EcraCircuito.kt`; testes em `app/src/test/.../jogo/circuito/`.
+- `jogo/Redutor.kt`, `Estados.kt`, `Eventos.kt`, `MotorJogo.kt` — envio de `progress` e conclusão do circuito; `AndroidManifest.xml` — atividade única.
+- `docs/decisoes.md` (n.os 40 a 43), `docs/plano.md` e `README.md` (E5).
 
 **Objetivo:** Fechar as três perguntas que o Claude tinha deixado (sondas, rondas `true_false`, aviso ao docente) seguindo a recomendação dele, e retomar o trabalho depois de reposto o limite de utilização.

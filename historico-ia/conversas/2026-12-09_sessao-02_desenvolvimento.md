@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 16:41
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 17:09
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -895,3 +895,93 @@ A pedir ao Antigravity a revisão independente da etapa E4 (máquina de estados,
 > *Ação (Bash): Atualiza as decisões, o plano e o README com o estado da etapa E4 e volta a verificar a construção*
 
 > *Ação (Bash): Regista a etapa E4 no histórico de prompts e no diário, exporta a transcrição e lê a parte nova*
+
+> *Ação (Bash): Lê o resto da parte nova da transcrição antes de a publicar*
+
+A publicar a etapa E4 em commits pequenos (jogo, ecrãs, documentos, registo de IA).
+
+> *Ação (Bash): Publica a etapa E4 em quatro commits e envia para o GitHub*
+
+> *Ação (Bash): Traz o circuito (E5) da pasta de trabalho para o repositório, com a integração exata do movimento, e corre todos os testes*
+
+> *Ação (Bash): Acrescenta os testes do envio de posições, corre compilação, testes e lint e instala a versão com o circuito*
+
+> *Ação (Bash): Vê se o servidor de ensaio regista as mensagens que recebe (para medir o ritmo do progress)*
+
+> *Ação (Bash): Cria uma ponte que regista o que o telemóvel envia (para medir o ritmo do progress) e abre a aplicação através dela*
+
+> *Ação (Bash): Cria uma sala com circuito no servidor de ensaio, começa o jogo e regista o ecrã da arena*
+
+> *Leitura de ficheiro: `40_circuito.png`*
+
+> *Ação (Bash): Lê os valores recentes do acelerómetro do telemóvel para conferir o sentido do movimento*
+
+> *Ação (Bash): Analisa o que o telemóvel enviou durante o circuito: trajetória da esfera e ritmo do progress*
+
+> *Ação (Bash): Vê o resultado do circuito que foi jogado à mão no telemóvel e o ecrã atual*
+
+> *Leitura de ficheiro: `41_circuito_concluido.png`*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Alguém testou o circuito à mão no Honor: os três nós, a meta, `circuit_result` enviado uma vez e 200 pontos do servidor de ensaio. O ritmo do `progress` no aparelho ficou em 12,3 por segundo, sem passar de 13; vou só observar as rondas seguintes.
+
+> *Ação (Bash): Observa, sem tocar no ecrã, o fim do primeiro circuito, a pergunta e o início do segundo circuito*
+
+> *Ação (Bash): Analisa o registo das duas rondas de circuito: ritmo, paragem dos envios e ausência de circuit_result quando o tempo acaba*
+
+> *Ação (Bash): Estraga dezanove regras do circuito, uma de cada vez, para confirmar que os testes as apanham*
+
+> *Ação (Bash): Confirma com uma mutação a sério que ativar nós fora de ordem é apanhado pelos testes, e vê a quota do Antigravity*
+
+> *Ação (Bash): Faz a arena aparecer logo ao início da ronda, regista as decisões da E5, escreve o pedido de revisão e verifica a construção*
+
+A pedir ao Antigravity a revisão da etapa E5 (circuito). Enquanto corre, não toco no repositório.
+
+> *Ação (Bash): Pede ao Antigravity a revisão da etapa E5 (Circuito de Energia)*
+
+> *Ação (Bash): Lê o resto da direção artística para preparar a etapa E6*
+
+> *Ação (Bash): Lê como se geram imagens pelas bridges (documento das ferramentas e o pedido de teste da preparação)*
+
+> *Leitura de ficheiro: `rascunhos/teste-antigravity.png`*
+
+> *Leitura de ficheiro: `rascunhos/teste-codex.png`*
+
+Enquanto o Antigravity revê o circuito, preparo (fora do repositório) os pedidos de imagens da etapa E6, para os lançar logo que a E5 fechar.
+
+> *Ação (Bash): Redige, fora do repositório, os pedidos de imagens da etapa E6 (estilo comum, circuito, ícones, ilustrações e fundos)*
+
+> *Ação (Bash): Vê se a revisão da E5 já terminou e como estão o disco e a memória*
+
+> *Ação (Bash): Espera que a revisão da E5 termine (até nove minutos)*
+
+A revisão da E5 terminou. Leio os achados e corrijo.
+
+> *Ação (Bash): Lê os achados da revisão da E5, sem as hiperligações longas*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Revisão da E5 concluída: 15 achados, dos quais 3 altos que vou corrigir a seguir (conclusão perdida nos últimos instantes da ronda, sensor ligado ao fechar a aplicação e circuito ativo em segundo plano).
+
+> *Ação (Bash): Corrige os achados altos e médios da revisão da E5 no jogo, no motor, no simulador e no sensor, e compila*
+
+> *Ação (Bash): Reescreve o ecrã da arena (menos trabalho por fotograma, tamanho limitado, números que cabem nos nós) e pausa o circuito em segundo plano*
+
+> *Ação (Bash): Atualiza os testes para a conclusão do circuito passar a levar o instante em que aconteceu*
+
+> *Ação (Bash): Atualiza e acrescenta testes da simulação (pausa, fecho, solavancos, fim da ronda) e do limite de ritmo, e corre todos*
+
+> *Ação (Bash): Acerta os testes às regras novas, tira-lhes a dependência das constantes de afinação e acrescenta os casos em falta*
+
+> *Ação (Bash): Volta a estragar as regras do circuito, uma a uma, com as correções da revisão incluídas*
+
+> *Ação (Bash): Corre as restantes mutações do circuito e, no fim, compila, testa, passa o lint e instala no telemóvel*
+
+> *Ação (Bash): Testa no telemóvel a versão corrigida do circuito, incluindo mandar a aplicação para segundo plano a meio da ronda e voltar*
+
+> *Ação (Bash): Vê quantas cópias do ecrã ficaram abertas e o que a aplicação enviou antes, durante e depois de ir para segundo plano*
+
+> *Ação (Bash): Garante uma única cópia do ecrã da aplicação e repete o teste de ir para segundo plano e voltar a meio do circuito*
+
+> *Ação (Bash): Regista a etapa E5 nas decisões, no plano, no README, no histórico e no diário, verifica a construção e exporta a transcrição*
