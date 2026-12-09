@@ -462,3 +462,29 @@ Ao ler no enunciado o que se pede para o README, a linha do anexo com o código 
 
 **Objetivo:** Conseguir a ligação de depuração ao telemóvel, para fazer as verificações que dependem dele.
 
+### Prompt 8 — 22:42
+
+**Prompt:**
+
+> Sim, está ligada
+
+**Resposta (resumo):** O telemóvel passou a aparecer no `adb` e o Claude fez as verificações que dependiam dele, na versão final da aplicação, contra o servidor de ensaio local e com uma ponte que regista cada pedido e deixa cortar a rede. Viu os dois temas e o ícone; jogou uma partida completa de perguntas (resposta certa, errada, tipo não suportado, pódio); testou no aparelho todos os casos de erro (sala inexistente, sala cheia, sessão terminada, sessão expirada, código de criação inválido), a religação com verificação por HTTP, as cinco tentativas esgotadas, a recuperação da classificação quando o jogo acaba durante a quebra (também com o endereço dos resultados a responder 500), a saída com confirmação, a ida para segundo plano, a letra a dobrar e o fecho da aplicação pelo Android. O Carlos jogou à mão os dois circuitos do nível de ensaio e concluiu-os (200 pontos cada). Os testes mostraram dois defeitos pequenos, que o Claude corrigiu: quem criava a sala e era fechado pelo Android (ou saía do lobby) deixava de a poder começar ao reentrar, e o botão «Sair do jogo» saltava de sítio quando chegava a contagem de respostas. As correções foram revistas pelo Codex (três achados médios e três baixos, tratados; um deles, comparar também o nome do jogador, não foi seguido, e a decisão n.º 57 diz porquê).
+
+**Modificações:** `jogo/SalaCriada.kt` (novo), `jogo/Eventos.kt`, `jogo/Redutor.kt`, `jogo/Estados.kt`, `ui/JogoViewModel.kt`, `ui/ecras/EcrasDeRonda.kt`, `res/values/strings.xml`; testes `SalaCriadaTest.kt` (novo) e `RedutorTest.kt`; `docs/decisoes.md` (n.º 57), `docs/criterios.md`, `docs/plano.md`, `README.md`.
+
+**Objetivo:** Verificar no telemóvel o aspeto final, o som, a religação e os casos de erro da etapa E8, e corrigir o que aparecesse.
+
+### Prompt 9 — 23:10
+
+**Prompt:**
+
+> tem son
+
+(Quer dizer «tem som»: o Carlos tinha tirado o telemóvel do modo de vibração, a pedido do Claude, e confirma que a aplicação se ouve.)
+
+**Resposta (resumo):** O Claude conferiu o som pelo estado de áudio do Android, sem o ouvir: a música toca no lobby, no fim de ronda e no pódio; para durante as rondas, em segundo plano e com o ecrã apagado; não toca em modo de vibração nem com o interruptor desligado; e a aplicação só pede a vez do som enquanto a música toca. Fez depois o teste de esforço da interface (skill `chaos-qa-engineer`): toques repetidos nos botões principais (um só pedido de cada vez), toques simultâneos em todas as opções (uma única resposta enviada), cancelamento da entrada a meio com o servidor atrasado, vinte e um toques seguidos no interruptor de som, um nome com marcas de HTML. **Incidente:** o último teste eram 240 toques ao acaso dentro da área da aplicação; uma notificação apareceu por cima dela, um toque abriu-a e durante cerca de vinte segundos alguns toques foram parar ao WhatsApp do telemóvel (uma conversa e a câmara chegaram a abrir). O Claude deu por isso pelo nome da janela em foco, parou o teste, viu só pelos nomes dos ecrãs e pelas horas o que tinha sido aberto (sem ler nenhuma conversa: não houve chamadas) e avisou o Carlos para confirmar se saiu alguma mensagem sem querer. A aplicação não rebentou nem bloqueou.
+
+**Modificações:** As do Prompt 8 (as correções e os documentos foram fechados depois desta mensagem).
+
+**Objetivo:** Confirmar o som e fechar o teste de esforço da interface.
+

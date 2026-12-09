@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 21:57
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 23:52
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 4, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 8, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -1805,3 +1805,753 @@ Agora repito as verificações da entrega sobre o commit novo (`8acbe59`): clone
 > *Ação (Bash): Repete as verificações da entrega: clone limpo com as duas versões, testes, lint, permissões dos APK, procura de WebView e de segredos em todos os commits*
 
 > *Ação (Bash): Atualiza os critérios com as verificações repetidas, exporta a transcrição e lê a parte nova*
+
+> *Ação (Bash): Publica o registo e os critérios atualizados, e para os processos do Gradle para libertar memória*
+
+> *Ação (Bash): Anota o estado do disco nas notas locais e deixa uma nota de passagem na pasta partilhada entre sessões*
+
+> *Caixa de seguimento — resumo: Som (E7), revisão global (E8) e verificações da entrega (E9) publicados em main, último commit c53a348, com 275 testes a passar. Nada do aspeto final, do som nem destas correções foi visto ou ouvido num telemóvel. O disco do Mac está nos 4,5 GB livres, abaixo do limite de 5 GB. | pergunta: Ligas o telemóvel por USB para eu verificar tudo no aparelho?*
+
+Som (E7), revisão global (E8) e verificações da entrega (E9) estão publicados em `main`, último commit `c53a348`, com 275 testes a passar e lint sem erros. **Nada do aspeto final, do som nem destas correções foi visto ou ouvido num telemóvel**: continua sem nenhum ligado, e o resto do trabalho depende disso.
+
+#### O que ficou feito
+
+- **Registo da E6** publicado, com a transcrição.
+- **Som (E7).** O gerador previsto (Stable Audio) precisa de descarregar 5,9 GB e o Mac tinha 5,2 GB livres. Em vez de parar, escrevi `scripts/gerar_sons.py`, que calcula os sons por contas: sete efeitos e uma música de fundo, sem modelo de IA nem descargas.
+  - Só há som com o interruptor «Som» do ecrã inicial ligado, a aplicação à vista e o telemóvel fora do modo silencioso.
+  - A música toca só nas esperas e cede a vez a chamadas e a outras aplicações.
+  - Enviei-te uma amostra (`rascunhos/e7/amostra_dos_sons.m4a`), porque eu não os consigo ouvir.
+- **Revisão global (E8).** O Antigravity conferiu a aplicação inteira contra os 36 requisitos do enunciado: nada crítico nem alto, 13 achados médios e baixos, todos tratados. Os que mais contam:
+  - se a ligação caísse nos últimos segundos do jogo, a aplicação voltava a entrar na sala já terminada e ficava na classificação com zero pontos; agora vê primeiro a sala por HTTP e pede a classificação sem reentrar;
+  - com uma turma inteira no lobby, o botão «Começar Jogo» saía do ecrã; passou para antes da lista, e quem criou a sala confirma antes de sair;
+  - se o Android fechar a aplicação por falta de memória, ela reabre com o nome e o código já escritos e um aviso;
+  - com a letra do telemóvel no tamanho máximo já nada fica cortado.
+- **Entrega (E9), adiantada.** Um clone limpo compila do zero (versão de desenvolvimento e final); os APK só pedem `INTERNET`; não há segredos nos ficheiros nem em nenhum dos 32 commits. O README segue agora a ordem do que o enunciado pede.
+
+#### O que as revisões apanharam
+
+- A primeira versão da parte Android do som tinha quatro erros sérios que nenhum teste podia apanhar; por exemplo, a música podia ficar a tocar com a aplicação fechada. Foi a revisão do Antigravity que os encontrou (o Codex ficou sem quota a meio).
+- O formato inicial dos sons (Opus em OGG) pode falhar em Android 8 e 9; passaram a WAV, com 1,4 MB ao todo.
+- As últimas correções do som (sete) e da revisão global (nove) só foram conferidas por compilação e testes, não por uma terceira leitura.
+
+#### Dois avisos
+
+- **Disco:** o Mac está nos 4,5 GB livres, abaixo do limite combinado de 5 GB. A causa é a memória de troca do macOS (14 GB), não o projeto; fechar aplicações ou reiniciar devolve o espaço.
+- **Código de criação:** a linha do enunciado que o contém voltou a aparecer na saída de um comando meu. Não foi escrita em nenhum ficheiro, pedido ou commit.
+
+#### O que preciso de ti
+
+1. Ligar o telemóvel por USB: é o que desbloqueia ver os temas, ouvir o som, testar o TalkBack e os casos de erro.
+2. Ouvir a amostra dos sons e dizer se gostas. Se preferires os do Stable Audio, é libertar cerca de 8 GB e autorizar a descarga; trocam-se os ficheiros sem mexer no código.
+3. Jogar o nível «Sensores» no servidor real e dizer como está a sensibilidade da esfera.
+4. Decidir a visibilidade do repositório para a entrega: o docente tem de o conseguir abrir.
+
+Ligas o telemóvel por USB para eu verificar tudo no aparelho? («Já está ligado» ou «Agora não».)
+
+🎯 Próxima etapa: com o telemóvel ligado, verificar no aparelho o aspeto final, o som, a religação e os casos de erro da E8.
+⚡ Potência recomendada para a próxima etapa: Élevé - são testes no aparelho com correções pontuais; só sobe para Extra se aparecer um defeito de fundo.
+
+---
+
+## Prompt 6 — Carlos — 22:15
+
+> j ai liberer un peu d espace et c'est bon y a mon tel
+
+**Tradução (PT):**
+
+> Libertei um pouco de espaço e já está, o meu telemóvel está ligado.
+
+### Resposta do Claude — 22:16
+
+> *Plano apresentado — Passos: Registar o pedido e ver o telemóvel e o disco; Instalar a versão atual e ver os dois temas; Jogar contra o servidor de ensaio: perguntas, lobby, saída; Casos de erro e religação no telemóvel; Som e fecho da aplicação pelo Android; Corrigir o que aparecer e rever; Registar, documentar e publicar.*
+
+> *Ação (Bash): Vê a hora, o telemóvel ligado, o disco, o modo de tema atual do telemóvel e as ferramentas de teste disponíveis*
+
+> *Ação (Bash): Reinicia o serviço do adb e vê se o Mac reconhece o telemóvel pela porta USB*
+
+> *Ação (Bash): Vê que interfaces USB o telemóvel está a expor (se a depuração USB está ativa)*
+
+> *Ação (Bash): Espera um pouco, a ver se o telemóvel aparece no adb (se a depuração USB for aceite entretanto)*
+
+> *Plano apresentado — Passos: Registar o pedido e ver o telemóvel e o disco; Ativar a depuração USB no telemóvel (Carlos); Instalar a versão atual e ver os dois temas; Jogar contra o servidor de ensaio: perguntas, lobby, saída; Casos de erro e religação no telemóvel; Som e fecho da aplicação pelo Android; Corrigir, registar e publicar.*
+
+> *Ação (Bash): Regista o pedido no histórico (com tradução), anota o estado nas notas locais, publica e volta a ver se o telemóvel já aparece*
+
+> *Caixa de seguimento — resumo: O disco voltou a ter espaço (7,6 GB livres). O Mac reconhece o Honor pela porta USB, mas o adb não o vê: falta ativar a depuração USB no telemóvel. Enquanto isso não for feito, nada pode ser instalado nem verificado no aparelho. | pergunta: Já ativaste a depuração USB no telemóvel?*
+
+O espaço está resolvido (7,6 GB livres), mas ainda não consigo usar o telemóvel: o Mac vê o Honor na porta USB, só que o `adb` não o mostra. Reiniciei o `adb` e esperei mais de um minuto, sem mudança.
+
+O `adb` é a ferramenta que instala a aplicação e a conduz a partir do computador. Só funciona com a **depuração USB** ligada no telemóvel, e a lista está vazia (nem sequer «por autorizar»), o que quer dizer que a depuração está desligada. Do lado do Mac não há nada a fazer.
+
+#### O que fazer no telemóvel
+
+1. Abre **Definições → Sistema e atualizações → Opções de programador** (em francês: *Paramètres → Système et mises à jour → Options pour les développeurs*).
+2. Liga **Depuração USB** (*Débogage USB*).
+3. Liga também, logo abaixo, **Permitir depuração ADB no modo só carregar** (*Autoriser le débogage ADB en mode charge uniquement*). Nos Honor, sem esta opção a depuração só funciona se escolheres «Transferir ficheiros» de cada vez que ligas o cabo.
+4. Se aparecer a pergunta **«Permitir depuração USB?»**, aceita e marca «Permitir sempre a partir deste computador».
+
+Os nomes dos menus são os habituais num Honor e não os pude confirmar no teu aparelho; se não baterem certo, procura «depuração» (ou *débogage*) na pesquisa das Definições.
+
+#### O que faço assim que o telemóvel aparecer
+
+- Instalo a versão atual e vejo os dois temas, o ícone e a abertura da aplicação.
+- Jogo contra o servidor de ensaio: lobby, perguntas, saída, sala cheia, sessão expirada, religação e classificação no fim.
+- Confirmo que os sons tocam nos momentos certos pelos registos do Android (ouvir, só tu).
+- Fecho a aplicação como o Android faria por falta de memória, para ver se reabre com o nome e o código.
+
+Para o circuito vou precisar das tuas mãos: aviso-te quando a ronda estiver aberta.
+
+Publiquei só o registo deste pedido (commit `f09f158`).
+
+Já ativaste a depuração USB no telemóvel? («Já ativei» ou «Não encontro».)
+
+🎯 Próxima etapa: com a depuração USB ativa, verificar no Honor o aspeto final, o som, a religação e os casos de erro da E8.
+⚡ Potência recomendada para a próxima etapa: Élevé - são testes no aparelho com correções pontuais; só sobe para Extra se aparecer um defeito de fundo.
+
+---
+
+## Prompt 7 — Carlos — 22:29
+
+> Já ativei
+
+### Resposta do Claude — 22:29
+
+> *Plano apresentado — Passos: Confirmar que o adb já vê o telemóvel; Instalar a versão atual e ver os dois temas; Jogar contra o servidor de ensaio: perguntas, lobby, saída; Casos de erro e religação no telemóvel; Som e fecho da aplicação pelo Android; Corrigir o que aparecer e rever; Registar, documentar e publicar.*
+
+> *Ação (Bash): Vê se o adb já reconhece o telemóvel e em que estado ele está (tema, ecrã, versão instalada)*
+
+> *Ação (Bash): Vê que interfaces o telemóvel expõe agora por USB, reinicia o adb e espera a ver se aparece; confere o disco e a memória de troca*
+
+> *Ação (Bash): Regista este pedido no histórico, anota o diagnóstico nas notas locais e publica*
+
+> *Ação (Bash): Fica a ver, até dez minutos, se o telemóvel aparece no adb, para arrancar com os testes logo que apareça*
+
+> *Caixa de seguimento — resumo: O telemóvel continua invisível para o adb: pela porta USB só mostra a transferência de ficheiros, sem a depuração. Fica uma verificação a correr durante dez minutos, para arrancar com os testes mal ele apareça. O disco voltou a descer para 4,4 GB livres. | pergunta: A opção «Depuração USB» aparece ligada no telemóvel neste momento?*
+
+O telemóvel continua invisível para o `adb`: a depuração USB não está ativa do lado dele. Pela porta USB, o Honor mostra ao Mac só a transferência de ficheiros («MTP» e «Mass Storage»), sem a ligação de depuração.
+
+Ou seja, o cabo está em modo «Transferir ficheiros», o que é bom, mas a opção de depuração está desligada. Nos Honor é habitual ela desligar-se sozinha quando se tira o cabo, e ao ligá-la é preciso confirmar um aviso; se o aviso for fechado, fica desligada.
+
+#### Para confirmar no telemóvel
+
+1. Abre **Definições → Sistema e atualizações → Opções de programador** e vê se **Depuração USB** está mesmo ligada agora. Se ao ligar aparecer um aviso, carrega em **OK**.
+2. Liga também **Permitir depuração ADB no modo só carregar**, logo abaixo, para não se voltar a desligar.
+3. **Tira o cabo e volta a pô-lo.** Deve aparecer a pergunta «Permitir depuração USB?»: aceita, marcando «Permitir sempre a partir deste computador».
+4. Se a pergunta não aparecer, carrega em **Revogar autorizações de depuração USB**, no mesmo ecrã, e repete o passo 3.
+
+Os nomes são os habituais num Honor e não os confirmei no teu aparelho. Se as «Opções de programador» não existirem, vai a **Definições → Acerca do telemóvel** e toca sete vezes em «Número de compilação».
+
+Deixei uma verificação a correr durante dez minutos: se o telemóvel aparecer entretanto, arranco logo com os testes.
+
+#### Disco outra vez abaixo do limite
+
+Está nos 4,4 GB livres (tinha 7,6 GB há um quarto de hora). É a memória de troca do macOS, que cresceu de 11 para 15 GB; o projeto ocupa menos de 100 MB. Fechar aplicações que não estejas a usar ou reiniciar o Mac devolve o espaço.
+
+Publiquei só o registo deste pedido (commit `dc16452`).
+
+A opção «Depuração USB» aparece ligada no telemóvel neste momento? («Sim, está ligada» ou «Não a encontro».)
+
+🎯 Próxima etapa: com a depuração USB ativa, verificar no Honor o aspeto final, o som, a religação e os casos de erro da E8.
+⚡ Potência recomendada para a próxima etapa: Élevé - são testes no aparelho com correções pontuais; só sobe para Extra se aparecer um defeito de fundo.
+
+> *Ação (Bash): Lê o resultado da espera pelo telemóvel e o estado atual do adb e do disco*
+
+> *Ação (Bash): Fica a ver durante mais dez minutos se o telemóvel aparece no adb*
+
+> *Caixa de seguimento — resumo: Passaram os dez minutos e o telemóvel continua sem aparecer no adb. Deixei a verificação a correr mais dez minutos; depois disso paro de vigiar e fico à espera de que digas que a depuração USB está ligada. O disco continua nos 4,4 GB livres. | pergunta: A opção «Depuração USB» aparece ligada no telemóvel neste momento?*
+
+Passaram os dez minutos e o telemóvel continua sem aparecer no `adb`. Deixei a verificação a correr mais dez; se aparecer entretanto, arranco logo com os testes. Depois disso paro de vigiar e fico à espera de que me digas que a depuração USB está ligada.
+
+Os passos são os da mensagem anterior: confirmar que «Depuração USB» está ligada nas opções de programador, tirar e voltar a pôr o cabo, e aceitar a pergunta «Permitir depuração USB?».
+
+O disco continua nos 4,4 GB livres, abaixo do limite de 5 GB.
+
+A opção «Depuração USB» aparece ligada no telemóvel neste momento? («Sim, está ligada» ou «Não a encontro».)
+
+🎯 Próxima etapa: com a depuração USB ativa, verificar no Honor o aspeto final, o som, a religação e os casos de erro da E8.
+⚡ Potência recomendada para a próxima etapa: Élevé - são testes no aparelho com correções pontuais; só sobe para Extra se aparecer um defeito de fundo.
+
+> *Ação (Bash): Lê o resultado da segunda espera pelo telemóvel*
+
+---
+
+## Prompt 8 — Carlos — 22:42
+
+> Sim, está ligada
+
+*Mensagem enviada enquanto o Claude estava a trabalhar; ele responde-lhe sem interromper a tarefa.*
+
+### Resposta do Claude — 22:42
+
+> *Plano apresentado — Passos: Confirmar que o adb já vê o telemóvel; Instalar a versão atual e ver os dois temas; Jogar contra o servidor de ensaio: perguntas, lobby, saída; Casos de erro e religação no telemóvel; Som e fecho da aplicação pelo Android; Corrigir o que aparecer e rever; Registar, documentar e publicar.*
+
+> *Ação (Bash): Vê o estado do telemóvel (modelo, tema, ecrã, versão instalada) e relê como se usam as ferramentas de teste*
+
+> *Ação (Bash): Relê como se usam o segundo jogador simulado e a ponte que corta a ligação, e os níveis do servidor de ensaio*
+
+> *Ação (Bash): Compila a versão atual, instala-a no telemóvel e vê se o servidor de ensaio ou a ponte já estão a correr*
+
+> *Ação (Bash): Lê o fim da ponte e os comandos da ferramenta que conduz a aplicação*
+
+> *Ação (Bash): Arranca o servidor de ensaio local na porta 8080*
+
+> *Ação (Bash): Arranca a ponte local (8081 para 8080), que permite cortar a ligação do telemóvel sem parar o servidor*
+
+> *Ação (Bash): Liga o telemóvel ao servidor de ensaio pela ponte, abre a aplicação e tira a primeira captura (tema escuro)*
+
+O telemóvel já responde: instalei a versão atual, liguei-o ao servidor de ensaio e abri a aplicação. Vejo a primeira captura.
+
+> *Leitura de ficheiro: `e8_inicio_escuro.png`*
+
+> *Ação (Bash): Repõe o tema claro no telemóvel, tira a captura do ecrã inicial e vê o modo de toque e a bateria*
+
+> *Leitura de ficheiro: `e8_inicio_claro.png`*
+
+> *Ação (Bash): Abre a página do sistema com as informações da aplicação, para ver o ícone, e volta à aplicação*
+
+> *Leitura de ficheiro: `e8_icone.png`*
+
+> *Ação (Bash): Lê os níveis que o servidor de ensaio oferece*
+
+> *Ação (Bash): Escreve o nome, escolhe «Criar sala» e espera pela lista de níveis do servidor de ensaio*
+
+> *Ação (Bash): Escolhe o nível, cria a sala de teste e entra no lobby*
+
+*Neste ponto a aplicação resumiu automaticamente a conversa anterior, por ter atingido o limite de memória de trabalho do modelo. Esse resumo é escrito pela aplicação para uso do próprio modelo, não pela equipa, por isso não é reproduzido aqui; o que foi dito antes e depois está nesta transcrição.*
+
+### Resposta do Claude — 22:45
+
+Estou a meio dos testes no Honor: os dois temas e o ícone estão bem, e a sala de teste já está criada. Sigo para o jogo em si.
+
+> *Leitura de ficheiro: `e8_lobby_claro.png`*
+
+> *Ação (Bash): Lê como o segundo jogador simulado responde, e vê o disco, a memória de troca e se o Gradle ficou em memória*
+
+> *Ação (Bash): Para o Gradle para libertar memória, põe um segundo jogador simulado na sala e toca em «Sair da sala» para ver a confirmação*
+
+> *Leitura de ficheiro: `e8_lobby_sair.png`*
+
+> *Ação (Bash): Fica na sala, tira a captura do lobby com dois jogadores e vê o modo de toque do telemóvel e os reprodutores de som da aplicação*
+
+O telemóvel está em modo de vibração e a aplicação, como previsto, não toca música no lobby. Começo agora o jogo com o segundo jogador simulado.
+
+> *Ação (Bash): Começa o jogo, tira a captura da primeira pergunta, responde e tira a captura com a resposta enviada*
+
+> *Leitura de ficheiro: `e8_pergunta_claro.png`*
+
+> *Leitura de ficheiro: `e8_respondida_claro.png`*
+
+> *Ação (Bash): Acompanha o resto da partida: fim da ronda 1, resposta errada na ronda 2 e a ronda de tipo não suportado, com capturas de cada ecrã*
+
+> *Ação (Bash): Espera pelo fim da terceira ronda e pelo pódio, com capturas*
+
+> *Leitura de ficheiro: `e8_fim_ronda_certa.png`*
+
+> *Leitura de ficheiro: `e8_fim_ronda_errada.png`*
+
+A partida completa de perguntas correu bem no Honor (resposta certa, errada, tipo não suportado e pódio). Vejo as capturas que faltam e sigo para os casos de erro.
+
+> *Leitura de ficheiro: `e8_tipo_nao_suportado.png`*
+
+> *Leitura de ficheiro: `e8_podio_claro.png`*
+
+> *Ação (Bash): Sai do pódio para o início e confere no registo do servidor de ensaio como a ligação foi fechada*
+
+> *Ação (Bash): Vê se o servidor de ensaio regista o que recebe e que outras opções tem*
+
+> *Ação (Bash): Lê o resto da ponte que regista o que o telemóvel envia*
+
+> *Carregamento de ferramentas adicionais da aplicação.*
+
+> *Escrita de ficheiro: `ponte_e8.py`*
+
+> *Ação: TaskStop*
+
+Troquei a ponte por uma que regista o que o telemóvel envia e que deixa cortar a rede a pedido; arranco-a e passo aos casos de erro.
+
+> *Ação (Bash): Arranca a ponte nova (8081 para 8080), que regista os pedidos e permite cortar a rede*
+
+> *Ação (Bash): Tenta entrar numa sala que não existe e vê a mensagem e o que o telemóvel pediu ao servidor*
+
+> *Ação (Bash): Entra com o código (em minúsculas) da sala cujo jogo já acabou e vê o que a aplicação mostra*
+
+> *Leitura de ficheiro: `e8_sala_terminada.png`*
+
+> *Ação (Bash): Cria uma sala nova, joga a primeira ronda e corta a rede a meio da segunda durante cinco segundos, para ver a religação no telemóvel e o que ele pede ao servidor*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A religação no Honor funciona como previsto: a rede caiu a meio da ronda, a app verificou a sala por HTTP ao voltar e reentrou, avisando que o servidor zerou a pontuação. Passo agora ao caso de o jogo acabar durante a quebra.
+
+> *Leitura de ficheiro: `e8_a_religar.png`*
+
+> *Ação (Bash): Relê os tempos de espera entre tentativas de religação*
+
+> *Ação (Bash): Lê as constantes da religação (número de tentativas e esperas)*
+
+> *Ação (Bash): Segundo caso: o jogo acaba no servidor enquanto o telemóvel está sem rede, e a rede só volta depois*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A recuperação do pódio após a quebra funcionou, pois a aplicação detectou por HTTP que o jogo tinha terminado. Vou repetir o teste com o segundo jogador ainda na sala para confirmar que a lista fica preenchida.
+
+> *Ação (Bash): Relê como o motor recupera a classificação final por HTTP*
+
+> *Leitura de ficheiro: `e8_podio_recuperado.png`*
+
+> *Ação (Bash): Relê como o servidor de ensaio trata a validade das salas e a sala cheia*
+
+> *Ação (Bash): Repete o caso do jogo que acaba durante a quebra, agora com o segundo jogador ainda na sala no fim*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O pódio recuperado por HTTP mostra a lista que o servidor ainda guardava. Agora reinicio o servidor de ensaio com as opções para testar os casos de erro que faltam: sala cheia, código de criação e resultados avariados.
+
+> *Ação: TaskStop*
+
+> *Ação (Bash): Arranca o servidor de ensaio com lotação de 2 jogadores, código de criação de teste e o endereço dos resultados avariado*
+
+> *Ação (Bash): Tenta criar uma sala com um código de criação errado e vê a mensagem*
+
+> *Ação (Bash): Cria a sala com o código de criação certo e repete o jogo que acaba durante a quebra, agora com o endereço dos resultados a responder 500*
+
+Código de criação (errado e certo) e a alternativa aos resultados avariados funcionam no Honor. Falta a sala cheia, a sessão expirada, as tentativas esgotadas e a saída a meio do jogo.
+
+> *Ação (Bash): Cria no Mac uma sala de dois lugares, enche-a com dois jogadores simulados e tenta entrar nela pelo telemóvel*
+
+> *Leitura de ficheiro: `e8_sala_cheia.png`*
+
+> *Ação (Bash): Corta a rede a meio do jogo e não a devolve, para ver o que a aplicação faz quando esgota as tentativas de religação*
+
+Com a rede cortada de vez, a aplicação desiste à quinta tentativa e volta ao início com a mensagem certa. Sigo para a saída a meio do jogo, o botão de voltar e a ida para segundo plano.
+
+> *Ação (Bash): Testa o botão de voltar do sistema no lobby e a meio do jogo, a ida para segundo plano durante uma ronda e o diálogo de saída*
+
+> *Ação (Bash): Volta a tocar em «Sair do jogo» para ver se o diálogo de confirmação aparece*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O diálogo de saída abre no botão de voltar e a ida para segundo plano não fecha a ligação; um toque em «Sair do jogo» não teve efeito no instante da mudança de ronda. Vou reproduzir esse toque com tempos exatos para ver se o defeito está na aplicação ou no meu guião.
+
+> *Ação (Bash): Confirma a saída a meio do jogo, confere o código de fecho enviado e procura as animações de transição entre ecrãs no código*
+
+> *Ação (Bash): Procura no código as animações entre ecrãs e a lógica do diálogo de saída*
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/AppJogo.kt`*
+
+> *Ação (Bash): Sai a meio de uma ronda com confirmação e confere o código de fecho que o telemóvel envia*
+
+A saída a meio do jogo fecha a ligação com o código 1000. Testo agora a reabertura depois de o Android fechar a aplicação em segundo plano.
+
+> *Ação (Bash): Entra numa sala, manda a aplicação para segundo plano, mata o processo como o Android faria e reabre-a*
+
+> *Leitura de ficheiro: `e8_reaberta.png`*
+
+> *Ação (Bash): Vê que avisos discretos existem e em que momentos são emitidos*
+
+> *Ação (Bash): Depois de reaberta, volta a entrar na sala com o código que ficou preenchido*
+
+> *Ação (Bash): Põe a letra do sistema no dobro do tamanho com a aplicação aberta no lobby e joga uma ronda, com capturas, para ver se nada fica cortado*
+
+A ligação sobreviveu à mudança do tamanho de letra (nenhum fecho no registo). Vejo as capturas em letra grande.
+
+> *Leitura de ficheiro: `e8_grande_lobby.png`*
+
+> *Leitura de ficheiro: `e8_grande_respondida.png`*
+
+> *Leitura de ficheiro: `e8_grande_fim.png`*
+
+> *Ação (Bash): Repõe o tamanho da letra, cria uma sala com o nível do circuito e tira capturas da arena nos dois temas, com o telemóvel pousado*
+
+A arena do circuito abriu no Honor e o telemóvel envia a posição cerca de 12 vezes por segundo, dentro do que o enunciado pede. Vejo as capturas nos dois temas.
+
+> *Leitura de ficheiro: `e8_circuito_claro.png`*
+
+> *Leitura de ficheiro: `e8_circuito_escuro.png`*
+
+> *Ação (Bash): Acompanha o resto desta partida em tema escuro: fim do circuito sem concluir, pergunta, resposta errada e segundo circuito*
+
+Apareceu «Circuito concluído» numa ronda em que eu contava com o telemóvel pousado; vou ver no registo se foi alguém a jogar ou um defeito.
+
+> *Ação (Bash): Lê no registo da ponte as mensagens desta partida, sem as de posição*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O registo mostra que foi o Carlos a jogar, com a esfera a chegar à meta em 40 segundos e 200 pontos atribuídos pelo servidor. Agora fico só a observar o segundo circuito.
+
+> *Ação (Bash): Observa, sem tocar, os textos do ecrã durante o segundo circuito até ao pódio*
+
+> *Leitura de ficheiro: `e8_escuro_fim_circuito.png`*
+
+> *Leitura de ficheiro: `e8_escuro_respondida.png`*
+
+> *Leitura de ficheiro: `e8_escuro_circuito2.png`*
+
+> *Leitura de ficheiro: `e8_escuro_podio.png`*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A partida com os dois circuitos está concluída no Honor, com 400 pontos e o tema escuro verificado em todos os ecrãs. Peço ao Carlos que tire o telemóvel do modo de vibração para confirmar o som, e a seguir testo a sessão expirada.
+
+> *Ação: TaskStop*
+
+> *Ação: TaskStop*
+
+> *Ação (Bash): Faz a ponte deixar de registar as mensagens de estado do circuito (só contam as de posição) e guarda o registo da primeira parte*
+
+> *Ação (Bash): Arranca o servidor de ensaio com salas que expiram ao fim de 30 segundos*
+
+> *Ação (Bash): Volta a arrancar a ponte que regista os pedidos*
+
+> *Ação (Bash): Repõe o tema claro, cria uma sala que expira ao fim de 30 segundos e fica no lobby à espera de ver o que a aplicação faz quando ela expira*
+
+> *Ação (Bash): Repete: tema claro, sala que expira ao fim de 30 segundos e espera no lobby*
+
+---
+
+## Prompt 9 — Carlos — 23:09
+
+> tem son
+
+*Mensagem enviada enquanto o Claude estava a trabalhar; ele responde-lhe sem interromper a tarefa.*
+
+### Resposta do Claude — 23:10
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Carlos confirma que há som, e a sessão expirada também está certa (o servidor fechou com 4004 e a app voltou ao início). Agora vou verificar no sistema do Android em que momentos a música e os efeitos tocam.
+
+> *Ação: TaskStop*
+
+> *Ação (Bash): Volta a arrancar o servidor de ensaio com as opções normais*
+
+> *Ação (Bash): Cria uma pequena ferramenta que lê do Android o estado dos reprodutores de som da aplicação e experimenta-a no ecrã inicial*
+
+> *Ação (Bash): Relê como o som trata o leitor de música (pausa, paragem, libertação e foco de áudio)*
+
+> *Ação (Bash): Joga uma partida e lê, em cada ecrã, se a música está a tocar e se a aplicação tem a vez do som*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A música só toca nos ecrãs previstos e fica muda nas rondas e em segundo plano. Ainda falta confirmar o interruptor de som e o regresso do segundo plano no lobby.
+
+> *Ação (Bash): Testa o interruptor de som (desligado e ligado) e o que acontece à música em segundo plano e com o ecrã apagado*
+
+> *Ação (Bash): Procura onde a aplicação decide que o jogador é o criador da sala*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Os testes no aparelho estão quase todos feitos, sem defeitos graves. Encontrei uma falha: quem criou a sala e é fechado pelo Android não consegue começar o jogo ao reentrar, e vou ler o código para a corrigir.
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/Redutor.kt`*
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/JogoViewModel.kt`*
+
+> *Ação (Bash): Procura onde o ecrã da pergunta mostra a contagem de respostas*
+
+> *Leitura de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcrasDeRonda.kt`*
+
+> *Ação (Bash): Procura nos documentos e nos textos da aplicação o que está escrito sobre quem criou a sala*
+
+> *Ação (Bash): Lê as passagens do README, das decisões e dos textos que falam de quem criou a sala e da reabertura da aplicação*
+
+> *Ação (Bash): Lê as definições de estado e de eventos que a correção vai tocar, e os testes que as usam*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Vou corrigir dois problemas que os testes no telemóvel revelaram: o botão «Começar Jogo» deve reaparecer para quem criou a sala ao voltar a entrar, e o botão de sair deixa de mudar de posição quando a contagem de respostas chega. Primeiro leio os testes existentes para manter o mesmo estilo.
+
+> *Ação (Bash): Lê o início dos testes do redutor e os testes do arranque do jogo*
+
+> *Ação (Bash): Lê os testes de entrada numa sala e o banco de ensaio dos testes do redutor*
+
+> *Edição de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/Eventos.kt`*
+
+> *Edição de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/Redutor.kt`*
+
+> *Edição de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/Estados.kt`*
+
+> *Ação (Bash): Faz a aplicação guardar o código da sala que criou e dizer ao jogo, ao reentrar com esse código, que o jogador é o criador*
+
+> *Ação (Bash): Acrescenta as importações, atualiza o texto do diálogo de saída do lobby e reserva a linha da contagem de respostas no ecrã da pergunta*
+
+Estou a acabar as duas correções no código; a seguir escrevo os testes e compilo.
+
+> *Ação (Bash): Acrescenta os testes das duas correções, compila a aplicação e corre todos os testes*
+
+> *Ação (Bash): Estraga de propósito, uma a uma, as cinco linhas novas e confirma que os testes novos dão por isso (e repõe cada uma)*
+
+> *Ação (Bash): Compila tudo com os testes e o lint, instala a versão corrigida no telemóvel e para o Gradle para libertar memória*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A versão corrigida está instalada e os 277 testes passam. Vou confirmar as duas correções no telemóvel, mas o disco tem só 3,3 GB livres, abaixo do limite combinado, por isso já parei o Gradle.
+
+> *Ação (Bash): No telemóvel: quem criou a sala sai e volta a entrar com o código, e depois o Android fecha a aplicação no lobby; nos dois casos vê-se se o botão de começar volta*
+
+> *Ação (Bash): Faz o campo do código ficar com o código da sala em que se está, para quem criou a sala o encontrar escrito se sair e quiser voltar*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> As duas correções já funcionam no telemóvel; acrescentei o código da sala para quem a criou poder voltar, e a seguir vou recompilar e verificar a posição do botão de sair no aparelho.
+
+> *Ação (Bash): Recompila com testes e lint, instala no telemóvel e para o Gradle*
+
+> *Ação (Bash): Confirma no telemóvel que o código fica escrito para quem criou a sala e que o botão de sair não muda de sítio quando chega a contagem de respostas*
+
+> *Ação (Bash): Joga sozinho para ver a posição do botão de sair enquanto ainda não há contagem de respostas*
+
+> *Ação (Bash): Relê o formato dos pedidos de revisão anteriores e como se chama a bridge do Codex*
+
+Verificado no telemóvel: o botão de sair já não salta e o código fica escrito para quem criou a sala. Atualizo agora os documentos e peço a revisão das alterações ao Codex.
+
+> *Ação (Bash): Lê o fim das decisões e as partes do plano e dos critérios que falam do que faltava verificar no telemóvel*
+
+> *Ação (Bash): Lê por inteiro as linhas dos critérios e do plano que vão ser atualizadas*
+
+> *Ação (Bash): Regista a decisão n.º 57 e atualiza o README com o novo comportamento de quem criou a sala*
+
+> *Escrita de ficheiro: `rascunhos/pedidos/rever-e8-telemovel.md`*
+
+> *Ação (Bash): Pede ao Codex a revisão das correções (só leitura), em segundo plano*
+
+O Codex está a rever as correções em segundo plano. Enquanto isso, faço o teste de esforço da interface no telemóvel (toques repetidos, respostas a dobrar), com a skill própria.
+
+> *Skill carregada: `chaos-qa-engineer`*
+
+### Texto da skill `chaos-qa-engineer`, inserido pela aplicação (1) — 23:24
+
+<details><summary>Texto integral</summary>
+
+> (skill: chaos-qa-engineer)
+> # Chaos QA engineer
+>
+> Goal: break the UI's state logic before the user does. This targets single-user personal apps:
+> **skip security, authentication and authorization entirely.** Answer in the user's language.
+>
+> ## 0. Size the audit first — do not over-test
+>
+> | Situation | Depth |
+> |---|---|
+> | The user reported one bug | Reproduce it → fix → regression test for that exact sequence → the attacks that touch the same component, plus attack 5 |
+> | New or reworked interactive feature | All six attacks, on that feature only |
+> | Full audit of the app requested | All six attacks, screen by screen, starting with the flows that write data |
+>
+> The attacks this table picks are the ones **in scope**. Scope is the feature and whatever shares
+> code with it, never the whole app unless asked.
+>
+> ## 1. Get real proof — use the strongest tool available
+>
+> 1. **E2E runner already in the project** (Playwright, Cypress) → write the torture tests there.
+> 2. **A browser tool in this session** (built-in browser / preview, Chrome) and a dev server → drive
+>    the real page and read the console.
+> 3. **Unit/component runner** (Vitest, Jest + Testing Library, Pytest, Compose UI tests / Espresso
+>    on Android) → state-level tests.
+> 4. **Nothing runnable** → static state trace (below); attack 6 becomes "write the tests for
+>    later", and the report says plainly that nothing was executed.
+>
+> Web app with no E2E tool: propose adding Playwright as a dev dependency, in one line saying why,
+> and wait for a yes. Never install a dependency silently.
+>
+> Ready-made Playwright tests: [references/playwright-recipes.md](references/playwright-recipes.md).
+> Android app: [references/android.md](references/android.md).
+>
+> **Static state trace** — for each interactive element: list every state variable it reads or
+> writes (`useState`, store, signal, ref, ViewModel `StateFlow`), every path that sets it
+> (success, error, cancel, unmount), and check that each path leaves it consistent.
+>
+> ## 2. The six attacks
+>
+> One line each. The scenarios, the code smells to grep for and the fix patterns are in
+> [references/attack-checklist.md](references/attack-checklist.md) — read the sections in scope.
+>
+> 1. **Rage-click & concurrency** — 5 clicks in 1 s fire the action once; mid-flight cancel (close,
+>    navigate, Back) does not update unmounted state; errors reset `isLoading` in `finally`.
+> 2. **Lifecycle** — open → edit → cancel → reopen, four times: no stale data, every button still
+>    alive; delete/update shows without a refresh; Enter/Escape never fire two actions; a click
+>    inside a card does not trigger the card.
+> 3. **Monkey data** — `null`, `undefined`, `[]`, `"   "`; a 500-character word; 500+ items; emoji,
+>    quotes, line breaks, `-1`, `0`, `NaN`.
+> 4. **Navigation & persistence** — Back/Forward mid-edit; hard refresh mid-flow; corrupt or partial
+>    `localStorage` and URL params → the app recovers instead of crashing.
+> 5. **Regressions** — list every shared component, hook, store or util the change touched, find
+>    their other users (grep), re-run their tests or check their screens.
+> 6. **Automate & loop** — encode the worst scenarios from 1–4 as tests; fix until green with zero
+>    console errors; after each fix, re-run the whole suite (not a manual re-audit).
+>
+> ## Rules that keep the audit honest
+>
+> - A happy path proves nothing: every attack in scope needs at least one hostile scenario that was
+>   actually run.
+> - Fix the cause, not the symptom: no `sleep` or arbitrary timeout to hide a race, no empty
+>   `catch`, no loosened or skipped assertion, no deleted failing test.
+> - Console errors and unhandled rejections are failures, even when the screen looks fine.
+> - A bug you could not reproduce is not "fixed" — say so.
+> - Two failed fixes on the same bug → stop, write down what was tried, and ask.
+> - Never commit or push: that is the user's call.
+>
+> ## Report — end every audit with these five sections
+>
+> 1. **Torture scenarios executed** — at least 5, specific to the feature, each marked
+>    ✅ held / ❌ broke / ⚠️ static only.
+> 2. **State bugs & dead buttons found** — reproduction as *Action A → Action B → Bug C*, with
+>    `file:line` of the cause.
+> 3. **Hardening applied** — guards, `finally` blocks, state resets, `stopPropagation`, with
+>    `file:line`.
+> 4. **Automated test results** — the command run and the pass/fail counts (not the full log).
+> 5. **Not covered** — what was not tested, and why.
+>
+>
+> ARGUMENTS: Aplicação Android (Jetpack Compose) Aperture Quiz, no telemóvel Honor ligado por adb, contra o servidor de ensaio local (ponte em 127.0.0.1:8081 que regista os pedidos em /private/tmp/claude-501/s/695933224421/scratchpad/e8/rede.log). Alvos: ecrã inicial (Entrar na sala / Criar sala e entrar), lobby (Começar Jogo, Sair da sala), pergunta de escolha múltipla (resposta uma única vez), diálogo de saída, pódio (Voltar ao início), interruptor de som.
+
+</details>
+
+### Resposta do Claude — 23:24
+
+> *Ação (Bash): Lê a referência da skill para aplicações Android e os títulos da lista de ataques*
+
+> *Ação (Bash): Teste de esforço, primeira parte: rajadas de toques em «Criar sala e entrar», em «Começar Jogo» e em várias opções de resposta ao mesmo tempo, contando o que chega ao servidor*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Os toques repetidos não geraram pedidos duplicados: seis toques em «Criar sala e entrar» resultaram numa só criação, e seis em «Começar Jogo» num só arranque. Vou continuar com as respostas a dobrar, já que o painel de volume do telemóvel estava aberto.
+
+> *Ação (Bash): Teste de esforço: toca em todas as opções de uma pergunta ao mesmo tempo, duas vezes, e conta as respostas que chegam ao servidor*
+
+> *Ação (Bash): Lê a resposta do Codex à revisão das correções*
+
+O Codex acabou a revisão: nenhum achado crítico ou alto, três médios e três baixos, todos sobre casos-limite da lembrança da sala criada. Vou tratá-los antes de continuar o teste de esforço.
+
+> *Ação (Bash): Lê a lista de avisos, a definição de «passagem» e os sítios onde o jogo dá uma sala por inexistente ou expirada*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/SalaCriada.kt`*
+
+> *Ação (Bash): Aplica as correções pedidas pelo Codex: a lembrança da sala criada passa a ter validade e a esquecer-se quando a sala acaba ou desaparece, o código fica escrito logo na criação, e a contagem de respostas cabe sempre numa linha*
+
+> *Ação (Bash): Escreve os testes da lembrança da sala criada (nove casos, seguindo o jogo mudança a mudança) e confere as assinaturas que eles usam*
+
+Estou a compilar as correções pedidas pelo Codex, com nove testes novos para a lembrança da sala criada.
+
+> *Ação (Bash): Compila e corre todos os testes e o lint depois das correções pedidas pelo Codex*
+
+> *Ação (Bash): Estraga de propósito, uma a uma, dez linhas da lembrança da sala criada e confirma que os testes dão por isso (repondo cada uma)*
+
+Os dez testes de mutação apanharam tudo. Instalo a versão final no telemóvel para conferir estes casos no aparelho e acabar o teste de esforço.
+
+> *Ação: TaskStop*
+
+> *Ação (Bash): Ensina a ponte a recusar só as ligações WebSocket (para ensaiar «sala criada mas entrada falhada») e volta a arrancá-la*
+
+> *Ação (Bash): Compila e instala a versão final no telemóvel, para o Gradle e confere o disco, a ponte e a bateria*
+
+> *Ação (Bash): No telemóvel: a sala é criada mas a entrada falha logo a seguir, e depois o criador sai do lobby; nos dois casos vê-se se o caminho de volta fica pronto*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Os dois casos apontados pelo Codex já funcionam no telemóvel, e sigo agora com as respostas em dobro e a letra grande.
+
+> *Ação (Bash): Com a letra a dobrar: rajada em «Começar Jogo» e posição do botão de sair antes e depois da contagem; depois toca em todas as opções ao mesmo tempo e conta as respostas enviadas*
+
+> *Leitura de ficheiro: `e8_grande_contagem.png`*
+
+> *Ação (Bash): Teste de esforço, segunda parte: abrir e cancelar o diálogo de saída quatro vezes, quatro toques em «Sair», trocar de modo oito vezes e rajada em «Entrar na sala»*
+
+O jogo acabou a meio do meu guião (o diálogo de saída fechou-se sozinho no pódio, como previsto). Repito esta parte numa sala com rondas mais longas.
+
+> *Ação (Bash): Repete a segunda parte do teste de esforço numa sala com rondas de um minuto*
+
+> *Ação (Bash): Teste de esforço, terceira parte: cancelar a entrada a meio com a tecla de voltar (três tempos diferentes) e dez toques seguidos no interruptor de som*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Os cancelamentos fecham sempre a ligação com código 1000, por isso a tecla de voltar nunca chega a tempo; vou atrasar as respostas na ponte para a apanhar a meio.
+
+> *Ação: TaskStop*
+
+> *Ação (Bash): Ensina a ponte a atrasar as respostas do servidor a pedido e volta a arrancá-la*
+
+> *Ação (Bash): Com as respostas do servidor atrasadas, cancela a entrada numa sala em três momentos diferentes e confere que nada fica pendurado e que o botão continua a funcionar*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Cancelar a meio da entrada funciona nos três momentos (verificação, ligação a abrir e espera pela sala): volta ao início e as respostas atrasadas são ignoradas. Ainda faltam o interruptor de som, os nomes estranhos e os toques ao acaso.
+
+> *Ação (Bash): Teste de esforço: dez e onze toques seguidos no interruptor de som, e um nome só com espaços*
+
+> *Ação (Bash): Vê em pormenor o que o ecrã inicial tem neste momento (texto do nome, estado do botão e do interruptor)*
+
+> *Ação (Bash): Repete o teste do interruptor de som lendo o elemento certo, deixa o som ligado e repõe o nome*
+
+O interruptor de som não perde nem duplica toques, e com o nome só com espaços o botão de entrar fica desativado. Testo agora um nome com HTML e aspas, e depois toques ao acaso.
+
+> *Ação (Bash): Escreve um nome com marcas de HTML, aspas e «&» e entra numa sala, para ver se aparece como texto simples e se o servidor o recebe intacto*
+
+> *Ação (Bash): Repete com um nome só em caracteres simples: marcas de HTML, «&» e aspas*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O nome com HTML chega intacto ao servidor, por isso vou fazer cerca de 240 toques aleatórios dentro da app, sem mexer na barra do sistema, para ver se algo falha.
+
+> *Ação (Bash): Dá 240 toques ao acaso dentro da área da aplicação (com algumas teclas de voltar), e confere que a aplicação não rebenta nem fica bloqueada*
+
+> *Ação (Bash): Vê, só por nomes de ecrãs e horas (sem ler conteúdo nenhum), que ecrãs do WhatsApp ficaram abertos ou foram abertos durante os toques ao acaso*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Parei o teste porque alguns toques ao acaso abriram o WhatsApp no telemóvel; agora estou só a ver, pelos nomes dos ecrãs, o que pode ter acontecido lá dentro.
+
+> *Ação (Bash): Lista, só por nomes e horas, todos os ecrãs que estiveram à frente durante os toques ao acaso, e procura sinais de chamadas ou de teclado aberto no WhatsApp*
+
+> *Carregamento de ferramentas adicionais da aplicação.*
+
+> *Ação: PushNotification*
+
+> *Ação (Bash): Reescreve a decisão n.º 57 e o README com o comportamento final e prepara o pedido de verificação das correções para o Codex*
+
+> *Ação (Bash): Pede ao Codex a verificação das correções (só leitura), em segundo plano*
+
+> *Plano apresentado — Passos: Confirmar que o adb já vê o telemóvel; Instalar a versão atual e ver os dois temas; Jogar contra o servidor de ensaio: perguntas, lobby, saída; Casos de erro e religação no telemóvel; Som e fecho da aplicação pelo Android; Corrigir o que apareceu e pedir revisão ao Codex; Teste de esforço da interface (parado: toques no WhatsApp); Verificação das correções pelo Codex; Registar, documentar e publicar.*
+
+O Codex está a verificar as correções. Enquanto isso atualizo os critérios, o plano e o registo de IA com o que foi visto no telemóvel esta noite, incluindo o incidente do WhatsApp.
+
+> *Ação (Bash): Lê as restantes linhas dos critérios que falam do que foi ou não verificado no telemóvel*
+
+> *Ação (Bash): Atualiza os critérios e o plano com o que foi verificado no telemóvel esta noite e o que continua por verificar*
+
+> *Ação (Bash): Lê a secção do README sobre o estado dos requisitos e o que falta*
+
+> *Ação (Bash): Atualiza o README, regista os dois pedidos do Carlos no histórico (com o incidente dos toques no WhatsApp) e anota a lição nas notas locais*
+
+Estou a fechar o registo desta noite (diário e histórico) enquanto espero pela verificação do Codex; depois publico tudo.
+
+> *Ação (Bash): Relê o formato do último bloco do diário e vê se o Codex já acabou*
+
+> *Ficheiro enviado à equipa: `e8_lobby_claro.png`, `e8_circuito_claro.png`, `e8_circuito_escuro.png`, `e8_escuro_podio.png`, `e8_a_religar.png`, `e8_criada_sem_entrar.png` — Capturas do Honor desta noite: lobby, circuito nos dois temas, pódio, aviso de religação e o ecrã depois de «sala criada mas entrada falhada».*
+
+> *Leitura de ficheiro: `e8_criada_sem_entrar.png`*
+
+> *Ação (Bash): Escreve o bloco do diário desta noite e relê a ficha da conversa*
+
+> *Ação (Bash): Relê como o exportador da conversa trata os resumos injetados e o que a ficha tem*
+
+> *Ação (Bash): Relê as alterações finais ao ViewModel, linha a linha*
+
+> *Ação (Bash): Lê a verificação do Codex às correções*
+
+> *Ação (Bash): Vê se o servidor diz quando a sala expira e como o jogo trata hoje a religação*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Codex deu seis achados como resolvidos ou encerrados e trouxe cinco novos, todos em casos muito raros; trato os que valem a pena e registo o resto como limite conhecido.
+
+> *Ação (Bash): Acerta os comentários, o README e a decisão n.º 57 com os limites conhecidos, guarda também o nome quando a sala é criada, e recompila, testa e instala a versão final*
+
+> *Ação (Bash): Prova de fumo da versão final no telemóvel (criar sala, lobby, sair), depois fecha a aplicação e desfaz o redirecionamento para o servidor de ensaio*
+
+Versão final instalada e a funcionar; fechei a aplicação no telemóvel e desfiz a ligação ao servidor de ensaio. Falta só exportar a transcrição, ler a parte nova e publicar.
+
+> *Ação: TaskStop*
+
+> *Ação: TaskStop*
+
+> *Ação (Bash): Acerta a hora no diário, termina os jogadores simulados que sobraram e exporta a transcrição da conversa*

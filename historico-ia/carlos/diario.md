@@ -329,3 +329,32 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - Tudo o que precisa de um telemóvel: ver e ouvir a aplicação, os casos de erro da E8 (sala cheia, sessão expirada, classificação no fim), o teste de esforço da interface, o nível «Sensores» no servidor real e o segundo telemóvel.
 - Antes da entrega: repetir as verificações da E9 sobre o último commit e decidir a visibilidade do repositório.
 
+### Testes no telemóvel (etapas E6, E7 e E8) — 22:15 às 23:52
+
+**Feito**
+
+- O Honor só apareceu no `adb` às 22:42: a depuração USB estava desligada no telemóvel.
+- Na versão final, contra o servidor de ensaio e com uma ponte local que regista cada pedido e deixa cortar a rede: os dois temas e o ícone; uma partida completa de perguntas; todos os casos de erro (sala inexistente, sala cheia, sessão terminada, sessão expirada, código de criação inválido); a religação com verificação por HTTP e as cinco tentativas esgotadas; a classificação recuperada quando o jogo acaba durante a quebra (também com os resultados a responder 500); a saída com confirmação; o segundo plano; a letra a dobrar; o fecho da aplicação pelo Android.
+- O Carlos jogou à mão os dois circuitos do nível de ensaio e concluiu-os (200 pontos cada); o telemóvel envia a posição cerca de 12 vezes por segundo.
+- Som: a música toca e cala-se nos momentos certos (lido no estado de áudio do Android) e o Carlos confirmou que se ouve.
+- Teste de esforço da interface: toques repetidos, respostas a dobrar, cancelamentos a meio com o servidor atrasado, interruptor de som, nome com HTML. Tudo se aguentou.
+- Dois defeitos pequenos encontrados e corrigidos. Revisão do Codex: três achados médios e três baixos, tratados (um deles, comparar também o nome do jogador, não foi seguido). Verificação das correções: os seis dados por resolvidos ou encerrados, mais dois médios e três baixos sobre casos muito raros; dois ficaram como limites conhecidos na decisão n.º 57, o resto foi acertado. 287 testes a passar; 15 erros repostos de propósito, todos apanhados.
+
+**Decisões** (`docs/decisoes.md`, n.º 57)
+
+- Quem criou a sala e volta a entrar nela continua a poder começá-la (a aplicação lembra-se da última sala criada durante duas horas, e esquece-a quando o servidor a dá por acabada).
+- A linha da contagem de respostas existe desde o início da ronda, para o botão de sair não saltar.
+- Não se compara o nome do jogador para decidir quem criou a sala (o Codex preferia que sim; a decisão explica porquê).
+
+**Problemas encontrados**
+
+- **Toques fora da aplicação.** O último teste eram 240 toques ao acaso dentro da área da aplicação. Uma notificação apareceu por cima dela e alguns toques foram parar ao WhatsApp do telemóvel durante cerca de vinte segundos. O teste foi parado e o Carlos avisado para confirmar se saiu alguma mensagem sem querer. Não se repete num telemóvel pessoal sem o prender primeiro à aplicação.
+- O disco voltou a descer abaixo do limite combinado (3,3 GB livres), por causa da memória de troca do macOS.
+- O painel de volume do telemóvel tapa a leitura do ecrã pelas ferramentas de teste: dois guiões pararam por causa disso.
+
+**Por fazer**
+
+- Uma partida completa contra o servidor real com a versão final (nível «Sensores» incluído), e o Carlos dizer como está a sensibilidade da esfera e se gosta dos sons.
+- O Pocophone F1 do Afonso; as dicas do circuito com o TalkBack ligado; um aviso por cima do teclado.
+- Antes da entrega: repetir as verificações da E9 sobre o último commit e decidir a visibilidade do repositório.
+
