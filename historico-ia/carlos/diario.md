@@ -278,3 +278,31 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - Jogar o nível «Sensores» no servidor real e afinar a sensibilidade da esfera.
 - Etapa E7 (som e música).
 
+### Entrega adiantada (E9) e som (E7), sem telemóvel — 20:15 às 21:25
+
+**Feito**
+
+- Registo da etapa E6 publicado, com a transcrição.
+- Verificações da entrega feitas uma primeira vez: clone limpo a compilar do zero, APK inspecionados, procura de segredos nos ficheiros e em todo o histórico; README organizado pelo que o enunciado pede e conferido contra o código pelo Codex (14 imprecisões corrigidas).
+- Som: oito sons calculados por um script do projeto, as regras de quando há som, a parte que fala com o Android e o interruptor no ecrã inicial. Revisto duas vezes pelo Antigravity (15 e 7 achados, todos tratados).
+- 257 testes da aplicação a passar; 29 erros repostos de propósito, todos apanhados.
+
+**Decisões** (`docs/decisoes.md`, n.os 51 a 53; 25, 34 e 45 precisadas)
+
+- Sons calculados por script, em vez de gerados pelo Stable Audio: o modelo não cabia no disco.
+- Só há som com o interruptor ligado, a aplicação à vista e o telemóvel fora do modo silencioso; a música só nas esperas, e cede sempre a vez.
+- WAV sem compressão, depois de a revisão apontar que o Opus em OGG pode falhar no Android 8 e 9.
+
+**Problemas encontrados**
+
+- O gerador de áudio local não tinha o modelo (5,9 GB) e o Mac tinha 5,2 GB livres e a memória de troca quase cheia.
+- O Codex ficou sem quota a meio da revisão do som; fez-se com o Antigravity.
+- A primeira versão da parte Android do som tinha quatro erros sérios que nenhum teste podia apanhar (só correm num telemóvel): foi a revisão por outra ferramenta que os encontrou. Continua por ouvir num aparelho.
+- A linha do enunciado com o código de criação voltou a aparecer na saída de um comando. Não foi escrita em ficheiro nenhum.
+
+**Por fazer**
+
+- Com um telemóvel ligado: ouvir o som (volumes, repetição da música, modo silencioso, uma chamada a meio), além do que já vinha da E6 (temas, ícone, TalkBack, avisos por cima do teclado) e dos casos de erro da E8.
+- O Carlos e o Afonso ouvirem a amostra dos sons e dizerem se gostam; se preferirem os do Stable Audio, libertar cerca de 8 GB e autorizar a descarga do modelo.
+- Jogar o nível «Sensores» no servidor real; decidir a visibilidade do repositório para a entrega.
+

@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 20:14
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 21:14
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -1431,3 +1431,223 @@ Etapa E6 publicada em `main` (commits `a265db6` e `f8b6a31`), sem telemóvel: a 
 > *Leitura de ficheiro: `CircuitoAMeio_Light.png`*
 
 > *Ação (Bash): Regista o novo pedido, atualiza a ficha e exporta a transcrição da sessão*
+
+> *Ação (Bash): Localiza a parte nova da transcrição, procura dados que não podem lá estar e lê o início*
+
+> *Ação (Bash): Lê o texto da parte nova da transcrição (sem as linhas de ações)*
+
+> *Ação (Bash): Publica o registo de IA da etapa E6 (histórico, diário, registos das bridges e transcrição)*
+
+> *Ação (Bash): Lê o que o plano, o guia de estilo e as decisões dizem sobre a etapa do som*
+
+> *Ação (Bash): Lê a proposta de som do guia de estilo e a nota sobre o Audio Studio; vê a memória e o disco disponíveis*
+
+A preparar a etapa E7 (som): antes de gerar áudio, confiro memória e disco, porque o Mac está com a memória de troca quase cheia e o disco perto do limite combinado de 5 GB.
+
+> *Ação (Bash): Vê o que ocupa a memória, se os modelos de áudio já estão no disco e o que o Audio Studio precisa*
+
+> *Ação (Bash): Procura onde estão (ou se estão) os modelos do Audio Studio no disco*
+
+> *Ação (Bash): Confirma onde o Audio Studio guarda os modelos e se já lá estão*
+
+> *Plano apresentado — Passos: Registar o pedido e ver os ecrãs redesenhados; Publicar o registo de IA da etapa E6; E7: ver se dá para gerar som (disco e memória); E9 adiantada: clone limpo e procura de segredos; E9 adiantada: README final e critérios; E8: casos de erro cobertos por testes; Rever por outra ferramenta e publicar; E7: som e música (à espera de espaço em disco).*
+
+> *Ação (Bash): Faz um clone limpo do repositório e compila-o do zero (versões de desenvolvimento e final), com testes e lint*
+
+> *Ação (Bash): Procura ficheiros proibidos e padrões de segredos nos ficheiros seguidos e no histórico do Git*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Nenhum segredo indevido apareceu nos ficheiros. Agora vou verificar os autores dos commits e o histórico com a ferramenta de termos reservados enquanto o clone limpo compila.
+
+> *Ação (Bash): Vê os autores de todos os commits e como funciona a ferramenta de termos reservados*
+
+> *Ação (Bash): Passa a ferramenta de termos reservados por todos os commits do histórico e pelas mensagens de commit; vê a visibilidade do repositório*
+
+> *Leitura de ficheiro: `README.md`*
+
+> *Ação (Bash): Lê o que o enunciado pede para o README (sem tocar no anexo)*
+
+> *Ação (Bash): Lê a lista do que o enunciado pede na entrega, saltando as linhas que possam falar do código de criação*
+
+> *Ação (Bash): Confere que casos de erro da etapa E8 já estão cobertos por testes automáticos*
+
+> *Ação (Bash): Vê se o clone limpo já acabou de compilar*
+
+> *Ação (Bash): Inspeciona os APK do clone limpo (permissões, versões do Android, configuração de rede, WebView) e apaga o clone*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O clone limpo compila do zero em versão de desenvolvimento e final, com 237 testes passando e lint sem erros, e os APKs pedem só `INTERNET`. Agora vou identificar de que biblioteca vem a referência a `WebView` dentro do APK, para documentá-la.
+
+> *Ação (Bash): Descobre que classe do APK refere o nome WebView e confirma que o código da aplicação não usa nenhuma*
+
+> *Ação (Bash): Lê o documento dos critérios de avaliação, para o atualizar*
+
+> *Ação (Bash): Reorganiza o README pela ordem do que o enunciado pede: equipa, funcionalidades, requisitos por concluir, arquitetura, minSdk e permissões*
+
+> *Ação (Bash): Atualiza os critérios de avaliação (com a secção da entrega), o plano e as notas locais da máquina*
+
+> *Ação (Bash): Pede ao Codex que confira o README e os documentos contra o código e contra o que o enunciado pede*
+
+> *Ação (Bash): Vê que ferramentas de áudio existem no Mac (para converter e ouvir sons)*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O disco não tem espaço para o modelo de áudio (5,9 GB), então gero os sons de base com um script nosso, sem download, e depois posso trocá-los pelos do Stable Audio. Agora confiro o codificador e os estados do jogo.
+
+> *Ação (Bash): Confirma o codificador OGG e lê os estados do jogo e o ViewModel, para ligar os sons aos momentos certos*
+
+> *Escrita de ficheiro: `scripts/gerar_sons.py`*
+
+> *Ação (Bash): Gera os sons em WAV e mede a duração, o volume e a continuidade de cada um*
+
+> *Ação (Bash): Gera os ficheiros OGG na pasta de recursos da aplicação, confere o formato e confirma que gerar duas vezes dá ficheiros iguais*
+
+> *Ação (Bash): Vê como estão feitos os testes dos scripts, para escrever o do gerador de sons no mesmo estilo*
+
+> *Ação (Bash): Lê a verificação do Codex ao README e aos documentos*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A verificação do Codex encontrou 14 pontos de rigor, um deles grave: o «envio único» tem uma exceção após uma quebra de ligação que o README não menciona. Vou corrigi-los todos antes de continuar com o som.
+
+> *Ação (Bash): Lê as decisões e as passagens do plano e do README que a verificação apontou*
+
+> *Ação (Bash): Acerta o README com os pontos da verificação: exceção ao envio único, permissões do manifesto final, funcionalidades em falta e rigor de várias frases*
+
+> *Ação (Bash): Acerta os critérios, as decisões 25 e 34 e o plano com os pontos da verificação*
+
+> *Ação (Bash): Publica o README reorganizado, os critérios com a secção da entrega e o registo da verificação do Codex*
+
+> *Plano apresentado — Passos: Registar o pedido e ver os ecrãs redesenhados; Publicar o registo de IA da etapa E6; E9 adiantada: clone limpo, segredos, README e critérios; E7: sons sintetizados por um script nosso; E7: motor de som, botão e ligação ao jogo; E7: revisão por outra ferramenta e correções; E7: documentar, registar e publicar; E8: casos de erro no telemóvel (à espera do telemóvel).*
+
+> *Ação (Bash): Faz a música descer ao silêncio no ponto em que se repete, regenera os sons e escreve o teste do gerador*
+
+> *Ação (Bash): Lê o topo do ecrã inicial, os textos existentes e o fim do ViewModel, para ligar o botão de som*
+
+Os sons estão gerados e testados (8 ficheiros, 332 KB). A escrever agora a parte do jogo: que som toca em que momento, o respeito pelo modo silencioso e o botão de som.
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/jogo/Sons.kt`*
+
+> *Ação (Bash): Acerta o diretor de som para as interrupções e põe os dois ícones do botão de som nos recursos*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/som/SomDoTelemovel.kt`*
+
+> *Ação (Bash): Vê os dados de apoio que os testes do jogo já têm, para escrever os testes do som*
+
+> *Ação (Bash): Liga o som ao jogo: fila própria no ViewModel, botão de som no ecrã inicial, textos e pré-visualizações*
+
+> *Ação (Bash): Escreve os testes do som (que som em que momento, e quando pode soar) e corre a construção, os testes e o lint*
+
+> *Ação (Bash): Trata o aviso novo do lint e volta a desenhar os ecrãs, para ver o botão de som*
+
+> *Leitura de ficheiro: `InicioComCodigo_Light.png`*
+
+> *Ação (Bash): Estraga de propósito treze regras do som, uma de cada vez, para confirmar que os testes as apanham*
+
+> *Ação (Bash): Pede ao Codex a revisão da etapa do som (parte Android, lógica e gerador)*
+
+> *Ação (Bash): Confirma que o som não acrescentou permissões e que os .ogg ficam sem compressão no APK; lê os documentos a atualizar*
+
+> *Ação (Bash): Documenta a etapa do som: registo de gerações, decisões 51 a 53, guia de estilo, plano e README*
+
+> *Ação (Bash): Junta todos os sons num só ficheiro de amostra, para o Carlos os ouvir pela ordem em que aparecem no jogo*
+
+> *Ficheiro enviado à equipa: `rascunhos/e7/amostra_dos_sons.m4a` — Os sons da aplicação, pela ordem em que aparecem no jogo (49 s): toque numa opção, resposta recebida, três nós seguidos, circuito concluído, ronda certa, ronda errada, pódio e, no fim, a música de fundo com o ponto em que se repete. Eu não os consigo ouvir: diz-me se gostas e se o volume está bem.*
+
+> *Ação (Bash): Corre todos os testes dos scripts (bridges e commit, exportador, captura e gerador de sons)*
+
+> *Ação (Bash): Espera pela revisão do Codex à etapa do som*
+
+O Codex esgotou a quota a meio da revisão do som (só volta às 22:28). Peço a mesma revisão ao Antigravity; enquanto ela corre não mexo em ficheiros do repositório.
+
+> *Ação (Bash): Vê o que ficou registado da chamada falhada ao Codex e a quota do Antigravity*
+
+> *Ação (Bash): Pede ao Antigravity a revisão da etapa do som*
+
+> *Ação (Bash): Lê o que o Codex já tinha apurado antes de ficar sem quota (só leitura)*
+
+> *Ação (Bash): Espera pela revisão do Antigravity à etapa do som*
+
+A revisão do Antigravity ao som ainda está a correr (costuma demorar uns 8 minutos); continuo à espera sem tocar no repositório.
+
+> *Ação (Bash): Continua à espera da revisão do Antigravity*
+
+> *Ação (Bash): Lê a revisão do Antigravity à etapa do som*
+
+A revisão do Antigravity chegou e é longa (32 KB). Vejo primeiro os títulos dos achados, por gravidade, e depois leio os pormenores dos que contam.
+
+> *Ação (Bash): Lista os títulos dos achados da revisão do som e o resumo final*
+
+> *Ação (Bash): Lê os quatro achados altos da revisão do som*
+
+> *Ação (Bash): Lê os achados médios e baixos da parte Android*
+
+> *Ação (Bash): Lê os achados da lógica do som, do botão e do gerador, e o que a revisão deu por certo*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> A revisão do Antigravity encontrou 15 problemas (4 graves), sobretudo na camada que comunica com o Android, que não consigo ouvir nem testar aqui. Vou corrigi-la e, antes disso, vejo como o motor publica as mudanças de estado.
+
+> *Ação (Bash): Vê onde o motor do jogo muda de estado e as versões das bibliotecas de atividade*
+
+> *Ação (Bash): Lê as linhas do motor onde o estado é publicado*
+
+> *Ação (Bash): Passa os sons para WAV sem compressão (sem ffmpeg, iguais em qualquer máquina), regenera-os e acerta o teste do gerador*
+
+> *Ação (Bash): Acerta a verificação do início dos sons e volta a correr o teste do gerador*
+
+> *Ação (Bash): Lê o início dos testes do motor do jogo, para acrescentar o teste das passagens de estado*
+
+> *Ação (Bash): Lê os auxiliares dos testes do motor e o primeiro teste, como modelo*
+
+> *Ação (Bash): Lê os auxiliares de entrada numa sala nos testes do motor*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Estou a refazer a camada de som com as correções da revisão; depois vou verificar a fila própria, o foco de áudio e a recuperação de erros.
+
+> *Ação (Bash): Faz o motor do jogo publicar cada mudança de estado, uma a uma, para o som não perder nenhuma*
+
+Now the pure sound logic (synchronous director with the audio-focus states) and the rewritten Android layer.
+
+> *Ação (Bash): Reescreve as regras do som: um só som por momento, música que cede a vez a outras aplicações e diretor sem esperas*
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/som/SomDoTelemovel.kt`*
+
+> *Ação (Bash): Liga o ViewModel, o ecrã de topo e o interruptor de som à camada de som refeita*
+
+Agora os testes: reescrevo os do som para as regras novas (suspender, retomar, perder a vez, leitor avariado) e acrescento o das passagens de estado do motor.
+
+> *Ação (Bash): Reescreve os testes do som para as regras novas, acrescenta o teste das passagens de estado e corre tudo*
+
+> *Ação (Bash): Confirma permissões e sons sem compressão no APK e estraga de propósito dezasseis regras do som e do motor para ver se os testes as apanham*
+
+> *Ação (Bash): Reforça o teste das passagens de estado para apanhar perdas quando há eventos em fila, e confirma com a mutação*
+
+> *Ação (Bash): Atualiza as decisões, o guia de estilo, o registo de gerações, o plano e o README com o formato novo e as regras da música*
+
+> *Ação (Bash): Acerta duas frases do guia de estilo, escreve o pedido da segunda verificação e confirma que tudo compila e passa*
+
+> *Ação (Bash): Pede ao Antigravity a segunda verificação, só das correções do som*
+
+> *Ação (Bash): Espera pela segunda verificação do Antigravity (sem tocar no repositório)*
+
+A segunda verificação do Antigravity terminou. Vejo primeiro os títulos dos achados e o estado de cada um dos 15 anteriores.
+
+> *Ação (Bash): Lista os títulos da segunda verificação do som*
+
+> *Ação (Bash): Lê os sete achados da segunda verificação e o estado dos quinze anteriores*
+
+A segunda verificação deu 12 dos 15 por resolvidos e trouxe 7 pontos (1 médio: perder a vez no som durante a descida de volume). Corrijo-os já.
+
+> *Ação (Bash): Aplica as sete correções da segunda verificação (perda da vez durante a descida, leitor de ecrã, interruptor sem salto, textos) e corre tudo*
+
+> *Ação (Bash): Limpa um nome no interruptor e relê a parte da música no som do telemóvel, de ponta a ponta*
+
+> *Ação (Bash): Volta a compilar e a testar tudo, redesenha os ecrãs e corre os testes dos scripts*
+
+> *Leitura de ficheiro: `InicioComCodigo_Dark.png`*
+
+> *Ação (Bash): Preenche o registo deste pedido (histórico e diário), exporta a transcrição e lê a parte nova*

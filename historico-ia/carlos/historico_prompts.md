@@ -390,8 +390,31 @@ No fim: compilação limpa, 237 testes a passar (28 novos: a dica e o seu ritmo,
 
 > Está bem, podes continuar.
 
-**Resposta (resumo):** EM CURSO
+**Resposta (resumo):** O Claude retomou o trabalho onde tinha ficado, ainda sem telemóvel ligado (confirmou-o com o `adb`), e fez três coisas: fechou o registo da etapa E6, adiantou as verificações da entrega (E9) e fez a etapa do som (E7) no que não depende de um telemóvel.
 
-**Modificações:** EM CURSO
+**Registo da E6.** Viu os ecrãs redesenhados depois das últimas correções (o que tinha ficado por fazer na resposta anterior), exportou a transcrição, leu a parte nova e publicou o registo.
+
+**Entrega adiantada (E9).** Um clone novo do repositório compilou do zero as versões de desenvolvimento e final, com os testes e o lint a passar. Os dois APK foram inspecionados: só pedem `INTERNET` (mais a permissão interna do `androidx.core`), e a única referência ao nome `WebView` vem de uma classe dessa biblioteca que a aplicação não usa. A procura de segredos não encontrou nada: nenhum ficheiro proibido está nem alguma vez esteve no Git, a ferramenta de termos reservados passou pelos 26 commits do histórico e pelas mensagens de commit sem achados, e os autores dos commits usam os endereços `noreply` do GitHub. O README foi reorganizado pela ordem do que o enunciado pede (equipa, funcionalidades, requisitos por concluir, arquitetura, `minSdk`, permissões) e `docs/criterios.md` ganhou uma secção sobre a entrega. O Codex conferiu o README contra o código e apontou 14 imprecisões, todas corrigidas. As que mais contam: o «envio único» da resposta tem uma exceção depois de uma quebra de ligação (decisão n.º 35), que o README não dizia; e o manifesto final tem uma segunda linha de permissão, da biblioteca `androidx.core`, que passou a estar na tabela.
+
+**Som (E7).** O plano era gerar os sons com o Audio Studio (Stable Audio), mas o modelo ocupa 5,9 GB, ainda não estava descarregado e o Mac tinha 5,2 GB livres, com a memória de troca quase cheia. Em vez de parar a etapa, o Claude escreveu `scripts/gerar_sons.py`, que calcula os sons por contas (somas de ondas simples com o timbre de um sino pequeno, sempre nas mesmas cinco notas): sete efeitos e uma música de fundo de 24 segundos. Sem modelo de IA, sem gravações, sem descargas, e com ficheiros iguais em qualquer máquina. Enviou ao Carlos uma amostra com todos os sons de seguida, porque não os consegue ouvir.
+
+Na aplicação: cada momento do jogo pede um som (`jogo/Sons.kt`); só há som com o interruptor «Som» do ecrã inicial ligado, a aplicação à vista e o telemóvel fora do modo silencioso; a música toca só nas esperas e cede a vez a chamadas e a outras aplicações. A parte que fala com o Android (`ui/som/SomDoTelemovel.kt`) corre numa thread só para o som. O motor do jogo passou a publicar cada mudança de estado, uma a uma (`passagens`), para o som não perder nenhuma.
+
+O Codex ficou sem quota a meio da revisão do som (só voltava às 22:28), por isso a revisão foi feita pelo Antigravity: **15 achados (4 altos, 6 médios, 5 baixos), todos tratados.** Os altos: fechar a aplicação enquanto a música abria podia deixá-la a tocar com a aplicação fechada; a música largava a vez no som do telemóvel quando só a devia suspender (numa chamada, nunca mais voltava); um erro do leitor de música deixava-o inutilizável até ao fim; e o formato escolhido primeiro (Opus dentro de OGG) pode falhar em telemóveis com Android 8 e 9, que a aplicação suporta. Os sons passaram a WAV sem compressão (1,4 MB ao todo), que toca em todos os Android. A segunda verificação do Antigravity deu 12 dos 15 por resolvidos e 3 em parte, e trouxe 7 pontos novos (1 médio, 6 baixos), também tratados: o médio era perder a vez no som durante os dois décimos de segundo em que a música desce de volume para parar. Com um leitor de ecrã ligado deixou de haver música de fundo (os efeitos mantêm-se).
+
+Os testes novos foram postos à prova: 29 regras do som e do motor estragadas de propósito, uma de cada vez, todas apanhadas (um dos testes teve de ser reforçado para apanhar a última). As últimas sete correções só foram conferidas pela compilação e pelos testes, não por uma terceira revisão.
+
+No fim: 257 testes da aplicação e 341 verificações dos scripts a passar, lint sem erros. **O som não foi ouvido num telemóvel**: a parte que fala com o Android só foi verificada por leitura, e os volumes e o gosto ficam por confirmar.
+
+Ao ler no enunciado o que se pede para o README, a linha do anexo com o código de criação de salas voltou a aparecer na saída de um comando do Claude (um filtro por palavras com acentos falhou). Não foi escrita em nenhum ficheiro, pedido ou commit, e a transcrição exportada não inclui saídas de comandos; ficou anotada, nas notas locais da máquina, a forma segura de ler essa parte do enunciado.
+
+**Modificações:**
+
+- `README.md` (reorganizado; funcionalidades, permissões do manifesto final, som), `docs/criterios.md` (estado depois da E7 e secção 6, «Entrega»), `docs/plano.md` (E1, E7, E8 e E9), `docs/decisoes.md` (n.os 25, 34 e 45 precisadas; 51 a 53 novas), `docs/direcao-artistica.md` («O que ficou na etapa E7»), `docs/ferramentas-ia.md`.
+- `scripts/gerar_sons.py` e `scripts/testes/testar_gerar_sons.py` (novos); `app/src/main/res/raw/` (oito sons em WAV).
+- `app/src/main/java/pt/ipt/aperturequiz/jogo/Sons.kt` (novo: que som em que momento, `DiretorDeSom`), `jogo/MotorJogo.kt` (`passagens`), `ui/som/SomDoTelemovel.kt` (novo), `ui/JogoViewModel.kt`, `ui/AppJogo.kt`, `ui/ecras/EcraInicial.kt` (interruptor de som), `MainActivity.kt`, `res/values/strings.xml`, `res/drawable-nodpi/icone_som.png` e `icone_sem_som.png`; pré-visualizações.
+- Testes: `jogo/SonsTest.kt` (novo, 20 testes) e um teste novo em `jogo/MotorJogoTest.kt`.
+- `historico-ia/geracoes.md` (os sons), `historico-ia/bridges/` (a verificação dos documentos pelo Codex, a revisão do som que o Codex não acabou, e as duas revisões do Antigravity); pedidos em `rascunhos/pedidos/` (fora do Git).
+- `AMBIENTE.local.md` (local, fora do Git): estado do Audio Studio, da memória e do disco.
 
 **Objetivo:** Retomar o trabalho depois de reposto o limite de utilização: fechar o registo da etapa E6 e seguir para as etapas seguintes.
