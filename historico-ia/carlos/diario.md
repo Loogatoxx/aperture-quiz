@@ -348,7 +348,7 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 
 **Problemas encontrados**
 
-- **Toques fora da aplicação.** O último teste eram 240 toques ao acaso dentro da área da aplicação. Uma notificação apareceu por cima dela e alguns toques foram parar ao WhatsApp do telemóvel durante cerca de vinte segundos. O teste foi parado e o Carlos avisado para confirmar se saiu alguma mensagem sem querer. Não se repete num telemóvel pessoal sem o prender primeiro à aplicação.
+- **Toques fora da aplicação.** O último teste eram 240 toques ao acaso dentro da área da aplicação. Uma notificação apareceu por cima dela e alguns toques foram parar ao WhatsApp do telemóvel durante cerca de vinte segundos. O teste foi parado e o Carlos avisado para confirmar se saiu alguma mensagem sem querer. Não se repete num telemóvel pessoal sem o prender primeiro à aplicação. (Às 00:01 o Carlos confirmou que não saiu nenhuma mensagem.)
 - O disco voltou a descer abaixo do limite combinado (3,3 GB livres), por causa da memória de troca do macOS.
 - O painel de volume do telemóvel tapa a leitura do ecrã pelas ferramentas de teste: dois guiões pararam por causa disso.
 

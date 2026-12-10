@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 23:52
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-10 00:01
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 8, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 9, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -2555,3 +2555,85 @@ Versão final instalada e a funcionar; fechei a aplicação no telemóvel e desf
 > *Ação: TaskStop*
 
 > *Ação (Bash): Acerta a hora no diário, termina os jogadores simulados que sobraram e exporta a transcrição da conversa*
+
+> *Ação (Bash): Vê como a transcrição exportada numerou os pedidos desta noite e quanto cresceu*
+
+> *Ação (Bash): Procura dados sensíveis na transcrição exportada e lê o princípio da parte nova*
+
+> *Ação (Bash): Lê a segunda fatia da parte nova da transcrição*
+
+> *Ação (Bash): Lê a última fatia da parte nova da transcrição (depois do texto da skill)*
+
+> *Ação (Bash): Vê como o script da equipa assina os commits anteriores*
+
+> *Ação (Bash): Faz os dois commits (correções e documentos; registo de IA) com o script da equipa e publica*
+
+> *Ação (Bash): Vê as notas de memória existentes e a nota de passagem partilhada com a sessão de origem*
+
+> *Escrita de ficheiro: `sem-toques-ao-acaso-no-telemovel-pessoal.md`*
+
+> *Escrita de ficheiro: `MEMORY.md`*
+
+Está tudo publicado; deixo só a nota de passagem atualizada para a sessão de origem e fecho.
+
+> *Ação (Bash): Atualiza a nota de passagem para a sessão de origem e confere o estado final (repositório, disco, telemóvel)*
+
+> *Caixa de seguimento — resumo: Testes no Honor feitos e duas correções publicadas (commits 2fa11de e fbcf27b). Atenção: num teste de toques ao acaso, alguns foram parar ao teu WhatsApp às 23:44 e não sei se saiu alguma mensagem. Falta a partida contra o servidor real. | pergunta: Viste no WhatsApp se saiu alguma mensagem sem querer?*
+
+Os testes no Honor estão feitos e publiquei duas correções (commits `2fa11de` e `fbcf27b`), mas primeiro há uma coisa que tens de ver: **alguns toques de um teste meu foram parar ao teu WhatsApp, por volta das 23:44.**
+
+#### O que aconteceu no WhatsApp
+
+O último teste eram 240 toques ao acaso dentro da área da aplicação. Uma notificação apareceu por cima dela, um toque abriu-a, e durante cerca de vinte segundos os toques seguintes caíram no WhatsApp.
+
+- **O que sei:** abriram-se uma conversa e a câmara do WhatsApp, e não houve chamadas. Vi isto só pelos nomes dos ecrãs e pelas horas; não abri nem li nenhuma conversa.
+- **O que não sei:** se saiu alguma mensagem ou fotografia. As mensagens dessa conversa terão ficado como lidas.
+- **O que fazer:** abre o WhatsApp (ficou à frente no telemóvel) e vê as últimas conversas. Se saiu alguma coisa, «Apagar para todos» ainda resolve.
+
+Parei o teste assim que dei por isso. O erro foi meu: limitar os toques à área da aplicação não chega, porque uma notificação aparece lá dentro. Não volto a fazer toques ao acaso no teu telemóvel.
+
+#### O que ficou verificado no Honor
+
+Tudo com a versão final, contra o servidor de ensaio:
+
+- **Aspeto:** os dois temas em todos os ecrãs, o ícone, e a letra do sistema a dobrar sem nada cortado.
+- **Jogo:** uma partida de perguntas completa, e os dois circuitos que tu jogaste (200 pontos cada, um só resultado enviado por circuito).
+- **Erros:** sala inexistente, sala cheia, sessão terminada, sessão expirada e código de criação inválido, cada um com a mensagem certa.
+- **Rede:** a religação com verificação por HTTP, a desistência à quinta tentativa e a classificação recuperada quando o jogo acaba durante a quebra.
+- **Som:** a música toca no lobby, no fim de ronda e no pódio, e cala-se nas rondas, em segundo plano e em modo de vibração.
+- **Esforço:** seis toques seguidos num botão dão um só pedido, e tocar em todas as opções ao mesmo tempo envia uma única resposta.
+
+#### As duas correções
+
+- **Quem criou a sala perdia o botão «Começar Jogo».** Se saísse do lobby ou o Android fechasse a aplicação, ao reentrar era um jogador como os outros e ninguém podia começar o jogo. Agora a aplicação lembra-se da última sala que criou, durante duas horas.
+- **O botão «Sair do jogo» saltava de sítio** quando chegava a contagem de respostas. A linha da contagem passou a existir desde o início da ronda.
+
+O Codex reviu as correções duas vezes, sem nada crítico nem alto. Deixei dois achados médios por tratar de propósito, registados na decisão n.º 57: só dariam engano se o servidor desse o mesmo código de cinco caracteres a outra sala. Há 287 testes a passar.
+
+#### O que falta, e precisa de ti
+
+- **Partida contra o servidor real** com a versão final, incluindo o nível «Sensores». O código de criação escreves tu no telemóvel; depois diz-me como sentes a sensibilidade da esfera e se gostas dos sons.
+- **Pocophone do Afonso:** ainda não foi ligado.
+- **Visibilidade do repositório** para a entrega: continua por decidir.
+- **Por verificar num telemóvel:** as dicas do circuito ditas pelo TalkBack, um aviso por cima do teclado, e a música durante uma chamada.
+
+O telemóvel ficou com a aplicação fechada, a letra normal e o tema claro. O disco está nos 5,3 GB livres, mas desceu aos 3,2 GB durante as compilações.
+
+Viste no WhatsApp se saiu alguma mensagem sem querer? («Não saiu nada» ou «Saiu uma mensagem».)
+
+🎯 Próxima etapa: jogar uma partida completa contra o servidor real com a versão final (nível «Sensores» incluído) e repetir os testes no Pocophone.
+⚡ Potência recomendada para a próxima etapa: Élevé - é acompanhar a partida no aparelho e afinar a sensibilidade se for preciso; só sobe para Extra se o servidor real se portar de maneira diferente do de ensaio.
+
+---
+
+## Prompt 10 — Carlos — 00:00
+
+> Não saiu nada
+
+### Resposta do Claude — 00:01
+
+> *Plano apresentado — Passos: Registar a resposta e fechar o incidente nos registos; Exportar a transcrição e publicar.*
+
+> *Ação (Bash): Vê a hora, o estado do repositório, se o telemóvel continua ligado e onde o incidente está registado*
+
+> *Ação (Bash): Regista a resposta do Carlos, fecha o incidente no diário e nas notas, exporta a transcrição e mostra a parte nova para a ler antes de publicar*

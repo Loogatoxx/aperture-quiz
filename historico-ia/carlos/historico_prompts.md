@@ -488,3 +488,17 @@ Ao ler no enunciado o que se pede para o README, a linha do anexo com o código 
 
 **Objetivo:** Confirmar o som e fechar o teste de esforço da interface.
 
+### Prompt 10 — 00:01 (10 de dezembro)
+
+**Prompt:**
+
+> Não saiu nada
+
+(Resposta à pergunta do Claude sobre o incidente do Prompt 9: o Carlos foi ver o WhatsApp e confirma que não saiu nenhuma mensagem.)
+
+**Resposta (resumo):** O Claude registou que o incidente dos toques ao acaso ficou sem consequências e fechou-o no diário e nas notas de passagem. Não mexeu no código nem no telemóvel. Lembrou o que falta e que só se faz com o Carlos: uma partida completa contra o servidor real com a versão final (nível «Sensores»), em que é o Carlos a escrever o código de criação no telemóvel e o Claude só lê o ecrã, sem tocar; e perguntou se a quer jogar já ou noutro dia.
+
+**Modificações:** Só o registo (este histórico, o diário e a transcrição).
+
+**Objetivo:** Fechar o incidente e combinar a partida contra o servidor real.
+
