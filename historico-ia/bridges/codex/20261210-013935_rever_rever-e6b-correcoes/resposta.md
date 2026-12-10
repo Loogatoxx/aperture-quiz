@@ -1,0 +1,26 @@
+Dou por **resolvidos os oito achados anteriores**. Ficou um problema distinto no pódio recuperado e encontrei duas incoerências na documentação.
+
+### Achados
+
+- **Médio — o pódio recuperado ainda pode atribuir o primeiro lugar à pessoa errada na tabela.** Se o vencedor já saiu, a lista recuperada pode começar pelo segundo classificado. A coroa pessoal desaparece corretamente, mas a tabela continua a mostrar uma estrela nessa linha e a anunciar «1.º». Quando a classificação puder estar incompleta, mostrar os nomes e os pontos por ordem, omitindo a estrela e o lugar tanto no texto visível como na descrição acessível. [EcrasDeSala.kt:218](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcrasDeSala.kt:218) · [Classificacao.kt:43](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/componentes/Classificacao.kt:43) · [Classificacao.kt:86](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/componentes/Classificacao.kt:86) · [docs/decisoes.md:33](/Users/carlos/Projets/aperture-quiz/docs/decisoes.md:33)
+- **Baixo — o README contradiz-se sobre a verificação no telemóvel.** Quem ler a abertura fica com a indicação de que o aspeto final só foi visto em pré-visualizações. Mais abaixo, o próprio README regista a verificação no telemóvel. Atualizar a abertura para distinguir o que já foi visto do que falta ensaiar. [README.md:5](/Users/carlos/Projets/aperture-quiz/README.md:5) · [README.md:61](/Users/carlos/Projets/aperture-quiz/README.md:61)
+- **Baixo — a decisão 58 diz que a aplicação só traça linhas retas.** Ao desenhar o interruptor e a escala do tempo, o código também traça um disco da cor do fundo por baixo do planeta. Acrescentar essa exceção à decisão e ao guia, para que quem reproduzir os componentes saiba que o disco é desenhado pela aplicação. [docs/decisoes.md:70](/Users/carlos/Projets/aperture-quiz/docs/decisoes.md:70) · [docs/direcao-artistica.md:164](/Users/carlos/Projets/aperture-quiz/docs/direcao-artistica.md:164) · [Controlos.kt:409](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/componentes/Controlos.kt:409) · [Temporizador.kt:101](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/componentes/Temporizador.kt:101)
+
+### Os oito achados anteriores
+
+| Achado | Veredito e verificação |
+|---|---|
+| Pódio recuperado | **Resolvido quanto à atribuição pessoal.** Só `FIM_DO_JOGO` permite a coroa e o destaque da linha do jogador. |
+| Nomes repetidos | **Resolvido.** O lobby, a espera e a classificação só assinalam uma correspondência exata e única. `lugarDe` aplica a mesma regra e respeita os empates. No fim de ronda, passar o nome da sessão destaca a linha apenas quando é inequívoca. |
+| Papel de botão | **Resolvido.** `semantics` acrescenta `Role.Button` e, na escolhida, «a tua resposta». A `Surface` conserva a ação de clique e a semântica de `enabled`. |
+| Temporizador | **Resolvido.** Abaixo de `STARTED`, o ciclo é cancelado. Se o prazo passar entretanto e a ronda continuar visível ao regressar, a primeira leitura do relógio dá **0 s** e põe a escala no fim. Há ainda um `delay(100)` antes de o ciclo terminar. O `derivedStateOf` observa `agora.value` mesmo dentro de `remember`. A leitura da fração em `drawBehind` invalida o desenho a cada atualização, enquanto o texto acompanha a mudança de segundo. |
+| Diálogo | **Resolvido.** «Ficar na sala» tem contorno e precede «Sair» na composição. O `FlowRow` conserva essa sequência quando os botões passam a duas linhas. É a ordem esperada de leitura e foco sequencial pela inspeção do código. |
+| Interruptor de som | **Resolvido.** Os dois identificadores apontam para PNG válidos, carregados em composição por `imageResource`. A linha inteira conserva o papel de interruptor. O sol e a lua só são referidos como imagens descartadas. |
+| Zero cortado | **Resolvido.** Tanto o campo do código como o código no lobby aplicam `ZERO_CORTADO`, com o valor `"zero"`, à JetBrains Mono. |
+| Dimensões das imagens | **Resolvido.** As sete dimensões da tabela coincidem com os cabeçalhos dos PNG. |
+
+As chamadas condicionais a `imageResource` em `Moldura` são válidas em Compose. Cada ramo carrega o seu ornamento e `NENHUM` dispensa ambos. Nos documentos revistos, a referência aos dois homónimos assinalados descreve explicitamente o comportamento anterior. [Molduras.kt:119](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/componentes/Molduras.kt:119) · [docs/decisoes.md:70](/Users/carlos/Projets/aperture-quiz/docs/decisoes.md:70)
+
+**Enunciado, secção 5.** Não encontrei regressões nas regras afetadas. As opções continuam a passar o `id` e a depender da fase da ronda para aceitar o toque. O temporizador só apresenta o tempo, e os pontos mostrados continuam a ser os recebidos. A revisão foi estática. Os 291 testes, o lint e o ensaio no telemóvel são os comunicados pelo Claude. Não repeti esses ensaios nem confirmei a navegação com TalkBack.
+
+**Resumo por gravidade — 0 críticos, 0 altos, 1 médio e 2 baixos.**
