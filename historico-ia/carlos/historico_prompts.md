@@ -190,6 +190,24 @@ Transcrição integral: [`2026-12-09_sessao-01_preparacao.md`](../conversas/2026
 
 **Objetivo:** Dar ao Carlos uma ideia clara do avanço e do que faltava.
 
+### Prompt 15 — 14:44 (10 de dezembro)
+
+Feito na sessão 01 depois de a sessão 02 ter publicado a etapa E6 e as correções de interface; o modelo desta sessão tinha passado para o Claude Opus 5.5.
+
+**Prompt:**
+
+> fais une release sur github
+
+**Tradução (PT):**
+
+> Faz uma release no GitHub.
+
+**Resposta (resumo):** O Claude viu que não havia nenhuma etiqueta nem release e que a etapa E9 ainda tinha uma partida completa contra o servidor do docente por fazer, nos dois telemóveis. Por isso publicou a versão como pré-lançamento: `v0.1.0`, sobre o commit `c8797b0`, com o APK de depuração (`aperture-quiz-0.1.0-debug.apk`, assinado com a chave de depuração do Android, sem chave de assinatura própria no repositório). Antes de publicar, correu os 291 testes unitários (todos a passar), confirmou que o APK correspondia ao último commit, procurou os termos reservados dentro do APK (nada encontrado) e conferiu a assinatura e a versão. Depois de publicar, voltou a descarregar o APK do GitHub e comparou a soma SHA-256 com a do ficheiro enviado (iguais).
+
+**Modificações:** Nenhuma no código. No GitHub: etiqueta `v0.1.0` e release marcada como pré-lançamento, com notas em português e o APK em anexo. O APK não entra no Git (está no `.gitignore`); só fica anexado à release.
+
+**Objetivo:** Ter uma versão instalável e identificável que se possa pôr nos telemóveis para a partida de teste, sem a apresentar como a versão de entrega.
+
 ---
 
 ## Sessão 02 — 9 de dezembro de 2026 — Desenvolvimento da aplicação
