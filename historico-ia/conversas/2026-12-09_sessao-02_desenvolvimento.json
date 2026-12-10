@@ -6,13 +6,17 @@
   "autores": {
     "1": "Claude (sessão 01), a pedido do Carlos",
     "11": "Afonso",
-    "12": "Afonso"
+    "12": "Afonso",
+    "13": "Afonso",
+    "14": "Afonso"
   },
   "traducoes": {
     "2": "Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9.",
     "4": "O meu telemóvel já não está ligado: por agora não vais poder usar o adb, tem isso em conta.",
     "5": "Está bem, podes continuar.",
-    "6": "Libertei um pouco de espaço e já está, o meu telemóvel está ligado."
+    "6": "Libertei um pouco de espaço e já está, o meu telemóvel está ligado.",
+    "13": "Podes tirar esta barra? Acho que não fica centrada e acho-a a mais.",
+    "14": "Depois faz-me uma prancha com todos os ecrãs."
   },
   "resumos_injetados": {}
 }

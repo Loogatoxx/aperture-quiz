@@ -35,3 +35,36 @@ Os prompts do Afonso nesta sessão são o 11.º e o 12.º da transcrição (`his
 **Modificações:** `app/src/main/res/font/` (cinco ficheiros de letra), `docs/licencas/` (três licenças), `app/src/main/res/drawable-nodpi/` (nove ornamentos novos), `ui/tema/Tipografia.kt`, `ui/componentes/` (`Molduras.kt` e `Controlos.kt` novos; `Base.kt`, `Classificacao.kt` e `Temporizador.kt` alterados), `ui/ecras/` (`EcraInicial.kt`, `EcrasDeSala.kt`, `EcrasDeRonda.kt`, `EcraCircuito.kt`), `ui/AppJogo.kt`, `modelo/Modelos.kt` (`lugarDe`), `res/values/strings.xml`; testes `TipografiaTest.kt` (novo), `ModelosTest.kt` e `CoresTest.kt`; `docs/decisoes.md` (n.º 58), `docs/direcao-artistica.md`, `docs/plano.md`, `README.md`.
 
 **Objetivo:** Acabar, verificar e publicar a segunda passagem da direção artística.
+
+### Prompt 13 — 10 de dezembro de 2026
+
+**Prompt** (com uma imagem: quatro capturas da aplicação, com a barra ornamental por baixo dos títulos riscada a vermelho):
+
+> peut tu enlever cette barre u que je trouve ça ce centre pas et je le a trouve en trop
+
+**Tradução (PT):**
+
+> Podes tirar esta barra? Acho que não fica centrada e acho-a a mais.
+
+**Resposta (resumo):** O Claude tirou o filete com rosa dos ventos de baixo de todos os títulos (o componente `Titulo` passou a ser só o texto em versaletes) e retirou da aplicação a imagem `ornato_divisor.png`, que deixou de ter uso. Atualizou a decisão n.º 58 e o guia de direção artística. 291 testes a passar, lint sem erros; visto no telemóvel em todos os ecrãs (ver o prompt seguinte).
+
+**Modificações:** `ui/componentes/Molduras.kt`, `res/drawable-nodpi/ornato_divisor.png` (removido), `docs/decisoes.md`, `docs/direcao-artistica.md`.
+
+**Objetivo:** Títulos mais limpos, sem um enfeite desalinhado.
+
+### Prompt 14 — 10 de dezembro de 2026
+
+**Prompt:**
+
+> puis fais moi une planche avec tout les ecran
+
+**Tradução (PT):**
+
+> Depois faz-me uma prancha com todos os ecrãs.
+
+**Resposta (resumo):** O Mac tinha reiniciado e a pasta temporária com as ferramentas de teste desaparecera; o Claude refê-las (com a verificação da janela em foco antes de cada toque) e jogou duas partidas no telemóvel contra o servidor de ensaio, uma no tema claro e outra no escuro, tirando 19 capturas: ecrã inicial, avisos (sala inexistente, sala cheia), criar sala, lobby, confirmação de saída, circuito, pergunta, resposta enviada, fins de ronda (circuito, certa, errada), tipo não suportado, sessão terminada e pódio. Montou a prancha com um pequeno programa em Swift, com as letras da própria aplicação nas legendas: `rascunhos/planche_ecras.png` (fora do Git) e uma versão mais leve.
+
+**Modificações:** Nenhuma no repositório (a prancha fica em `rascunhos/`).
+
+**Objetivo:** Ver de uma vez o aspeto de todos os ecrãs.
+

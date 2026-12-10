@@ -46,3 +46,9 @@ O Afonso pediu que a interface deixasse de parecer «uma aplicação de base com
 - Ver o aspeto novo no Pocophone; ouvir a aplicação com o TalkBack.
 - A partida completa contra o servidor real com a versão final.
 
+### Títulos sem filete e prancha dos ecrãs — 10 de dezembro
+
+- O filete com rosa dos ventos saiu de baixo dos títulos: não ficava centrado e estava a mais.
+- Prancha com as 19 capturas de todos os ecrãs, nos dois temas: `rascunhos/planche_ecras.png` (fora do Git).
+- O Mac reiniciou entretanto: as ferramentas de teste, que viviam numa pasta temporária, tiveram de ser refeitas.
+
