@@ -152,6 +152,8 @@
     <string name="classificacao_lugar">%1$d.º</string>
     <string name="classificacao_linha_descricao">%1$d.º lugar: %2$s, %3$s pontos</string>
     <string name="classificacao_linha_descricao_um">%1$d.º lugar: %2$s, %3$s ponto</string>
+    <string name="classificacao_linha_sem_lugar_descricao">%1$s, %2$s pontos</string>
+    <string name="classificacao_linha_sem_lugar_descricao_um">%1$s, %2$s ponto</string>
     <string name="classificacao_vazia">O servidor não enviou nenhuma pontuação.</string>
 
     <!-- À espera de ronda -->
@@ -161,10 +163,12 @@
     <!-- Pódio -->
     <string name="podio_titulo">Classificação final</string>
     <string name="podio_sessao_terminada">Esta sessão já terminou</string>
-    <string name="podio_sessao_terminada_texto">Não dá para entrar. Fica a classificação final da sala.</string>
+    <string name="podio_sessao_terminada_texto">Não dá para entrar. Ficam os pontos de quem ainda lá está: pode faltar quem já saiu.</string>
     <string name="podio_sessao_terminada_vazia">Não dá para entrar, e já não está ninguém na sala.</string>
     <string name="podio_recuperada_texto">A ligação caiu antes do fim. Esta é a lista que o servidor ainda tinha: pode faltar quem já saiu.</string>
     <string name="podio_voltar">Voltar ao início</string>
+    <string name="podio_teu_lugar">O teu lugar</string>
+    <string name="podio_teu_lugar_descricao">Ficaste em %1$d.º lugar.</string>
 
     <!-- Confirmação de saída -->
     <string name="saida_titulo">Sair do jogo?</string>

@@ -1,6 +1,7 @@
 package pt.ipt.aperturequiz.modelo
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ModelosTest {
@@ -17,6 +18,29 @@ class ModelosTest {
         assertEquals(listOf(1, 2, 2, 4), lista.porPontos().lugares())
         assertEquals(listOf(1, 1, 1), listOf(Pontuacao("a", 5.0), Pontuacao("b", 5.0), Pontuacao("c", 5.0)).lugares())
         assertEquals(emptyList<Int>(), emptyList<Pontuacao>().lugares())
+    }
+
+    @Test
+    fun `o lugar de um jogador so se diz quando o nome aparece uma unica vez`() {
+        val final = listOf(Pontuacao("Eva", 30.0), Pontuacao("Rui", 10.0), Pontuacao("Ana", 10.0), Pontuacao("Rui", 0.0))
+        assertEquals(1, final.lugarDe("Eva"))
+        // Empatada com o Rui de cima: fica no mesmo lugar que ele.
+        assertEquals(2, final.lugarDe("Ana"))
+        // Dois jogadores com o mesmo nome: não se sabe qual deles é este.
+        assertNull(final.lugarDe("Rui"))
+        // Quem não está na lista (perdeu a ligação antes do fim) não tem lugar.
+        assertNull(final.lugarDe("Zé"))
+        assertNull(emptyList<Pontuacao>().lugarDe("Ana"))
+    }
+
+    @Test
+    fun `um nome so serve para dizer quem e o jogador quando aparece uma unica vez`() {
+        val nomes = listOf("Eva", "Rui", "Ana", "Rui")
+        assertEquals("Ana", nomes.inequivoco("Ana"))
+        assertNull(nomes.inequivoco("Rui"))
+        assertNull(nomes.inequivoco("Zé"))
+        assertNull(nomes.inequivoco(null))
+        assertNull(emptyList<String>().inequivoco("Ana"))
     }
 
     @Test

@@ -97,7 +97,7 @@ As propostas acima fecharam-se assim (9 de dezembro de 2026):
 
 - **Paletas.** Os valores estão em `app/src/main/java/pt/ipt/aperturequiz/ui/tema/Cores.kt`: papel `#F4EEDF` e tinta `#1C2633` no tema claro; céu `#0E1726` e luz suave `#ECE7DA` no escuro; destaque âmbar (`#8C5A00` e `#F2B84B`), verde-água para o que está ativado ou certo (`#1F6B63` e `#7FD1C3`), vermelho-tijolo para erros. O contraste de cada par usado nos ecrãs é medido por um teste (`CoresTest`).
 - **Traço dos fundos.** O padrão de órbitas e a carta da arena têm cores próprias em cada tema (dourado pálido e sépia claro no papel, azul-acinzentado no céu), com dois limites: o padrão dos ecrãs é ténue ao ponto de o texto manter 4,5 para 1 mesmo em cima de uma linha; a carta da arena, onde não há texto solto, pode ver-se mais, desde que as peças mantenham 3 para 1 em cima das linhas dela (decisão n.º 47).
-- **Tipografia.** Letra serifada do Android nos títulos, códigos e números; letra sem serifa do telemóvel no resto. A exceção é o código da sala no lobby, em letra de largura fixa, para se ditar sem enganos. Nenhum ficheiro de letra incluído.
+- **Tipografia.** Letra serifada do Android nos títulos, códigos e números; letra sem serifa do telemóvel no resto. A exceção é o código da sala no lobby, em letra de largura fixa, para se ditar sem enganos. Nenhum ficheiro de letra incluído. *(Mudou na segunda passagem: ver mais abaixo.)*
 - **Formas.** Cantos pouco arredondados (2 a 12 dp): molduras de carta, não bolhas.
 - **Imagens a uma só cor.** As peças são geradas em preto sobre fundo transparente e a aplicação pinta-as com a cor do tema. Uma imagem serve os dois temas e as cores são exatamente as da paleta (decisão n.º 44).
 
@@ -121,6 +121,47 @@ Duas notas sobre os fundos. O pedido previa quatro imagens a cores (papel e céu
 Do mesmo lote de ícones vieram `icone_som.png` e `icone_sem_som.png`, que entraram na aplicação com o interruptor de som da etapa E7.
 
 O que é desenhado pela aplicação, e não por imagens: as linhas pontilhadas entre os nós, os números de ordem dos nós (cada um sobre um pequeno disco da cor do fundo, para se ler sem as linhas da carta por trás), o disco da cor do fundo que separa a esfera do que lhe fica por baixo, a barra do tempo e as quatro paredes da arena.
+
+## Segunda passagem: componentes e letra (10 de dezembro de 2026)
+
+A primeira passagem deu à aplicação imagens próprias, mas os controlos continuavam a ser os do Material 3. Nesta, cada controlo passou a ser uma peça do mesmo observatório (decisão n.º 58).
+
+**Letra.** Três letras, todas com licença livre (SIL Open Font License; os textos estão em `docs/licencas/`), incluídas em `app/src/main/res/font/`:
+
+| Letra | Onde se usa | De onde veio |
+|---|---|---|
+| Cinzel (um ficheiro com todos os pesos) | Títulos, botões e rótulos, em versaletes. As maiúsculas floreadas só no nome da aplicação | Repositório do Google Fonts, 2026-12-10 |
+| Spectral (normal, médio e semicarregado) | Todo o texto que se lê e todos os algarismos | Repositório do Google Fonts, 2026-12-10 |
+| JetBrains Mono (negro) | O código da sala, no lobby e enquanto se escreve: largura fixa e zero cortado por um traço (a variante `zero` da letra; por omissão leva um ponto) | Vinha com o Android Studio instalado neste Mac |
+
+A Cinzel nunca leva algarismos: nela o 1 é igual à letra I e o 0 quase igual à letra O. Nos textos em versaletes, os algarismos passam para a Spectral.
+
+**Componentes** (`ui/componentes/Controlos.kt` e `Molduras.kt`). O que cada um reaproveita do jogo é o que os liga ao resto:
+
+| Componente | Como é | Imagens que usa |
+|---|---|---|
+| Campo de texto | Rótulo em versaletes por cima da caixa; em foco, os quatro cantos de um visor fecham-se sobre ela, como no alvo do circuito | `visor.png` |
+| Botão principal | Placa de cantos cortados, cheia com o destaque, com um filete por dentro e uma estrela de cada lado; inativo, sem cor e com o filete a tracejado | `estrela.png` |
+| Opção de resposta, nível a escolher | Etiqueta de papel com um astro por acender; a escolhida acende-o | `no_apagado.png`, `no_aceso.png` |
+| Interruptor de som | Uma órbita com o altifalante calado numa ponta e o altifalante a soar na outra; o planeta desliza de uma para a outra | `icone_sem_som.png`, `icone_som.png`, `esfera.png` |
+| Caixa de visto | Um pequeno quadro com um visto feito à pena | `visto.png` |
+| Moldura (avisos, lobby, classificação, diálogo) | Filete duplo, com estrelas ou quadrantes de astrolábio nos cantos. No diálogo, a resposta que não estraga nada («Ficar na sala») tem contorno e a outra é só texto | `estrela.png`, `ornato_canto.png`, `icone_aviso.png` |
+| Título | Versaletes com um filete por baixo: linha fina e rosa dos ventos | `ornato_divisor.png` |
+| Roda de espera | O anel graduado do circuito a rodar à volta de uma rosa dos ventos | `anel.png`, `rosa_dos_ventos.png` |
+| Temporizador | Escala de vinte divisões; o planeta marca o instante e deixa para trás o tempo gasto | `esfera.png` |
+| Lugar no pódio | O lugar do jogador dentro de uma coroa de louros. Só no fim de um jogo que ele acabou ligado, e só se o nome dele aparecer uma única vez na lista | `louros.png` |
+
+**Imagens novas**, todas em `app/src/main/res/drawable-nodpi/`, a uma só cor e pintadas pela aplicação com a cor do tema:
+
+| Ficheiro | O que é | Gerada por | Registo |
+|---|---|---|---|
+| `estrela.png` (96 × 96 píxeis), `visto.png` (128 × 128), `icone_aviso.png` (192 × 192), `louros.png` (256 × 256), `rosa_dos_ventos.png` (384 × 384), `ornato_canto.png` (224 × 224), `ornato_divisor.png` (460 × 92) | Estrela de quatro pontas, visto, sinal de aviso, coroa de louros, rosa dos ventos, quadrante de astrolábio, filete com rosa dos ventos | Antigravity | `antigravity/20261210-001307_escrever_e6b-ornamentos` |
+
+Foram reduzidas ao tamanho a que são desenhadas (o quadrante e o filete, recortados à volta do desenho). As originais, a 512 píxeis, ficam em `rascunhos/e6b/`.
+
+Duas imagens foram geradas e ficaram de fora: um sol (no mesmo pedido ao Antigravity) e uma lua (pedida ao Codex, `codex/20261210-001820_escrever_e6b-lua`, porque a quota de imagens do Antigravity tinha acabado). Eram para as pontas do interruptor de som, mas a revisão apontou, com razão, que um sol e uma lua dizem «tema claro e escuro», não «som»: as pontas ficaram com os dois ícones de altifalante que a aplicação já tinha.
+
+O que a aplicação traça, além do que já traçava: os filetes retos das molduras, o contorno dos campos e das opções, as divisões da escala do tempo e o disco da cor do fundo que fica por baixo do planeta no interruptor e no temporizador (para a linha não o atravessar). Tudo o que tem desenho é imagem.
 
 ## O que ficou na etapa E7 (som)
 

@@ -115,6 +115,23 @@ fun List<Pontuacao>.lugares(): List<Int> {
 }
 
 /**
+ * O lugar do jogador com este nome numa lista já ordenada, quando se sabe ao certo qual é: o nome
+ * tem de aparecer uma única vez. O servidor só envia nomes; com dois jogadores com o mesmo nome não
+ * há como saber qual deles é este, e sem o nome na lista (quem perdeu a ligação sai dela) não há lugar.
+ */
+fun List<Pontuacao>.lugarDe(nome: String): Int? {
+    val unico = map { it.nome }.inequivoco(nome) ?: return null
+    return lugares()[indexOfFirst { it.nome == unico }]
+}
+
+/**
+ * O nome, se aparecer na lista uma única vez; senão, `null`. É o que decide se a aplicação pode
+ * dizer «este és tu»: com dois jogadores com o mesmo nome não se sabe qual deles é este, e mais
+ * vale não assinalar nenhum do que assinalar os dois (um deles seria outra pessoa).
+ */
+fun List<String>.inequivoco(nome: String?): String? = nome?.takeIf { procurado -> count { it == procurado } == 1 }
+
+/**
  * Pontos como texto: sem casas decimais quando o valor é inteiro, uma casa (com vírgula) caso
  * contrário. As contas fazem-se em décimos e com números inteiros de tamanho livre, porque um
  * `Double` grande escrito diretamente sairia em notação científica («1.0E7»).

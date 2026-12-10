@@ -2,20 +2,20 @@ package pt.ipt.aperturequiz.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,11 +24,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -41,8 +46,10 @@ import pt.ipt.aperturequiz.jogo.AvisoBreve
 import pt.ipt.aperturequiz.jogo.EstadoJogo
 import pt.ipt.aperturequiz.jogo.Evento
 import pt.ipt.aperturequiz.jogo.aMeioDoJogo
-import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
+import pt.ipt.aperturequiz.ui.componentes.DialogoDeConfirmacao
+import pt.ipt.aperturequiz.ui.componentes.FormaDePlaca
 import pt.ipt.aperturequiz.ui.componentes.FundoDaAplicacao
+import pt.ipt.aperturequiz.ui.componentes.Icone
 import pt.ipt.aperturequiz.ui.ecras.EcraAEntrar
 import pt.ipt.aperturequiz.ui.ecras.EcraEspera
 import pt.ipt.aperturequiz.ui.ecras.EcraFimDeRonda
@@ -147,7 +154,22 @@ fun AppJogo(modelo: JogoViewModel) {
             // conteúdo encolhe (o botão principal continua à vista) e os avisos discretos aparecem
             // por cima do teclado, em vez de ficarem tapados por ele.
             contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = { SnackbarHost(avisos) },
+            snackbarHost = {
+                SnackbarHost(avisos) { dados ->
+                    // O aviso discreto é uma pequena placa escura, com a estrela do tema antes do texto.
+                    Snackbar(
+                        shape = FormaDePlaca,
+                        containerColor = MaterialTheme.colorScheme.inverseSurface,
+                        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                        modifier = Modifier.padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icone(R.drawable.estrela, cor = MaterialTheme.colorScheme.inversePrimary, tamanho = 12.dp)
+                            Text(dados.visuals.message, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            },
         ) { margens ->
             Box(modifier = Modifier.fillMaxSize().padding(margens).consumeWindowInsets(margens)) {
                 when (val atual = estado) {
@@ -185,26 +207,16 @@ fun AppJogo(modelo: JogoViewModel) {
     }
 
     if (aConfirmarSaida) {
-        AlertDialog(
-            onDismissRequest = { saidaPedida = null },
-            title = { Text(stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_titulo else R.string.saida_titulo)) },
-            text = { Text(stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_texto else R.string.saida_texto)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        saidaPedida = null
-                        modelo.enviar(Evento.Sair)
-                    },
-                    modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE),
-                ) {
-                    Text(stringResource(R.string.saida_confirmar))
-                }
+        DialogoDeConfirmacao(
+            titulo = stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_titulo else R.string.saida_titulo),
+            texto = stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_texto else R.string.saida_texto),
+            confirmar = stringResource(R.string.saida_confirmar),
+            desistir = stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_ficar else R.string.saida_ficar),
+            aoConfirmar = {
+                saidaPedida = null
+                modelo.enviar(Evento.Sair)
             },
-            dismissButton = {
-                TextButton(onClick = { saidaPedida = null }, modifier = Modifier.heightIn(min = ALTURA_DE_TOQUE)) {
-                    Text(stringResource(if (pedidaNoLobby) R.string.saida_do_lobby_ficar else R.string.saida_ficar))
-                }
-            },
+            aoDesistir = { saidaPedida = null },
         )
     }
 }

@@ -2,7 +2,7 @@
 
 O enunciado (secção 9.2) avalia cinco critérios. Esta página diz, para cada um, o que a aplicação faz, onde está no código e como foi verificado. Atualiza-se no fim de cada etapa; o que ainda não está verificado vem assinalado como tal.
 
-Estado na noite de 9 de dezembro de 2026, depois dos testes da etapa E8 no telemóvel (287 testes unitários; telemóvel de teste: Honor Magic8 Lite, Android 16). O que se diz «no Honor» sem mais foi verificado nas etapas E4 e E5, antes de a aplicação ganhar o aspeto final. O que se diz «no Honor, na versão final» foi verificado nessa noite, já com o aspeto e o som definitivos, contra o servidor de ensaio (`scripts/servidor_de_ensaio.py`), com uma ponte local que regista cada pedido e deixa cortar a rede: partidas completas com os dois tipos de ronda (os dois circuitos jogados à mão pelo Carlos), nos temas claro e escuro. Contra o servidor real, a versão final ainda não foi jogada, e o segundo telemóvel (Pocophone F1) ainda não foi usado.
+Estado na noite de 9 de dezembro de 2026, depois dos testes da etapa E8 no telemóvel (291 testes unitários a 10 de dezembro; telemóvel de teste: Honor Magic8 Lite, Android 16). O que se diz «no Honor» sem mais foi verificado nas etapas E4 e E5, antes de a aplicação ganhar o aspeto final. O que se diz «no Honor, na versão final» foi verificado nessa noite, já com o aspeto e o som definitivos, contra o servidor de ensaio (`scripts/servidor_de_ensaio.py`), com uma ponte local que regista cada pedido e deixa cortar a rede: partidas completas com os dois tipos de ronda (os dois circuitos jogados à mão pelo Carlos), nos temas claro e escuro. Contra o servidor real, a versão final ainda não foi jogada, e o segundo telemóvel (Pocophone F1) ainda não foi usado.
 
 ## 1. Fluxo global e autonomia
 
@@ -56,6 +56,7 @@ Estado na noite de 9 de dezembro de 2026, depois dos testes da etapa E8 no telem
 | O quê | Resultado |
 |---|---|
 | Aspeto | Ecrã inicial, lobby, pergunta, fim de ronda, circuito e pódio nos temas claro e escuro; ícone da aplicação; letra do sistema a dobrar (nada cortado, a ligação aguenta a mudança) |
+| Componentes e letra próprios (10 de dezembro, decisão n.º 58) | Todos os ecrãs vistos de novo nos dois temas e com a letra do sistema a dobrar, depois de os controlos do Material darem lugar aos da aplicação. Lido no telemóvel o que cada controlo diz ao sistema de acessibilidade: todos os alvos de toque têm pelo menos 56 dp de altura; o seletor e a lista de níveis são botões de rádio com o estado certo, o interruptor e a caixa de visto são marcáveis, o código de criação continua um campo de segredo, e as opções ficam todas inativas logo que se responde. O temporizador marcava 16 s, a aplicação esteve 9 s em segundo plano e ao voltar marcava 7 s |
 | Uma resposta só | Toques simultâneos em todas as opções, duas vezes: uma única mensagem `answer` saiu do telemóvel |
 | Toques repetidos | Seis toques em «Criar sala e entrar»: um pedido de criação e um `join`. Seis em «Começar Jogo»: um pedido de arranque. Seis em «Entrar na sala»: uma verificação, uma ligação, um `join`. Quatro em «Sair»: um fecho com o código 1000 |
 | Sair e voltar atrás | O botão de voltar do telemóvel pede confirmação no lobby de quem criou a sala e a meio do jogo; o diálogo abre e fecha quatro vezes seguidas sem o botão morrer; sair fecha sempre com 1000 |

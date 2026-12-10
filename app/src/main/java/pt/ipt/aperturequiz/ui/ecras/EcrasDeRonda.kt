@@ -2,15 +2,10 @@ package pt.ipt.aperturequiz.ui.ecras
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,8 +16,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.StateFlow
@@ -37,14 +30,16 @@ import pt.ipt.aperturequiz.modelo.DesafioCircuito
 import pt.ipt.aperturequiz.modelo.DesafioEscolha
 import pt.ipt.aperturequiz.modelo.DesafioNaoSuportado
 import pt.ipt.aperturequiz.modelo.comoPontos
-import pt.ipt.aperturequiz.ui.componentes.ALTURA_DE_TOQUE
 import pt.ipt.aperturequiz.ui.componentes.BotaoDeSair
+import pt.ipt.aperturequiz.ui.componentes.Cabecalho
 import pt.ipt.aperturequiz.ui.componentes.Classificacao
 import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
 import pt.ipt.aperturequiz.ui.componentes.FaixaDeLigacao
 import pt.ipt.aperturequiz.ui.componentes.Icone
+import pt.ipt.aperturequiz.ui.componentes.OpcaoDeResposta
 import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
 import pt.ipt.aperturequiz.ui.componentes.Temporizador
+import pt.ipt.aperturequiz.ui.tema.comAlgarismosLegiveis
 
 /** «Ronda 2 de 5» (os índices do servidor começam em zero; para as pessoas, em um). */
 @Composable
@@ -64,7 +59,7 @@ fun EcraRonda(
     val ronda = estado.ronda
     ColunaDoEcra {
         FaixaDeLigacao(estado.sala.religacao)
-        Text(tituloDaRonda(ronda.indice, ronda.total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tituloDaRonda(ronda.indice, ronda.total).comAlgarismosLegiveis(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (ronda.prazoMs != null) Temporizador(ronda.inicioMs, ronda.prazoMs)
 
         when (val desafio = ronda.desafio) {
@@ -93,40 +88,18 @@ private fun Pergunta(desafio: DesafioEscolha, ronda: RondaEmCurso, ligado: Boole
     Text(desafio.enunciado, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
     if (desafio.descricao != null) Text(desafio.descricao, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+    // A opção escolhida mantém a cor cheia, mesmo bloqueada, para se ver qual foi. Ao leitor de
+    // ecrã diz-se o mesmo por palavras: o texto da opção e «a tua resposta».
+    val aTuaResposta = stringResource(R.string.ronda_a_tua_resposta)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         desafio.opcoes.forEach { opcao ->
-            val modificador = Modifier.fillMaxWidth().heightIn(min = ALTURA_DE_TOQUE)
-            val margens = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
-            if (opcao.id == escolhida) {
-                // A opção escolhida mantém a cor cheia, mesmo bloqueada, para se ver qual foi. Ao
-                // leitor de ecrã diz-se o mesmo por palavras: o texto da opção e «a tua resposta».
-                val aTuaResposta = stringResource(R.string.ronda_a_tua_resposta)
-                Button(
-                    shape = MaterialTheme.shapes.medium,
-                    onClick = {},
-                    enabled = false,
-                    colors = ButtonDefaults.buttonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.primary,
-                        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    contentPadding = margens,
-                    modifier = modificador.semantics { stateDescription = aTuaResposta },
-                ) {
-                    Text(opcao.texto, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                }
-            } else {
-                OutlinedButton(
-                    onClick = { aoEscolher(opcao.id) },
-                    shape = MaterialTheme.shapes.medium,
-                    enabled = podeResponder,
-                    // Bloqueadas, as outras opções continuam legíveis: o jogador pode querer relê-las.
-                    colors = ButtonDefaults.outlinedButtonColors(disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                    contentPadding = margens,
-                    modifier = modificador,
-                ) {
-                    Text(opcao.texto, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                }
-            }
+            OpcaoDeResposta(
+                texto = opcao.texto,
+                escolhida = opcao.id == escolhida,
+                ativa = podeResponder,
+                aoEscolher = { aoEscolher(opcao.id) },
+                descricaoDaEscolha = aTuaResposta,
+            )
         }
     }
 
@@ -168,7 +141,7 @@ fun EcraFimDeRonda(estado: EstadoJogo.FimDeRonda, aoSair: () -> Unit) {
     val resultado = estado.resultado
     ColunaDoEcra {
         FaixaDeLigacao(estado.sala.religacao)
-        Text(stringResource(R.string.fim_ronda_titulo, resultado.indice + 1), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.fim_ronda_titulo, resultado.indice + 1).comAlgarismosLegiveis(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         when (val desfecho = resultado.desfecho) {
             is Desfecho.Escolha -> {
@@ -214,12 +187,13 @@ fun EcraFimDeRonda(estado: EstadoJogo.FimDeRonda, aoSair: () -> Unit) {
             Desfecho.SemParticipacao ->
                 Text(
                     text = stringResource(if (resultado.desafio == null) R.string.fim_entraste_a_meio else R.string.fim_ronda_de_fora),
-                    style = MaterialTheme.typography.titleLarge,
+                    // Uma frase inteira lê-se melhor na letra de texto do que em versaletes.
+                    style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() },
                 )
         }
 
-        Text(stringResource(R.string.classificacao), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Cabecalho(stringResource(R.string.classificacao))
         Classificacao(resultado.classificacao, meuNome = estado.sala.sessao.nome)
 
         val ultima = resultado.total != null && resultado.indice + 1 >= resultado.total

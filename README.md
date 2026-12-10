@@ -2,7 +2,7 @@
 
 Cliente Android nativo do **Quiz Arena**, o jogo de perguntas multijogador usado nas aulas. Cada aluno entra numa sala com o telemóvel, responde a perguntas de escolha múltipla e joga o Circuito de Energia inclinando o aparelho. O servidor e o ecrã central são do docente; este repositório contém apenas a aplicação do jogador.
 
-> **Estado em 9 de dezembro de 2026: os dois tipos de ronda jogam-se, a aplicação tem o aspeto final e já tem som (etapa E7 de 9).** Do telemóvel já se cria ou se entra numa sala, espera-se na sala de espera (o *lobby*), responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. As perguntas foram jogadas num telemóvel real contra o servidor do docente; o circuito, por agora, só contra o servidor de ensaio. O aspeto final (duas paletas, imagens geradas) foi visto em imagens desenhadas a partir das pré-visualizações dos ecrãs e ainda não num telemóvel; o som já existe, mas ainda ninguém o ouviu num telemóvel. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado, dizendo sempre como.
+> **Estado em 10 de dezembro de 2026: os dois tipos de ronda jogam-se, e a aplicação tem o aspeto final (com componentes e letra próprios) e som.** Do telemóvel já se cria ou se entra numa sala, espera-se na sala de espera (o *lobby*), responde-se às perguntas, joga-se o Circuito de Energia inclinando o aparelho, vê-se a correção e a classificação de cada ronda e chega-se ao pódio. Tudo isto foi jogado num telemóvel real contra o servidor de ensaio, já com o aspeto final e o som. Contra o servidor do docente foram jogadas as perguntas, ainda antes do aspeto final; falta uma partida completa com a versão atual, o Circuito de Energia incluído. Este README é atualizado no fim de cada etapa e só dá como feito o que foi verificado, dizendo sempre como.
 
 O enunciado pede quatro coisas neste ficheiro. Estão aqui: a [equipa](#equipa); as [funcionalidades](#funcionalidades), a [arquitetura](#arquitetura) e os [requisitos por concluir](#requisitos-estado-e-o-que-falta); o [`minSdk` e a sua justificação](#minsdk-26-android-80); e as [permissões](#permissões), comentadas.
 
@@ -20,7 +20,7 @@ TeSP em Tecnologias e Programação de Sistemas de Informação (TPSI), Institut
 O que a aplicação faz hoje:
 
 1. **Entrar ou criar uma sala.** O jogador escreve o nome e o código de uma sala (5 letras ou algarismos), ou cria uma sala de teste escolhendo um dos níveis que o servidor publica. As salas criadas na aplicação são sempre de teste.
-2. **Esperar no lobby (a sala de espera).** Mostra o código da sala em letras grandes, para se ditar, e a lista de jogadores em tempo real. Só quem criou a sala na aplicação vê o botão «Começar Jogo». Continua a vê-lo se sair e voltar a entrar com o código, ou se o Android fechar a aplicação entretanto (vale para a última sala que criou, durante as duas horas que uma sala dura no servidor). Quem entra com o jogo a decorrer espera pela ronda seguinte; quem escreve o código de uma sala cujo jogo já acabou vê a classificação final, sem entrar.
+2. **Esperar no lobby (a sala de espera).** Mostra o código da sala em letras grandes, para se ditar, e a lista de jogadores em tempo real. Só quem criou a sala na aplicação vê o botão «Começar Jogo». Continua a vê-lo se sair e voltar a entrar com o código, ou se o Android fechar a aplicação entretanto (vale para a última sala que criou, durante as duas horas que uma sala dura no servidor). Quem entra com o jogo a decorrer espera pela ronda seguinte; quem escreve o código de uma sala cujo jogo já acabou vê os pontos de quem ainda lá está, sem entrar.
 3. **Jogar rondas de dois tipos**, por qualquer ordem:
    - **Escolha múltipla:** uma pergunta e várias opções; a resposta é enviada uma única vez e as opções ficam logo bloqueadas. A correção só aparece quando o servidor fecha a ronda.
    - **Circuito de Energia:** uma esfera movida só pela inclinação do telemóvel (acelerómetro) tem de ativar os nós pela ordem certa, mantendo-se dentro de cada um o tempo pedido, e depois manter-se dentro da meta o mesmo tempo. Quem conclui vê os pontos que o servidor lhe deu logo que ele os comunica.
@@ -166,7 +166,7 @@ aperture-quiz/
 │       │   ├── jogo/      as regras do jogo: os estados, o que faz passar de um a outro e o motor que os põe a andar
 │       │   │   └── circuito/  o Circuito de Energia: movimento da esfera, regras dos nós, acelerómetro e simulação
 │       │   └── ui/        ecrãs (um por estado do jogo), componentes, tema e som, em Jetpack Compose
-│       ├── main/res/      textos, imagens (drawable-nodpi), sons (raw), ícone e configuração de rede
+│       ├── main/res/      textos, imagens (drawable-nodpi), letras (font), sons (raw), ícone e configuração de rede
 │       ├── debug/         só nas versões de desenvolvimento: pré-visualizações de todos os ecrãs (ui/Previsoes.kt)
 │       │                  e autorização para falar com o servidor de ensaio
 │       └── test/          testes unitários, feitos com as mensagens reais
@@ -179,7 +179,8 @@ aperture-quiz/
 │   ├── protocolo.md       o que o servidor real faz, mensagem a mensagem
 │   ├── capturas/          mensagens reais gravadas em sessões de teste
 │   ├── direcao-artistica.md   direção visual e sonora
-│   └── ferramentas-ia.md  que ferramenta de IA faz o quê
+│   ├── ferramentas-ia.md  que ferramenta de IA faz o quê
+│   └── licencas/          licenças das letras incluídas na aplicação
 ├── historico-ia/          registo integral da utilização de IA
 └── scripts/               captura do protocolo e servidor de ensaio, «bridges» (scripts que chamam outras ferramentas de IA),
                            commits da equipa, exportação das conversas, limpeza de termos
@@ -203,7 +204,9 @@ Este trabalho é feito com assistência de IA, de forma declarada. A pasta [`his
 A estética da aplicação é inspirada no ambiente de astronomia e fotografia do nível «Aperture», criado por chunlv1 no jogo Geometry Dash: cartas celestes, órbitas em traço fino, cantos de visor e o diafragma de uma objetiva. É apenas inspiração: nada é copiado do jogo.
 
 - **Dois temas, um sistema.** «Carta celeste» (papel e tinta) no modo claro do telemóvel e «céu noturno» no escuro. As formas, os espaçamentos e a letra são os mesmos; só mudam as cores, e o contraste de cada par de cores é medido por um teste.
-- **Imagens geradas para este projeto.** As peças do circuito (nós, visor, anel, meta, esfera), os ícones, as ilustrações, os fundos e o ícone da aplicação foram gerados por IA (Antigravity e Codex), a pedido da equipa, a uma só cor; a aplicação pinta-os com a cor do tema. A lista das imagens, com o pedido que deu origem a cada uma, está em [`docs/direcao-artistica.md`](docs/direcao-artistica.md).
+- **Componentes próprios.** Campos de texto, botões, opções, interruptor, molduras e temporizador são da aplicação, não os do Material sem alterações, e usam as imagens do próprio jogo: o visor que enquadra o alvo do circuito é o que enquadra o campo em que se escreve; o planeta do circuito é o do interruptor de som e o do temporizador.
+- **Letras incluídas, com licença livre.** Cinzel (títulos, botões e rótulos), Spectral (texto e algarismos) e JetBrains Mono (código da sala), todas com a SIL Open Font License 1.1; os textos das licenças estão em [`docs/licencas/`](docs/licencas/).
+- **Imagens geradas para este projeto.** As peças do circuito (nós, visor, anel, meta, esfera), os ícones, as ilustrações, os fundos, os ornamentos dos componentes e o ícone da aplicação foram gerados por IA (Antigravity e Codex), a pedido da equipa, a uma só cor; a aplicação pinta-os com a cor do tema. A lista das imagens, com o pedido que deu origem a cada uma, está em [`docs/direcao-artistica.md`](docs/direcao-artistica.md).
 - **Legível e utilizável por mais gente.** O contraste do texto é medido por testes, também por cima das linhas dos fundos; os alvos de toque têm pelo menos 56 dp; e, no circuito, quem usa leitor de ecrã ouve para que lado inclinar o telemóvel (por verificar com o TalkBack num telemóvel).
 - **Ver os ecrãs sem telemóvel.** `app/src/debug/java/pt/ipt/aperturequiz/ui/Previsoes.kt` tem uma pré-visualização de cada ecrã nos dois temas: basta abri-lo no Android Studio.
 

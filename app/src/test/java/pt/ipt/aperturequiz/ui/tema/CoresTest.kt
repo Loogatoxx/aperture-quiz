@@ -43,6 +43,21 @@ class CoresTest {
         minimo("alvo atual do circuito", cores.primary, cores.surface, 3.0)
         minimo("esfera", cores.onSurface, cores.surfaceVariant, 3.0)
 
+        // Os componentes próprios (campos, placas, molduras, interruptor): cada par de cores que usam.
+        minimo("texto escrito num campo", cores.onSurface, cores.surfaceContainerLowest, 7.0)
+        minimo("opção bloqueada e alternativa por escolher no seletor", cores.onSurfaceVariant, cores.surfaceContainerLowest, 4.5)
+        minimo("contorno dos campos e das opções", cores.outline, cores.surfaceContainerLowest, 3.0)
+        minimo("campo em foco: contorno e cantos de visor", cores.primary, cores.surfaceContainerLowest, 3.0)
+        minimo("botão principal inativo", cores.onSurfaceVariant, cores.surfaceContainerHigh, 4.5)
+        minimo("texto dentro de uma moldura", cores.onSurface, cores.surfaceContainerLow, 7.0)
+        minimo("texto secundário dentro de uma moldura", cores.onSurfaceVariant, cores.surfaceContainerLow, 4.5)
+        minimo("botões de texto dentro de uma moldura (diálogo)", cores.primary, cores.surfaceContainerLow, 4.5)
+        minimo("filete e ornamentos de uma moldura", cores.outline, cores.surfaceContainerLow, 3.0)
+        minimo("sinal e filete de um aviso", cores.error, cores.errorContainer, 3.0)
+        minimo("estrela do aviso discreto", cores.inversePrimary, cores.inverseSurface, 3.0)
+        minimo("planeta do interruptor desligado", cores.onSurfaceVariant, cores.surface, 3.0)
+        minimo("coroa de louros do pódio", cores.primary, cores.surface, 3.0)
+
         // O fundo dos ecrãs não é liso: tem um padrão de linhas, e o texto passa por cima delas. O
         // contraste tem de chegar também aí, no pior sítio: em cima de uma linha.
         val textosSobreOFundo = mapOf(

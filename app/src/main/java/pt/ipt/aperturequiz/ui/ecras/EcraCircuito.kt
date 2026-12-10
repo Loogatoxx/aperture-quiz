@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.StateFlow
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.FaseDaRonda
@@ -53,8 +55,7 @@ import pt.ipt.aperturequiz.modelo.DesafioCircuito
 import pt.ipt.aperturequiz.modelo.comoPontos
 import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
 import pt.ipt.aperturequiz.ui.tema.LocalCoresDeDecoracao
-import kotlin.math.max
-import kotlin.math.roundToInt
+import pt.ipt.aperturequiz.ui.tema.comAlgarismosLegiveis
 
 /** Raio com que a esfera é desenhada, em fração do lado da arena. Para as regras só conta o centro dela. */
 private const val RAIO_DA_ESFERA = 0.028f
@@ -77,7 +78,7 @@ private const val PARTE_DA_ALTURA = 0.55f
 @Composable
 fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<QuadroDoCircuito?>, temAcelerometro: Boolean, pecas: PecasDoCircuito?) {
     // Textos do servidor: simples.
-    Text(desafio.enunciado.ifBlank { stringResource(R.string.ronda_circuito_titulo) }, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    Text(desafio.enunciado.ifBlank { stringResource(R.string.ronda_circuito_titulo) }.comAlgarismosLegiveis(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
     if (desafio.descricao != null) Text(desafio.descricao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     if (!temAcelerometro) {

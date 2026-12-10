@@ -4,6 +4,8 @@ import android.graphics.Matrix
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -85,22 +86,26 @@ fun ColunaDoEcra(
 @Composable
 fun FaixaDeLigacao(religacao: Religacao?, modifier: Modifier = Modifier) {
     if (religacao == null) return
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
+    Moldura(
+        tom = TomDaMoldura.AVISO,
+        margens = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         // Quem usa leitor de ecrã ouve o aviso sem ter de o procurar.
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Text(
-            text = if (religacao.aRecuperarClassificacao) {
-                stringResource(R.string.ligacao_a_recuperar)
-            } else {
-                stringResource(R.string.ligacao_a_religar, religacao.tentativa, MAXIMO_DE_RELIGACOES)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // O anel a rodar diz que a aplicação está a tratar do assunto.
+            RodaDeEspera(tamanho = 24.dp, cor = MaterialTheme.colorScheme.onErrorContainer)
+            Text(
+                text = if (religacao.aRecuperarClassificacao) {
+                    stringResource(R.string.ligacao_a_recuperar)
+                } else {
+                    stringResource(R.string.ligacao_a_religar, religacao.tentativa, MAXIMO_DE_RELIGACOES)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
