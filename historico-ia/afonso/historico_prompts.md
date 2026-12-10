@@ -68,3 +68,17 @@ Os prompts do Afonso nesta sessão são o 11.º e o 12.º da transcrição (`his
 
 **Objetivo:** Ver de uma vez o aspeto de todos os ecrãs.
 
+### Prompt 15 — 10 de dezembro de 2026
+
+**Prompt:**
+
+> Sim, foi o Afonso
+
+(Resposta à pergunta do Claude sobre a autoria dos Prompts 13 e 14, escritos em francês.)
+
+**Resposta (resumo):** O Claude confirmou que o registo e os commits dos dois pedidos ficam em nome do Afonso, como estavam, e não mudou mais nada.
+
+**Modificações:** Só este registo.
+
+**Objetivo:** Confirmar a autoria dos dois últimos pedidos.
+

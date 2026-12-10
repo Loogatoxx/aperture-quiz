@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-10 08:13
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-10 08:35
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 13, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 14, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -3381,3 +3381,40 @@ A planche está montada; confiro-a antes de ta enviar.
 A planche está pronta. Registo os dois pedidos, exporto a transcrição e publico a remoção da barra.
 
 > *Ação (Bash): Regista os dois pedidos no histórico e no diário do Afonso (com tradução) e exporta a transcrição*
+
+> *Ação (Bash): Lê o início da parte nova da transcrição e publica os dois commits*
+
+> *Ação: TaskStop*
+
+> *Ficheiro enviado à equipa: `rascunhos/planche_ecras_leve.png` — Prancha com os 19 ecrãs (tema claro e tema escuro), já sem a barra por baixo dos títulos. A versão em alta resolução é rascunhos/planche_ecras.png.*
+
+> *Caixa de seguimento — resumo: A barra por baixo dos títulos saiu de todos os ecrãs (publicado em 41de1ad e 0d70b98). A prancha com os 19 ecrãs, nos dois temas, está em rascunhos/planche_ecras.png. Os commits foram feitos em nome do Afonso, como manda a regra do projeto. | pergunta: Fui eu a pôr estes dois pedidos em nome do Afonso: está certo?*
+
+Tirei a barra de baixo dos títulos e fiz a prancha com todos os ecrãs.
+
+**A barra.** Saiu de todos os títulos (ecrã inicial, diálogo de saída, pódio e os restantes): agora fica só o texto em versaletes. A imagem dela foi retirada da aplicação e o guia de direção artística foi atualizado. Os 291 testes passam e o lint não dá erros. Está publicado nos commits `41de1ad` e `0d70b98`.
+
+**A prancha.** Tem 19 capturas tiradas no Honor, com a versão já sem a barra, contra o servidor de ensaio:
+- **Tema claro (11):** ecrã inicial, aviso de sala inexistente, criar sala, lobby, confirmação de saída, circuito, fim de ronda do circuito, pergunta, resposta enviada, fim de ronda com resposta certa, pódio.
+- **Tema escuro (8):** ecrã inicial, lobby, pergunta, resposta errada, tipo não suportado, pódio, sala cheia, sessão já terminada.
+
+As legendas estão nas letras da própria aplicação. Há duas versões, ambas fora do Git: `rascunhos/planche_ecras.png`, em alta resolução (17 MB), e `rascunhos/planche_ecras_leve.png`, mais leve, que é a que te mandei.
+
+Pelo caminho, o Mac tinha reiniciado e apagou as ferramentas de teste, que estavam numa pasta temporária; tive de as refazer. Continuam a verificar, antes de cada toque, que a janela à frente é a da aplicação. No fim deixei o telemóvel com a aplicação fechada e o tema claro.
+
+**Autoria:** registei estes dois pedidos e fiz os commits em nome do Afonso. Segui a regra do projeto («uma mensagem sem indicação de autor é da mesma pessoa que a anterior»), mas a mensagem estava em francês, a língua do Carlos. Se foste tu, Carlos, corrijo o registo de IA; os dois commits já publicados mantêm o Afonso como autor, porque reescrever o histórico do Git publicado não vale a pena.
+
+Fui eu a pôr estes dois pedidos em nome do Afonso: está certo? («Sim, foi o Afonso» ou «Não, fui eu (Carlos)».)
+
+🎯 Próxima etapa: jogar a partida completa contra o servidor real com esta versão (nível «Sensores») e vê-la no Pocophone do Afonso.
+⚡ Potência recomendada para a próxima etapa: Élevé - é acompanhar a partida no aparelho e afinar pormenores; só sobe para Extra se o servidor real se portar de maneira diferente do de ensaio.
+
+---
+
+## Prompt 15 — Afonso — 08:35
+
+> Sim, foi o Afonso
+
+### Resposta do Claude — 08:35
+
+> *Ação (Bash): Regista a confirmação no histórico do Afonso, exporta a transcrição e publica*
