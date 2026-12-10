@@ -30,8 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
@@ -234,8 +233,8 @@ internal fun DrawScope.quadrante(imagem: ImageBitmap, canto: Offset, lado: Float
 }
 
 /**
- * O título de um ecrã ou de uma secção, em versaletes, com um filete ornamental por baixo (uma
- * linha com uma rosa dos ventos ao centro). O leitor de ecrã anuncia-o como título.
+ * O título de um ecrã ou de uma secção, em versaletes. O leitor de ecrã anuncia-o como título.
+ * (Tinha um filete ornamental por baixo, que a equipa tirou: desalinhado com o texto e a mais.)
  */
 @Composable
 fun Titulo(
@@ -243,25 +242,8 @@ fun Titulo(
     modifier: Modifier = Modifier,
     estilo: TextStyle = MaterialTheme.typography.headlineMedium,
     cor: Color = MaterialTheme.colorScheme.onSurface,
-    alinhamento: Alignment.Horizontal = Alignment.Start,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = alinhamento) {
-        Text(texto.comAlgarismosLegiveis(), style = estilo, color = cor, modifier = Modifier.semantics { heading() })
-        Filete()
-    }
-}
-
-/** O filete ornamental: uma linha fina com uma rosa dos ventos ao centro. Só decoração. */
-@Composable
-fun Filete(modifier: Modifier = Modifier, largura: Dp = 150.dp, cor: Color = MaterialTheme.colorScheme.primary) {
-    Image(
-        painter = painterResource(R.drawable.ornato_divisor),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(cor),
-        contentScale = ContentScale.FillBounds,
-        // A imagem tem cinco vezes mais largura do que altura.
-        modifier = modifier.width(largura).height(largura / 5),
-    )
+    Text(texto.comAlgarismosLegiveis(), style = estilo, color = cor, modifier = modifier.semantics { heading() })
 }
 
 /**

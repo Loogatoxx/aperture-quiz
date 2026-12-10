@@ -146,7 +146,7 @@ A Cinzel nunca leva algarismos: nela o 1 é igual à letra I e o 0 quase igual �
 | Interruptor de som | Uma órbita com o altifalante calado numa ponta e o altifalante a soar na outra; o planeta desliza de uma para a outra | `icone_sem_som.png`, `icone_som.png`, `esfera.png` |
 | Caixa de visto | Um pequeno quadro com um visto feito à pena | `visto.png` |
 | Moldura (avisos, lobby, classificação, diálogo) | Filete duplo, com estrelas ou quadrantes de astrolábio nos cantos. No diálogo, a resposta que não estraga nada («Ficar na sala») tem contorno e a outra é só texto | `estrela.png`, `ornato_canto.png`, `icone_aviso.png` |
-| Título | Versaletes com um filete por baixo: linha fina e rosa dos ventos | `ornato_divisor.png` |
+| Título | Versaletes, sem enfeite por baixo (o filete com rosa dos ventos que lá estava saiu a pedido da equipa: desalinhado com o texto e a mais) | — |
 | Roda de espera | O anel graduado do circuito a rodar à volta de uma rosa dos ventos | `anel.png`, `rosa_dos_ventos.png` |
 | Temporizador | Escala de vinte divisões; o planeta marca o instante e deixa para trás o tempo gasto | `esfera.png` |
 | Lugar no pódio | O lugar do jogador dentro de uma coroa de louros. Só no fim de um jogo que ele acabou ligado, e só se o nome dele aparecer uma única vez na lista | `louros.png` |
@@ -155,9 +155,9 @@ A Cinzel nunca leva algarismos: nela o 1 é igual à letra I e o 0 quase igual �
 
 | Ficheiro | O que é | Gerada por | Registo |
 |---|---|---|---|
-| `estrela.png` (96 × 96 píxeis), `visto.png` (128 × 128), `icone_aviso.png` (192 × 192), `louros.png` (256 × 256), `rosa_dos_ventos.png` (384 × 384), `ornato_canto.png` (224 × 224), `ornato_divisor.png` (460 × 92) | Estrela de quatro pontas, visto, sinal de aviso, coroa de louros, rosa dos ventos, quadrante de astrolábio, filete com rosa dos ventos | Antigravity | `antigravity/20261210-001307_escrever_e6b-ornamentos` |
+| `estrela.png` (96 × 96 píxeis), `visto.png` (128 × 128), `icone_aviso.png` (192 × 192), `louros.png` (256 × 256), `rosa_dos_ventos.png` (384 × 384), `ornato_canto.png` (224 × 224) | Estrela de quatro pontas, visto, sinal de aviso, coroa de louros, rosa dos ventos, quadrante de astrolábio | Antigravity | `antigravity/20261210-001307_escrever_e6b-ornamentos` |
 
-Foram reduzidas ao tamanho a que são desenhadas (o quadrante e o filete, recortados à volta do desenho). As originais, a 512 píxeis, ficam em `rascunhos/e6b/`.
+Foram reduzidas ao tamanho a que são desenhadas (o quadrante, recortado à volta do desenho). Um oitavo ornamento, o filete com rosa dos ventos (`ornato_divisor.png`), esteve por baixo dos títulos e saiu a pedido da equipa. As originais, a 512 píxeis, ficam em `rascunhos/e6b/`.
 
 Duas imagens foram geradas e ficaram de fora: um sol (no mesmo pedido ao Antigravity) e uma lua (pedida ao Codex, `codex/20261210-001820_escrever_e6b-lua`, porque a quota de imagens do Antigravity tinha acabado). Eram para as pontas do interruptor de som, mas a revisão apontou, com razão, que um sol e uma lua dizem «tema claro e escuro», não «som»: as pontas ficaram com os dois ícones de altifalante que a aplicação já tinha.
 
