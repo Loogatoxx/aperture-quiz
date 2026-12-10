@@ -82,3 +82,15 @@ Os prompts do Afonso nesta sessão são o 11.º e o 12.º da transcrição (`his
 
 **Objetivo:** Confirmar a autoria dos dois últimos pedidos.
 
+
+### Prompt 16 — 10 de dezembro de 2026
+
+**Prompt:**
+
+> ºcomo se faz o codigo de criacao
+
+**Resposta (resumo):** O Claude explicou que o código de criação não se gera: é dado pelo docente no anexo do enunciado (ficheiro local, fora do Git) e nunca fica no código, na documentação nem nos registos. Na aplicação, escolhe-se um nível em «Criar sala», escreve-se o código no campo «Código de criação» (escondido por omissão) e a aplicação envia-o em `POST /api/sessions` como `code`, junto com `level_id`; se o servidor responder 403, aparece «Código de criação inválido». Lembrou a diferença para o código da sala (5 caracteres), que é o servidor que gera e devolve ao criar a sala, e que o código de criação sai do campo mal a sala é criada.
+
+**Modificações:** Só este registo.
+
+**Objetivo:** Perceber de onde vem o código de criação e como se usa na aplicação.
