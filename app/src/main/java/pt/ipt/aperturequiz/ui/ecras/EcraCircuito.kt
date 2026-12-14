@@ -178,7 +178,11 @@ private const val CIRCULO_DO_NO = 0.716f
 
 /** Quanto dura o acender de um nó (o sol cresce, roda um oitavo de volta e solta um anel). */
 private const val DURACAO_DO_ACENDER_MS = 650L
-private const val ANEL_DA_META = 0.839f
+/**
+ * O círculo da meta em fração de metade do lado da imagem: o anel de latão vai até à borda da
+ * imagem, e o círculo que conta para o jogo é a borda de fora do anel (como na meta antiga, a traço).
+ */
+private const val ANEL_DA_META = 0.99f
 private const val DISCO_DA_ESFERA = 0.57f
 private const val CIRCULO_DO_ANEL = 0.60f
 private const val CANTOS_DO_VISOR = 0.824f
@@ -206,7 +210,6 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
     val densidade = LocalDensity.current
 
     // As tintas: criadas uma vez por tema, e não em cada desenho.
-    val tintaApagada = remember(cores) { ColorFilter.tint(cores.outline) }
     val tintaDoAlvo = remember(cores) { ColorFilter.tint(cores.primary) }
     val tintaAtiva = remember(cores) { ColorFilter.tint(cores.secondary) }
     val tintaDaEsfera = remember(cores) { ColorFilter.tint(cores.onSurface) }
@@ -353,13 +356,14 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
                 }
             }
 
-            // A meta: o diafragma de uma objetiva. Está fechado enquanto faltam nós; abre-se quando
-            // passa a ser o alvo, e fica aberto, já na cor do que está feito, depois de concluída.
+            // A meta: o diafragma de uma objetiva, a cores como os sóis dos nós. Está fechado, em
+            // estanho, enquanto faltam nós; abre-se, em ouro, quando passa a ser o alvo, e fica aberto
+            // depois de concluída (decisão n.º 63). As cores já vêm na imagem: não leva tinta.
             peca(
                 imagem = if (metaEOAlvo || percurso.concluido) pecas.metaAberta else pecas.metaFechada,
                 centro = centroDaMeta,
                 meioLado = raioDaMeta / ANEL_DA_META,
-                tinta = if (percurso.concluido) tintaAtiva else if (metaEOAlvo) tintaDoAlvo else tintaApagada,
+                tinta = null,
             )
             if (metaEOAlvo) alvo(centroDaMeta, meta.raio, lado, fracao, pecas, tintaDoAlvo, tintaAtiva, recorte)
 

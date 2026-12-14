@@ -8,7 +8,8 @@ import pt.ipt.aperturequiz.R
 /**
  * As imagens das peças do Circuito de Energia, já abertas e prontas a desenhar. São imagens geradas,
  * com fundo transparente. Quase todas são a uma só cor, e quem as desenha é que lhes dá a cor do
- * tema; os sóis dos nós (apagado e aceso) já vêm com as suas cores (decisão n.º 60).
+ * tema; os sóis dos nós (apagado e aceso) e a meta (fechada e aberta) já vêm com as suas cores
+ * (decisões n.º 60 e 63).
  */
 class PecasDoCircuito(
     val solApagado: ImageBitmap,

@@ -1,17 +1,22 @@
 
 
-### Prompt 25 — 14 de dezembro de 2026
+### Prompt 26 — 14 de dezembro de 2026
 
 **Prompt:**
 
-> le criar sala reste encore bug c'est normal ?
+> la le les soleil son vraiment bien tu peu faire le dernier cercle qui va avec generer ? met un easter egg dans l appli genre un truc original qui se vois pas mais genre faut appuyer genre un nombre de fois sur un bouton contiuellement un peu comme les option de devlopper sur tel
 
 **Tradução (PT):**
 
-> O «Criar sala» continua com um erro, é normal?
+> Agora os sóis estão mesmo bons. Podes gerar o último círculo a condizer? Põe um easter egg (um segredo escondido) na aplicação, uma coisa original que não se vê, mas em que é preciso carregar um certo número de vezes seguidas num botão, um pouco como as opções de programador no telemóvel.
 
-**Resposta (resumo):** Não era normal: era um erro introduzido nessa tarde (commit `81cd9e7`). Ao pôr o aviso «As salas criadas aqui são de teste.» na mesma linha que «Nível», o cabeçalho esticava-se à largura toda e deixava o aviso com zero de largura: uma letra por linha, e o ecrã a deslocar muito. Corrigido (o cabeçalho ocupa só a largura da palavra, o aviso fica com o resto) e verificado no telemóvel: o modo «Criar sala» cabe agora num só ecrã. A revisão estática do Codex e a estimativa de alturas não o tinham apanhado; só a captura do telemóvel o mostrou. O Codex reviu a correção sem achados e não há outro sítio com o mesmo padrão.
+**Resposta (resumo):**
 
-**Modificações:** `ui/ecras/EcraInicial.kt`; registos em `historico-ia/`.
+- **Meta a cores.** O «último círculo» é a meta do circuito (o diafragma de uma objetiva). O Codex gerou-a no estilo dos sóis, com os sóis e as metas antigas em anexo: fechada em estanho, aberta em ouro, recortada do fundo verde. O círculo que conta para o jogo não mudou, só o desenho (decisão n.º 63).
+- **Segredo do observatório.** Sete toques seguidos no observatório do ecrã inicial abrem a cúpula, como as opções de programador do Android: a partir do terceiro, um aviso diz quantos faltam; ao sétimo, cai uma chuva de estrelas cadentes (imagem gerada pelo Codex) durante cerca de 5 s, com um cartão com os nomes da equipa. O toque não é anunciado ao TalkBack como botão; o cartão é. Com «Remover animações», só o cartão.
+- **Revisão do Codex:** sem críticos, altos nem médios; três baixos. Corrigidos: o aviso «falta 1 toque» já não fica por cima da chuva nem acompanha o jogador para a sala; a chuva dura sempre o mesmo, seja qual for a velocidade das animações do Android. Aceite: um toque noutro sítio pelo meio não reinicia a contagem (o Android faz igual).
+- Um teste da aplicação apanhou um `%d` sem número de posição num texto novo; corrigido para `%1$d`. 296 testes a passar, lint sem erros.
 
-**Objetivo:** Repor o ecrã de criar sala, que ficara ilegível.
+**Modificações:** `ui/ecras/CupulaDoObservatorio.kt` (novo), `ui/ecras/EcraInicial.kt`, `ui/componentes/Base.kt`, `ui/ecras/EcraCircuito.kt`, `ui/componentes/PecasDoCircuito.kt`, `res/values/strings.xml`; imagens `meta_fechada.png` e `meta_aberta.png` (substituídas), `estrela_cadente.png` (nova); `docs/decisoes.md`, `docs/direcao-artistica.md`, `README.md`; registos em `historico-ia/`.
+
+**Objetivo:** Completar o conjunto dos sóis com a meta e dar à aplicação um pormenor escondido, sem tocar no jogo nem no que o enunciado avalia.

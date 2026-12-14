@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 15:38
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:18
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 24, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 26, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -4849,3 +4849,120 @@ Corrigido e verificado no telemóvel. Faltam os testes e a revisão do Codex ant
 Só existia este caso. Registo, commit e push.
 
 > *Ação (Bash): Registar, fazer commit e push da correção*
+
+> *Caixa de seguimento — resumo: O ecrã «Criar sala» voltou a estar normal: o aviso das salas de teste aparecia uma letra por linha, por um erro meu de hoje. Corrigido, visto no Honor, revisto pelo Codex e publicado (177b5a9).*
+
+Não era normal: era um erro meu de hoje, e já está corrigido. A nova versão está instalada no teu telemóvel.
+
+**O que se passava:** no início da tarde pus o aviso «As salas criadas aqui são de teste.» na mesma linha que «Nível». Só que o título «Nível» estava feito para ocupar a largura toda, e o aviso ficava sem espaço. Saía uma letra por linha, o que dava um ecrã enorme, com muito scroll.
+
+**A correção:** agora «Nível» ocupa só a largura da palavra e o aviso fica com o resto da linha. Se a letra do telemóvel for muito grande, o aviso parte-se em várias linhas sem esmagar o título.
+
+**Verificação:** abri o separador «Criar sala» no teu telemóvel, com um único toque na nossa aplicação. Tudo cabe sem scroll: o nome, os dois níveis, o código de criação e o botão. Os 296 testes passam e o lint não dá erros. O Codex reviu a correção e não encontrou problemas. Procurei o mesmo erro no resto do código e não há outro caso. A correção está no GitHub (commit `177b5a9`).
+
+**Porque escapou:** as revisões do Codex só leem o código, e a minha estimativa das alturas também não mostrou o problema. Só a captura do telemóvel o revelou. Daqui para a frente, sempre que mexer num ecrã, abro-o no teu telemóvel antes do commit.
+
+🎯 Próxima etapa: jogares uma partida completa no Honor para veres o planeta do tempo a rolar e o pódio animado, e dizeres-me se há mais algum ecrã estranho.
+⚡ Potência recomendada para a próxima etapa: Moyen - os ajustes que saírem dessa partida serão pequenos e localizados.
+
+---
+
+## Prompt 26 — Carlos — 16:09
+
+> la le les soleil son vraiment bien tu peu faire le dernier cercle qui va avec generer ? met un easter egg dans l appli genre un truc original qui se vois pas mais genre faut appuyer genre un nombre de fois sur un bouton contiuellement un peu comme les option de devlopper sur tel
+
+**Tradução (PT):**
+
+> Agora os sóis estão mesmo bons. Podes gerar o último círculo a condizer? Põe um easter egg (um segredo escondido) na aplicação, uma coisa original que não se vê, mas em que é preciso carregar um certo número de vezes seguidas num botão, um pouco como as opções de programador no telemóvel.
+
+### Resposta do Claude — 16:09
+
+> *Plano apresentado — Passos: Ver a meta atual e os sóis; Gerar a meta a cores e a estrela cadente; Ligar a meta nova ao circuito; Fazer o easter egg dos toques; Revisão do Codex, testes e ver no telemóvel; Registo de IA, commit e instalar.*
+
+> *Ação (Bash): Ver a meta e os sóis, e onde a meta é desenhada*
+
+> *Leitura de ficheiro: `meta_sois.png`*
+
+> *Ação (Bash): Ler o desenho da meta e o pedido dos sóis*
+
+> *Ação (Bash): Pedir ao Codex a meta a cores e a estrela cadente*
+
+> *Ação (Bash): Ler a estrutura do ecrã inicial*
+
+> *Ação (Bash): Ler o ecrã inicial e a moldura*
+
+Enquanto o Codex gera as imagens, escrevo o segredo: sete toques seguidos no observatório do ecrã inicial abrem a cúpula.
+
+> *Escrita de ficheiro: `app/src/main/java/pt/ipt/aperturequiz/ui/ecras/CupulaDoObservatorio.kt`*
+
+> *Ação (Bash): Ver ornamentos e o fim das strings*
+
+> *Ação (Bash): Ler a convenção de plurais das strings*
+
+> *Ação (Bash): Ligar o segredo ao observatório e acrescentar textos*
+
+> *Ação (Bash): Indentar o bloco e ver o progresso do Codex*
+
+Le code du secret est écrit. J'attends les images du Codex pour compiler.
+
+> *Ação (Bash): Esperar as imagens e montar uma prancha*
+
+> *Leitura de ficheiro: `meta_nova.png`*
+
+> *Ação (Bash): Recortar as imagens novas e medir o anel*
+
+> *Ação (Bash): Ler as constantes e as peças do circuito*
+
+> *Ação (Bash): Ligar a meta a cores e compilar*
+
+> *Ação (Bash): Ver as tintas definidas no circuito*
+
+La meta en couleurs est branchée sur le circuit et ça compile. Je retire une teinte devenue inutile, puis je lance les tests et la revue du Codex.
+
+> *Ação (Bash): Revisão do Codex em paralelo com testes e lint*
+
+> *Ação (Bash): Ver porque falhou a compilação*
+
+> *Ação (Bash): Ler o teste que falhou*
+
+> *Ação (Bash): Corrigir o texto, testar e instalar*
+
+> *Ação (Bash): Esperar e ler a revisão do Codex*
+
+> *Ação (Bash): Corrigir os achados do Codex no segredo*
+
+Corrigi les trois remarques du Codex. Je recompile, je teste, et j'installe dès que le téléphone est branché.
+
+> *Ação (Bash): Compilar, testar e ver o telemóvel*
+
+> *Ação (Bash): Esperar que o telemóvel seja ligado*
+
+> *Ação (Bash): Documentar a meta a cores e o segredo*
+
+> *Ação (Bash): Acertar as referências antigas à meta*
+
+> *Ação (Bash): Registar o prompt 26 no histórico e no diário*
+
+Tudo está pronto e registado. Falta só ver o segredo a funcionar no telemóvel antes do commit; fico à espera de que o Honor volte a ligar-se ao USB.
+
+> *Ação (Bash): Esperar até 9 minutos pelo telemóvel*
+
+---
+
+## Prompt 27 — Carlos — 16:18
+
+> oublie pas de faire les release
+
+*Mensagem enviada enquanto o Claude estava a trabalhar; ele responde-lhe sem interromper a tarefa.*
+
+### Resposta do Claude — 16:18
+
+Entendido: assim que confirmar o segredo no telemóvel, publico a release no GitHub com o APK. Vejo primeiro como foi feita a anterior.
+
+> *Ação (Bash): Ver as releases existentes no GitHub*
+
+> *Ação (Bash): Ver se o telemóvel já está ligado*
+
+O telemóvel continua desligado. Entretanto faço o commit e compilo a release num clone limpo. Só a publico depois de ver o segredo a funcionar no Honor.
+
+> *Ação (Bash): Exportar, verificar e fazer commit e push*

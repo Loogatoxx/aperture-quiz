@@ -99,7 +99,7 @@ As propostas acima fecharam-se assim (9 de dezembro de 2026):
 - **Traço dos fundos.** O padrão de órbitas e a carta da arena têm cores próprias em cada tema (dourado pálido e sépia claro no papel, azul-acinzentado no céu), com dois limites: o padrão dos ecrãs é ténue ao ponto de o texto manter 4,5 para 1 mesmo em cima de uma linha; a carta da arena, onde não há texto solto, pode ver-se mais, desde que as peças mantenham 3 para 1 em cima das linhas dela (decisão n.º 47).
 - **Tipografia.** Letra serifada do Android nos títulos, códigos e números; letra sem serifa do telemóvel no resto. A exceção é o código da sala no lobby, em letra de largura fixa, para se ditar sem enganos. Nenhum ficheiro de letra incluído. *(Mudou na segunda passagem: ver mais abaixo.)*
 - **Formas.** Cantos pouco arredondados (2 a 12 dp): molduras de carta, não bolhas.
-- **Imagens a uma só cor.** As peças são geradas em preto sobre fundo transparente e a aplicação pinta-as com a cor do tema. Uma imagem serve os dois temas e as cores são exatamente as da paleta (decisão n.º 44). A exceção, desde 14 de dezembro, são os sóis das escolhas e dos nós, a cores (ver a terceira passagem).
+- **Imagens a uma só cor.** As peças são geradas em preto sobre fundo transparente e a aplicação pinta-as com a cor do tema. Uma imagem serve os dois temas e as cores são exatamente as da paleta (decisão n.º 44). As exceções, desde 14 de dezembro, são os sóis das escolhas e dos nós e a meta do circuito, a cores (ver a terceira passagem).
 
 ### Imagens da aplicação e de onde vieram
 
@@ -107,8 +107,8 @@ Todas estão em `app/src/main/res/drawable-nodpi/`. O pedido exato e a resposta 
 
 | Ficheiro | O que é | Onde aparece | Gerada por | Registo |
 |---|---|---|---|---|
-| `visor.png`, `anel.png`, `meta_fechada.png` | Cantos de visor, anel graduado da permanência, diafragma fechado | Arena do circuito | Antigravity (os nós desta geração, `no_apagado.png` e `no_aceso.png`, foram substituídos pelos sóis a 14 de dezembro) | `antigravity/20261209-171020_escrever_e6-circuito` |
-| `meta_aberta.png` | Diafragma aberto (a meta quando passa a ser o alvo e depois de concluída) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
+| `visor.png`, `anel.png`, `meta_fechada.png` | Cantos de visor, anel graduado da permanência, diafragma fechado (este, substituído a 14 de dezembro pela versão a cores) | Arena do circuito | Antigravity (os nós desta geração, `no_apagado.png` e `no_aceso.png`, foram substituídos pelos sóis a 14 de dezembro) | `antigravity/20261209-171020_escrever_e6-circuito` |
+| `meta_aberta.png` | Diafragma aberto (a meta quando passa a ser o alvo e depois de concluída; substituído a 14 de dezembro pela versão a cores) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
 | `esfera.png` | Pequeno planeta com anel: a peça que o jogador move | Arena do circuito | Antigravity | `antigravity/20261209-171649_escrever_e6-icones` |
 | `icone_certo.png`, `icone_errado.png`, `icone_jogador.png`, `icone_criador.png`, `icone_sair.png` | Ícones | Resultado da ronda, lista de jogadores, aviso de quem criou a sala, botões de sair | Antigravity (reduzidos de 512 para 192 píxeis) | o mesmo |
 | `ilustracao_entrada.png`, `ilustracao_espera.png`, `ilustracao_podio.png`, `icone_app.png` | Observatório, esfera armilar, pódio de astros, ícone da aplicação | Ecrã inicial, ecrãs de espera e lobby, pódio (substituída a 14 de dezembro pelas peças do pódio animado), ícone | Antigravity | `antigravity/20261209-172822_escrever_e6-ilustracoes` |
@@ -207,4 +207,11 @@ Pedido do Carlos: os sóis estavam «planos, sem pormenor» ao lado do resto; os
 | `podio_base.png`, `podio_sol_disco.png`, `podio_sol_raios.png`, `podio_lua.png`, `podio_planeta.png` | Pedestais, disco e coroa de raios do sol, lua com crateras, planeta com anel | Codex | `codex/20261214-152029_escrever_podio-pecas` |
 
 As peças passaram de tinta sobre branco a traço com transparência com `scripts/traco_para_alfa.py`.
+
+**Meta a cores e estrelas cadentes.** A meta acompanha os sóis: o diafragma fechado em estanho e aberto em ouro, com o mesmo contorno a tinta. As estrelas cadentes só aparecem no segredo do ecrã inicial (decisão n.º 63).
+
+| Ficheiro | O que é | Gerada por | Registo |
+|---|---|---|---|
+| `meta_fechada.png`, `meta_aberta.png` | Diafragma da meta, fechado (estanho) e aberto (ouro); substituem as versões a traço | Codex | `codex/20261214-161025_escrever_meta-e-cadente` |
+| `estrela_cadente.png` | Estrela de quatro pontas com cauda em diagonal, a traço | Codex | `codex/20261214-161025_escrever_meta-e-cadente` |
 

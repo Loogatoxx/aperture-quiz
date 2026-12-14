@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -104,50 +105,56 @@ fun EcraInicial(
     aoCriar: () -> Unit,
     aoDispensarAviso: () -> Unit,
 ) {
-    ColunaDoEcra {
-        // O nome da aplicação e, ao lado, o interruptor do som: fica sempre à mão, sem ocupar uma
-        // linha própria. Se o nome não couber ao lado do interruptor, a letra encolhe um pouco.
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            val estiloDoNome = MaterialTheme.typography.headlineLarge
-            Text(
-                text = stringResource(R.string.app_name),
-                style = estiloDoNome,
-                maxLines = 1,
-                softWrap = false,
-                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = estiloDoNome.fontSize, stepSize = 1.sp),
-                modifier = Modifier.weight(1f).semantics { heading() },
+    val cupula = rememberCupulaDoObservatorio()
+    // O ecrã e, por cima dele, a chuva de estrelas do segredo do observatório (só desenha, não apanha toques).
+    Box(modifier = Modifier.fillMaxSize()) {
+        ColunaDoEcra {
+            // O nome da aplicação e, ao lado, o interruptor do som: fica sempre à mão, sem ocupar uma
+            // linha própria. Se o nome não couber ao lado do interruptor, a letra encolhe um pouco.
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val estiloDoNome = MaterialTheme.typography.headlineLarge
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = estiloDoNome,
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = estiloDoNome.fontSize, stepSize = 1.sp),
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                InterruptorDeSom(somLigado, aoAlternarSom)
+            }
+
+            if (aviso != null) CartaoDeAviso(textoDoAviso(aviso), aoDispensarAviso)
+
+            CampoDeTexto(
+                estado = formulario.nome,
+                rotulo = stringResource(R.string.inicio_nome),
+                ajuda = stringResource(R.string.inicio_nome_ajuda),
+                transformacao = InputTransformation.maxLength(TAMANHO_MAXIMO_DO_NOME),
+                teclado = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             )
-            InterruptorDeSom(somLigado, aoAlternarSom)
+
+            // As duas metades têm sempre a mesma altura: a da mais alta (com a letra do telemóvel grande,
+            // um dos textos parte-se em duas linhas e o outro não).
+            Seletor(
+                alternativas = listOf(
+                    ModoDeEntrada.COM_CODIGO to stringResource(R.string.inicio_modo_entrar),
+                    ModoDeEntrada.CRIAR_SALA to stringResource(R.string.inicio_modo_criar),
+                ),
+                escolhida = formulario.modo,
+                aoEscolher = aoEscolherModo,
+            )
+
+            when (formulario.modo) {
+                ModoDeEntrada.COM_CODIGO -> EntrarComCodigo(formulario, aoEntrar)
+                ModoDeEntrada.CRIAR_SALA -> CriarSala(formulario, niveis, aoEscolherNivel, aoCarregarNiveis, aoCriar)
+            }
+
+            // Por baixo do que interessa, no espaço que sobra: um observatório, a dar o tom.
+            // Sete toques seguidos nele abrem a cúpula (ver `CupulaDoObservatorio`).
+            if (formulario.modo == ModoDeEntrada.COM_CODIGO) IlustracaoFlexivel(R.drawable.ilustracao_entrada, tamanho = 220.dp, aoTocar = { cupula.tocar() })
         }
-
-        if (aviso != null) CartaoDeAviso(textoDoAviso(aviso), aoDispensarAviso)
-
-        CampoDeTexto(
-            estado = formulario.nome,
-            rotulo = stringResource(R.string.inicio_nome),
-            ajuda = stringResource(R.string.inicio_nome_ajuda),
-            transformacao = InputTransformation.maxLength(TAMANHO_MAXIMO_DO_NOME),
-            teclado = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-        )
-
-        // As duas metades têm sempre a mesma altura: a da mais alta (com a letra do telemóvel grande,
-        // um dos textos parte-se em duas linhas e o outro não).
-        Seletor(
-            alternativas = listOf(
-                ModoDeEntrada.COM_CODIGO to stringResource(R.string.inicio_modo_entrar),
-                ModoDeEntrada.CRIAR_SALA to stringResource(R.string.inicio_modo_criar),
-            ),
-            escolhida = formulario.modo,
-            aoEscolher = aoEscolherModo,
-        )
-
-        when (formulario.modo) {
-            ModoDeEntrada.COM_CODIGO -> EntrarComCodigo(formulario, aoEntrar)
-            ModoDeEntrada.CRIAR_SALA -> CriarSala(formulario, niveis, aoEscolherNivel, aoCarregarNiveis, aoCriar)
-        }
-
-        // Por baixo do que interessa, no espaço que sobra: um observatório, a dar o tom.
-        if (formulario.modo == ModoDeEntrada.COM_CODIGO) IlustracaoFlexivel(R.drawable.ilustracao_entrada, tamanho = 220.dp)
+        ChuvaDeEstrelas(cupula)
     }
 }
 

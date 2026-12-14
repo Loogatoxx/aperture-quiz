@@ -45,3 +45,5 @@ Gerado automaticamente por `scripts/codex_bridge.sh` e `scripts/agy_bridge.sh`. 
 | 2026-12-14 15:25 | codex | rever | `gpt-6.2-astra` | high | rever-podio-planeta | 104 s | 34231 | concluído | [codex/20261214-152555_rever_rever-podio-planeta](codex/20261214-152555_rever_rever-podio-planeta/) |
 | 2026-12-14 15:29 | codex | rever | `gpt-6.2-astra` | high | rever-podio-planeta-2 | 51 s | 27026 | concluído | [codex/20261214-152921_rever_rever-podio-planeta-2](codex/20261214-152921_rever_rever-podio-planeta-2/) |
 | 2026-12-14 15:37 | codex | rever | `gpt-6.2-astra` | high | rever-linha-nivel | 26 s | 19987 | concluído | [codex/20261214-153719_rever_rever-linha-nivel](codex/20261214-153719_rever_rever-linha-nivel/) |
+| 2026-12-14 16:10 | codex | escrever | `gpt-6.2-astra` | high | meta-e-cadente | 183 s | 27343 | concluído | [codex/20261214-161025_escrever_meta-e-cadente](codex/20261214-161025_escrever_meta-e-cadente/) |
+| 2026-12-14 16:14 | codex | rever | `gpt-6.2-astra` | high | rever-meta-cupula | 50 s | 31039 | concluído | [codex/20261214-161426_rever_rever-meta-cupula](codex/20261214-161426_rever_rever-meta-cupula/) |

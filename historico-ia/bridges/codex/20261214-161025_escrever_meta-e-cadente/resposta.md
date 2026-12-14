@@ -1,0 +1,5 @@
+- [meta_fechada.png](/Users/carlos/Projets/aperture-quiz/rascunhos/meta/meta_fechada.png) — **1024 × 1024 px**. Seis lâminas em estanho deixam um pequeno orifício hexagonal no centro do anel graduado.
+- [meta_aberta.png](/Users/carlos/Projets/aperture-quiz/rascunhos/meta/meta_aberta.png) — **1024 × 1024 px**. O anel mantém o tamanho e a posição, agora em ouro, com as lâminas recolhidas em torno de uma abertura hexagonal dourada clara.
+- [estrela_cadente.png](/Users/carlos/Projets/aperture-quiz/rascunhos/meta/estrela_cadente.png) — **1024 × 1024 px**. Uma estrela preta de quatro pontas ocupa o canto inferior esquerdo, com uma cauda de traços paralelos que encurtam até ao canto superior direito.
+
+**Falta ligar à mão** o recorte do fundo `#00FF00` e a associação das metas aos estados fechado e aberto do circuito. Na estrela, falta converter o branco em transparência e aplicar ao traço a cor do tema.

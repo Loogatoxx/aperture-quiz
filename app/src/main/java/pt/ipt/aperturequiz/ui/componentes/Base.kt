@@ -1,26 +1,20 @@
 package pt.ipt.aperturequiz.ui.componentes
 
 import android.graphics.Matrix
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import kotlin.math.roundToInt
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,10 +32,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -50,6 +47,9 @@ import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -58,7 +58,10 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.MAXIMO_DE_RELIGACOES
 import pt.ipt.aperturequiz.jogo.Religacao
@@ -130,7 +133,11 @@ fun ColumnScope.IlustracaoFlexivel(
     cor: Color = MaterialTheme.colorScheme.outline,
     alinhamento: Alignment = Alignment.Center,
     ocupaOQueSobra: Boolean = true,
+    aoTocar: (() -> Unit)? = null,
 ) {
+    // Um toque na ilustração não é anunciado ao leitor de ecrã (não tem papel de botão): serve só
+    // para segredos, como o da cúpula do observatório.
+    val toque by rememberUpdatedState(aoTocar)
     BoxWithConstraints(modifier = Modifier.weight(1f, fill = ocupaOQueSobra).fillMaxWidth(), contentAlignment = alinhamento) {
         val lado = minOf(maxHeight, maxWidth, tamanho)
         if (lado >= ALTURA_MINIMA_DA_ILUSTRACAO) {
@@ -138,7 +145,10 @@ fun ColumnScope.IlustracaoFlexivel(
                 painter = painterResource(imagem),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(cor),
-                modifier = Modifier.size(lado).entrada(),
+                modifier = Modifier
+                    .size(lado)
+                    .entrada()
+                    .then(if (aoTocar == null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { toque?.invoke() } }),
             )
         }
     }

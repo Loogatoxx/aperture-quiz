@@ -178,4 +178,10 @@
     <string name="saida_do_lobby_titulo">Sair da sala que criaste?</string>
     <string name="saida_do_lobby_texto">Enquanto estiveres fora, ninguém consegue começar o jogo. Para voltar, entra outra vez com o código da sala.</string>
     <string name="saida_do_lobby_ficar">Ficar na sala</string>
+
+    <!-- O segredo do observatório (sete toques seguidos na ilustração do ecrã inicial) -->
+    <string name="cupula_faltam_toques_um">Falta 1 toque para abrir a cúpula.</string>
+    <string name="cupula_faltam_toques" tools:ignore="PluralsCandidate">Faltam %1$d toques para abrir a cúpula.</string>
+    <string name="cupula_titulo">A cúpula abriu-se.</string>
+    <string name="cupula_autores">Aperture Quiz, observado e construído por Carlos Gameiro e Afonso Trindade. TeSP em Tecnologias e Programação de Sistemas de Informação, IPT, 2026.</string>
 </resources>
