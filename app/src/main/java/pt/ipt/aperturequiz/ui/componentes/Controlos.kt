@@ -2,6 +2,7 @@ package pt.ipt.aperturequiz.ui.componentes
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -58,6 +59,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
@@ -427,10 +429,12 @@ private val LADO_DO_PLANETA = 28.dp
 fun Interruptor(ligado: Boolean, @DrawableRes imagemDesligado: Int, @DrawableRes imagemLigado: Int, modifier: Modifier = Modifier) {
     val cores = MaterialTheme.colorScheme
     // De 0 (desligado, junto da primeira imagem) a 1 (ligado, junto da segunda).
-    val posicao by animateFloatAsState(if (ligado) 1f else 0f, animationSpec = tween(durationMillis = 220), label = "interruptor")
+    // Um pouco mais longa do que um simples deslizar, para se ver o planeta a rolar.
+    val posicao by animateFloatAsState(if (ligado) 1f else 0f, animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing), label = "interruptor")
     val pontaDesligado = ImageBitmap.imageResource(imagemDesligado)
     val pontaLigado = ImageBitmap.imageResource(imagemLigado)
     val planeta = ImageBitmap.imageResource(R.drawable.esfera)
+    val buraco = remember { Path() }
     Box(
         modifier = modifier
             .width(LARGURA_DO_INTERRUPTOR)
@@ -444,12 +448,13 @@ fun Interruptor(ligado: Boolean, @DrawableRes imagemDesligado: Int, @DrawableRes
                 // A ponta que corresponde ao estado atual fica bem visível; a outra, apagada.
                 imagem(pontaDesligado, Offset(0f, meio - ponta / 2), ponta, ColorFilter.tint(lerp(cores.onSurface, cores.outlineVariant, posicao)))
                 imagem(pontaLigado, Offset(size.width - ponta, meio - ponta / 2), ponta, ColorFilter.tint(lerp(cores.outlineVariant, cores.primary, posicao)))
-                // A órbita.
-                drawLine(lerp(cores.outline, cores.primary, posicao), Offset(inicio, meio), Offset(fim, meio), strokeWidth = 2.dp.toPx())
-                // O planeta, sobre um disco da cor do fundo para a órbita não o atravessar.
-                val centro = inicio + ladoDoPlaneta / 2 + (fim - inicio - ladoDoPlaneta) * posicao
-                drawCircle(cores.surface, radius = ladoDoPlaneta / 2, center = Offset(centro, meio))
-                imagem(planeta, Offset(centro - ladoDoPlaneta / 2, meio - ladoDoPlaneta / 2), ladoDoPlaneta, ColorFilter.tint(lerp(cores.onSurfaceVariant, cores.primary, posicao)))
+                // O planeta rola pela órbita de uma ponta à outra; a órbita para antes de lhe tocar.
+                val percurso = (fim - inicio - ladoDoPlaneta).coerceAtLeast(0f)
+                val centro = Offset(inicio + ladoDoPlaneta / 2 + percurso * posicao, meio)
+                foraDoPlaneta(buraco, centro, ladoDoPlaneta / 2 + 2.dp.toPx()) {
+                    drawLine(lerp(cores.outline, cores.primary, posicao), Offset(inicio, meio), Offset(fim, meio), strokeWidth = 2.dp.toPx())
+                }
+                planetaARolar(planeta, centro, ladoDoPlaneta, grausARolar(posicao, percurso, ladoDoPlaneta), ColorFilter.tint(lerp(cores.onSurfaceVariant, cores.primary, posicao)))
             },
     )
 }

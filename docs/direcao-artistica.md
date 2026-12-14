@@ -111,7 +111,7 @@ Todas estão em `app/src/main/res/drawable-nodpi/`. O pedido exato e a resposta 
 | `meta_aberta.png` | Diafragma aberto (a meta quando passa a ser o alvo e depois de concluída) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
 | `esfera.png` | Pequeno planeta com anel: a peça que o jogador move | Arena do circuito | Antigravity | `antigravity/20261209-171649_escrever_e6-icones` |
 | `icone_certo.png`, `icone_errado.png`, `icone_jogador.png`, `icone_criador.png`, `icone_sair.png` | Ícones | Resultado da ronda, lista de jogadores, aviso de quem criou a sala, botões de sair | Antigravity (reduzidos de 512 para 192 píxeis) | o mesmo |
-| `ilustracao_entrada.png`, `ilustracao_espera.png`, `ilustracao_podio.png`, `icone_app.png` | Observatório, esfera armilar, pódio de astros, ícone da aplicação | Ecrã inicial, ecrãs de espera e lobby, pódio, ícone | Antigravity | `antigravity/20261209-172822_escrever_e6-ilustracoes` |
+| `ilustracao_entrada.png`, `ilustracao_espera.png`, `ilustracao_podio.png`, `icone_app.png` | Observatório, esfera armilar, pódio de astros, ícone da aplicação | Ecrã inicial, ecrãs de espera e lobby, pódio (substituída a 14 de dezembro pelas peças do pódio animado), ícone | Antigravity | `antigravity/20261209-172822_escrever_e6-ilustracoes` |
 | `fundo_orbitas.png`, `arena_carta.png` | Padrão de órbitas e estrelas; carta celeste com círculos, raios e escala | Fundo de todos os ecrãs; chão da arena | Antigravity (versões em papel, `fundo_papel.png` e `arena_papel.png`); a aplicação usa só o traço, tirado dessas imagens | `antigravity/20261209-173244_escrever_e6-fundos` |
 
 As imagens entram na aplicação no tamanho a que são desenhadas: as peças do circuito foram reduzidas (os nós a 256 píxeis, as metas e o anel a 384, a esfera a 128) e o ícone da aplicação foi centrado numa imagem de 432 píxeis, já com a margem que os ícones do Android pedem à volta do símbolo. As originais, a 512 píxeis, ficam em `rascunhos/e6/`.
@@ -199,4 +199,12 @@ Pedido do Carlos: os sóis estavam «planos, sem pormenor» ao lado do resto; os
 **Movimento.** Curto e com função: o ecrã novo sobe um pouco ao aparecer; as linhas das listas chegam uma a uma; o sinal de certo ou errado e a coroa do pódio aparecem a crescer; um sol acende-se com um ressalto e um oitavo de volta e, no circuito, solta o anel graduado. As opções de resposta não são animadas: com o tempo a contar, aparecem logo inteiras. Com «Remover animações» ligado no Android, tudo aparece logo no sítio final.
 
 **Sem deslocar.** As ilustrações ocupam o espaço que sobra, encolhem quando falta e desaparecem abaixo de 72 dp; o botão de sair desce para o fundo do ecrã. O interruptor do som está ao lado do nome da aplicação.
+
+**Pódio animado e planeta a rolar.** O pódio passou a ser montado pela aplicação a partir de peças geradas em separado, em gravura a traço e pintadas com a cor do tema (o sol e as estrelas com o destaque): os pedestais sobem do chão, os astros aparecem a crescer, e depois o desenho fica vivo, com os raios do sol a rodar devagar, a lua e o planeta a flutuar sobre os pedestais dos lados e as estrelas a cintilar. O planeta do interruptor do som e da escala do tempo rola sobre si próprio, sem disco por baixo: as linhas param à volta dele (decisão n.º 62).
+
+| Ficheiro | O que é | Gerada por | Registo |
+|---|---|---|---|
+| `podio_base.png`, `podio_sol_disco.png`, `podio_sol_raios.png`, `podio_lua.png`, `podio_planeta.png` | Pedestais, disco e coroa de raios do sol, lua com crateras, planeta com anel | Codex | `codex/20261214-152029_escrever_podio-pecas` |
+
+As peças passaram de tinta sobre branco a traço com transparência com `scripts/traco_para_alfa.py`.
 

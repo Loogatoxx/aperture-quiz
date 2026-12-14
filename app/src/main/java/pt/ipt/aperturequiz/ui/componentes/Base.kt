@@ -112,7 +112,7 @@ private val MARGEM_VERTICAL = 20.dp
 val ESPACO_ENTRE_PECAS = 16.dp
 
 /** Abaixo desta altura uma ilustração já não se percebe: em vez de a mostrar minúscula, não se mostra. */
-private val ALTURA_MINIMA_DA_ILUSTRACAO = 72.dp
+internal val ALTURA_MINIMA_DA_ILUSTRACAO = 72.dp
 
 /**
  * Uma ilustração que ocupa o espaço que sobra no ecrã, até `tamanho`: encolhe quando o espaço é

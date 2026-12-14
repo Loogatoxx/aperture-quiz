@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,12 +43,15 @@ fun Temporizador(inicioMs: Long, prazoMs: Long, modifier: Modifier = Modifier) {
     // O relógio só anda com a aplicação à vista: em segundo plano não há nada para mostrar. Ao voltar,
     // lê-se outra vez a hora (o relógio monotónico não para) e a contagem continua certa.
     val ciclo = LocalLifecycleOwner.current.lifecycle
-    val agora = produceState(initialValue = SystemClock.elapsedRealtime(), inicioMs, prazoMs, ciclo) {
+    // Com «Remover animações», o planeta não roda e a régua avança só dez vezes por segundo, como antes.
+    val reduzidas = LocalAnimacoesReduzidas.current
+    val agora = produceState(initialValue = SystemClock.elapsedRealtime(), inicioMs, prazoMs, ciclo, reduzidas) {
         ciclo.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            // Atualiza dez vezes por segundo e para quando o tempo acaba: a partir daí já não há nada a mudar.
+            // Atualiza trinta vezes por segundo (o planeta rola sem saltos) e para quando o tempo
+            // acaba: a partir daí já não há nada a mudar.
             do {
                 value = SystemClock.elapsedRealtime()
-                delay(100)
+                delay(if (reduzidas) 100 else 33)
             } while (value < prazoMs)
             value = SystemClock.elapsedRealtime()
         }
@@ -63,7 +67,7 @@ fun Temporizador(inicioMs: Long, prazoMs: Long, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(stringResource(R.string.ronda_segundos, segundos), style = EstiloDeNumero)
-        EscalaDoTempo(fracao = { ((prazoMs - agora.value).coerceIn(0, duracaoMs).toFloat() / duracaoMs).coerceIn(0f, 1f) })
+        EscalaDoTempo(rola = !reduzidas, fracao = { ((prazoMs - agora.value).coerceIn(0, duracaoMs).toFloat() / duracaoMs).coerceIn(0f, 1f) })
     }
 }
 
@@ -74,12 +78,14 @@ private val LADO_DO_PLANETA_DA_ESCALA = 20.dp
  * A escala do tempo: uma régua com vinte divisões. A parte que falta fica com o destaque do tema; a
  * que já passou, num tom neutro. O planeta (a mesma imagem da esfera do circuito) marca o instante
  * atual. `fracao` dá a parte do tempo que ainda falta, de 1 (tudo) a 0 (nada); é lida no momento
- * de desenhar, para o resto do ecrã não ter de se refazer a cada passo do planeta.
+ * de desenhar, para o resto do ecrã não ter de se refazer a cada passo do planeta. Com `rola`, o
+ * planeta roda sobre si próprio à medida que avança.
  */
 @Composable
-private fun EscalaDoTempo(fracao: () -> Float, modifier: Modifier = Modifier) {
+private fun EscalaDoTempo(rola: Boolean, fracao: () -> Float, modifier: Modifier = Modifier) {
     val cores = MaterialTheme.colorScheme
     val planeta = ImageBitmap.imageResource(R.drawable.esfera)
+    val buraco = remember { Path() }
     val tinta = remember(cores.primary) { ColorFilter.tint(cores.primary) }
     Box(
         modifier = modifier.fillMaxWidth().height(24.dp).drawBehind {
@@ -88,18 +94,22 @@ private fun EscalaDoTempo(fracao: () -> Float, modifier: Modifier = Modifier) {
             // A escala começa e acaba a meio planeta das pontas, para ele nunca sair do desenho.
             val inicio = lado / 2
             val comprimento = size.width - lado
-            val agora = inicio + comprimento * fracao()
-            for (divisao in 0..DIVISOES_DA_ESCALA) {
-                val x = inicio + comprimento * divisao / DIVISOES_DA_ESCALA
-                val altura = (if (divisao % 5 == 0) 9.dp else 5.dp).toPx()
-                drawLine(if (x <= agora) cores.primary else cores.outlineVariant, Offset(x, base - altura), Offset(x, base), strokeWidth = 1.dp.toPx())
+            val fracaoAgora = fracao()
+            val agora = inicio + comprimento * fracaoAgora
+            val centro = Offset(agora, base)
+            // A régua para antes de tocar no planeta: entre os dois vê-se o fundo verdadeiro.
+            foraDoPlaneta(buraco, centro, lado / 2 + 1.dp.toPx()) {
+                for (divisao in 0..DIVISOES_DA_ESCALA) {
+                    val x = inicio + comprimento * divisao / DIVISOES_DA_ESCALA
+                    val altura = (if (divisao % 5 == 0) 9.dp else 5.dp).toPx()
+                    drawLine(if (x <= agora) cores.primary else cores.outlineVariant, Offset(x, base - altura), Offset(x, base), strokeWidth = 1.dp.toPx())
+                }
+                // O tempo que já passou: traço fino e neutro. O que falta: traço grosso, com o destaque.
+                drawLine(cores.outlineVariant, Offset(agora, base), Offset(inicio + comprimento, base), strokeWidth = 1.dp.toPx())
+                drawLine(cores.primary, Offset(inicio, base), Offset(agora, base), strokeWidth = 3.dp.toPx())
             }
-            // O tempo que já passou: traço fino e neutro. O que falta: traço grosso, com o destaque.
-            drawLine(cores.outlineVariant, Offset(agora, base), Offset(inicio + comprimento, base), strokeWidth = 1.dp.toPx())
-            drawLine(cores.primary, Offset(inicio, base), Offset(agora, base), strokeWidth = 3.dp.toPx())
-            // O planeta, sobre um disco da cor do fundo para a régua não o atravessar.
-            drawCircle(cores.surface, radius = lado / 2, center = Offset(agora, base))
-            imagem(planeta, Offset(agora - lado / 2, base - lado / 2), lado, tinta)
+            // O planeta rola para a esquerda à medida que o tempo passa (roda ao contrário dos ponteiros).
+            planetaARolar(planeta, centro, lado, if (rola) -grausARolar(1f - fracaoAgora, comprimento, lado) else 0f, tinta)
         },
     )
 }

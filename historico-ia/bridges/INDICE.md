@@ -41,3 +41,6 @@ Gerado automaticamente por `scripts/codex_bridge.sh` e `scripts/agy_bridge.sh`. 
 | 2026-12-14 14:56 | codex | escrever | `gpt-6.2-astra` | high | sois | 130 s | 21775 | concluído | [codex/20261214-145625_escrever_sois](codex/20261214-145625_escrever_sois/) |
 | 2026-12-14 15:04 | codex | rever | `gpt-6.2-astra` | high | rever-design-sem-scroll | 98 s | 57474 | concluído | [codex/20261214-150400_rever_rever-design-sem-scroll](codex/20261214-150400_rever_rever-design-sem-scroll/) |
 | 2026-12-14 15:08 | codex | rever | `gpt-6.2-astra` | high | rever-design-sem-scroll-2 | 62 s | 43764 | concluído | [codex/20261214-150858_rever_rever-design-sem-scroll-2](codex/20261214-150858_rever_rever-design-sem-scroll-2/) |
+| 2026-12-14 15:20 | codex | escrever | `gpt-6.2-astra` | high | podio-pecas | 182 s | 28947 | concluído | [codex/20261214-152029_escrever_podio-pecas](codex/20261214-152029_escrever_podio-pecas/) |
+| 2026-12-14 15:25 | codex | rever | `gpt-6.2-astra` | high | rever-podio-planeta | 104 s | 34231 | concluído | [codex/20261214-152555_rever_rever-podio-planeta](codex/20261214-152555_rever_rever-podio-planeta/) |
+| 2026-12-14 15:29 | codex | rever | `gpt-6.2-astra` | high | rever-podio-planeta-2 | 51 s | 27026 | concluído | [codex/20261214-152921_rever_rever-podio-planeta-2](codex/20261214-152921_rever_rever-podio-planeta-2/) |

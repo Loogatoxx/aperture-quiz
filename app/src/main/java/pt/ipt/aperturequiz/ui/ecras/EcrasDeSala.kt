@@ -47,6 +47,7 @@ import pt.ipt.aperturequiz.ui.componentes.Ilustracao
 import pt.ipt.aperturequiz.ui.componentes.IlustracaoFlexivel
 import pt.ipt.aperturequiz.ui.componentes.Moldura
 import pt.ipt.aperturequiz.ui.componentes.OrnamentoDaMoldura
+import pt.ipt.aperturequiz.ui.componentes.PodioAnimado
 import pt.ipt.aperturequiz.ui.componentes.RodaDeEspera
 import pt.ipt.aperturequiz.ui.componentes.Titulo
 import pt.ipt.aperturequiz.ui.componentes.aparecerACrescer
@@ -200,8 +201,8 @@ fun EcraEspera(estado: EstadoJogo.AEsperaDeRonda, aoSair: () -> Unit) {
 @Composable
 fun EcraPodio(estado: EstadoJogo.Podio, aoSair: () -> Unit) {
     ColunaDoEcra(centrada = true) {
-        // O pódio de astros por cima do título: com muitos jogadores, encolhe ou sai.
-        IlustracaoFlexivel(R.drawable.ilustracao_podio, tamanho = 160.dp, cor = MaterialTheme.colorScheme.onSurfaceVariant, ocupaOQueSobra = false)
+        // O pódio animado por cima do título: com muitos jogadores, encolhe ou sai.
+        PodioAnimado()
         Titulo(stringResource(if (estado.origem == OrigemDoPodio.SALA_JA_TERMINADA) R.string.podio_sessao_terminada else R.string.podio_titulo))
         val terminadaEVazia = estado.origem == OrigemDoPodio.SALA_JA_TERMINADA && estado.classificacao.isEmpty()
         when (estado.origem) {

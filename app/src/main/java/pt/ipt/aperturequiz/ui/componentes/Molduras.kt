@@ -30,19 +30,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.imageResource
@@ -54,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
 import kotlin.math.roundToInt
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.ui.tema.comAlgarismosLegiveis
@@ -214,6 +220,41 @@ internal fun DrawScope.imagem(imagem: ImageBitmap, canto: Offset, lado: Float, t
         alpha = alfa,
         colorFilter = tinta,
     )
+}
+
+/**
+ * O planeta (a imagem da esfera) a rolar: desenhado com `lado` de lado, centrado em `centro`, rodado
+ * `graus` sobre si próprio. Quem o move calcula a rotação a partir do caminho que ele já fez, como
+ * uma roda: avançar um raio é rodar um radiano.
+ *
+ * Não leva nenhum disco por baixo: as linhas que passariam por ele são cortadas à volta dele (ver
+ * `foraDoPlaneta`), e vê-se o fundo verdadeiro (papel, padrão, rosa dos ventos) entre o planeta e o anel.
+ */
+internal fun DrawScope.planetaARolar(imagem: ImageBitmap, centro: Offset, lado: Float, graus: Float, tinta: ColorFilter) {
+    rotate(degrees = graus, pivot = centro) { imagem(imagem, Offset(centro.x - lado / 2, centro.y - lado / 2), lado, tinta) }
+}
+
+/**
+ * Quantos graus roda um planeta com `lado` de lado ao fazer a fração `feito` (de 0 a 1) de um
+ * percurso de `comprimento`. Rola quase sem escorregar, mas o percurso inteiro dá sempre um número
+ * inteiro de voltas (pelo menos uma): o planeta para direito nas duas pontas, com o anel na posição
+ * da imagem.
+ */
+internal fun grausARolar(feito: Float, comprimento: Float, lado: Float): Float {
+    if (lado <= 0f || comprimento <= 0f) return 0f
+    val voltas = (comprimento / (PI.toFloat() * lado)).roundToInt().coerceAtLeast(1)
+    return feito * voltas * 360f
+}
+
+/**
+ * Desenha `desenho` com um buraco redondo em volta do planeta: as linhas param antes de lhe tocar.
+ * `buraco` é um `Path` guardado por quem desenha (`remember { Path() }`), refeito aqui a cada quadro
+ * em vez de se criar um novo trinta vezes por segundo.
+ */
+internal fun DrawScope.foraDoPlaneta(buraco: Path, centro: Offset, raio: Float, desenho: DrawScope.() -> Unit) {
+    buraco.reset()
+    buraco.addOval(Rect(centro, raio))
+    clipPath(buraco, clipOp = ClipOp.Difference) { desenho() }
 }
 
 /**
