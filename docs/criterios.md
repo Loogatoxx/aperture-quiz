@@ -89,13 +89,13 @@ Por verificar contra o servidor real: o circuito jogado à mão (sensibilidade) 
 
 ## 6. Entrega (secção 9.1 do enunciado)
 
-Verificações da entrega feitas a 9 de dezembro de 2026, duas vezes: sobre o commit `37f968c` (fim da etapa E6) e, de novo, sobre o commit `8acbe59` (com o som e as correções da revisão global). Os números abaixo são os da segunda. **Repetem-se todas antes da entrega, sobre o último commit.**
+Verificações da entrega feitas três vezes: a 9 de dezembro de 2026, sobre o commit `37f968c` (fim da etapa E6) e sobre o `8acbe59` (com o som e as correções da revisão global); e a 14 de dezembro, sobre o `9765a35` (com a correção da religação, decisão n.º 59). Os números abaixo são os da terceira. **Repetem-se todas antes da entrega, se o código voltar a mudar.**
 
 | O que se pede | Como foi verificado |
 |---|---|
-| Projeto Gradle pronto a compilar, sem passos manuais | Clone novo do repositório, numa pasta vazia: `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` correu do princípio ao fim (275 testes nessa altura, lint sem erros), só com o que está no Git. Os dois APK (desenvolvimento e final) só têm a permissão `INTERNET` e a interna do `androidx.core` |
+| Projeto Gradle pronto a compilar, sem passos manuais | Clone novo do repositório, numa pasta vazia: `./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug` correu do princípio ao fim (296 testes, lint sem erros), só com o que está no Git. Os dois APK (desenvolvimento e final) só têm a permissão `INTERNET` e a interna do `androidx.core`; versão `0.1.1` (código 2). Dentro do APK de desenvolvimento não há termos reservados (as duas «moradas de email» que a ferramenta assinala no código compilado são sequências de caracteres com uma arroba, não endereços) |
 | README com equipa, funcionalidades, arquitetura, requisitos por concluir, `minSdk` justificado e permissões comentadas | Secções com esses nomes no `README.md`, com ligações diretas logo no início; cada afirmação foi conferida contra o código por outra ferramenta (Codex), que apontou 14 imprecisões, todas corrigidas |
 | Registo integral da utilização de IA | Pasta `historico-ia/`: histórico de prompts e diário de cada elemento, transcrições das sessões e registo de cada pedido a outras ferramentas. Em curso até ao fim do trabalho |
-| Nenhum segredo no repositório | Nenhum ficheiro proibido (chaves, `local.properties`, `.env`, APK, ficheiros locais) está nem alguma vez esteve no Git; a ferramenta de termos reservados do projeto (`scripts/_redigir.py arvore`) passou pelos 32 commits do histórico e pelas mensagens de commit sem achados; procura por padrões de chaves, tokens e palavras-passe sem achados; os autores dos commits usam os endereços `noreply` do GitHub |
+| Nenhum segredo no repositório | Nenhum ficheiro proibido (chaves, `local.properties`, `.env`, APK, ficheiros locais) está nem alguma vez esteve no Git; a ferramenta de termos reservados do projeto (`scripts/_redigir.py arvore`) passou pelos 47 commits do histórico e pelas mensagens de commit sem achados; procura por padrões de chaves, tokens e palavras-passe sem achados; os autores dos commits usam os endereços `noreply` do GitHub |
 | Visibilidade do repositório | Privado, por agora. **Decisão por tomar pela equipa**: o docente tem de conseguir abri-lo (repositório público ou convite) |
 
