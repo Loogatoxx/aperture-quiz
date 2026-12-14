@@ -99,7 +99,7 @@ As propostas acima fecharam-se assim (9 de dezembro de 2026):
 - **Traço dos fundos.** O padrão de órbitas e a carta da arena têm cores próprias em cada tema (dourado pálido e sépia claro no papel, azul-acinzentado no céu), com dois limites: o padrão dos ecrãs é ténue ao ponto de o texto manter 4,5 para 1 mesmo em cima de uma linha; a carta da arena, onde não há texto solto, pode ver-se mais, desde que as peças mantenham 3 para 1 em cima das linhas dela (decisão n.º 47).
 - **Tipografia.** Letra serifada do Android nos títulos, códigos e números; letra sem serifa do telemóvel no resto. A exceção é o código da sala no lobby, em letra de largura fixa, para se ditar sem enganos. Nenhum ficheiro de letra incluído. *(Mudou na segunda passagem: ver mais abaixo.)*
 - **Formas.** Cantos pouco arredondados (2 a 12 dp): molduras de carta, não bolhas.
-- **Imagens a uma só cor.** As peças são geradas em preto sobre fundo transparente e a aplicação pinta-as com a cor do tema. Uma imagem serve os dois temas e as cores são exatamente as da paleta (decisão n.º 44).
+- **Imagens a uma só cor.** As peças são geradas em preto sobre fundo transparente e a aplicação pinta-as com a cor do tema. Uma imagem serve os dois temas e as cores são exatamente as da paleta (decisão n.º 44). A exceção, desde 14 de dezembro, são os sóis das escolhas e dos nós, a cores (ver a terceira passagem).
 
 ### Imagens da aplicação e de onde vieram
 
@@ -107,7 +107,7 @@ Todas estão em `app/src/main/res/drawable-nodpi/`. O pedido exato e a resposta 
 
 | Ficheiro | O que é | Onde aparece | Gerada por | Registo |
 |---|---|---|---|---|
-| `no_apagado.png`, `no_aceso.png`, `visor.png`, `anel.png`, `meta_fechada.png` | Nó por ativar e ativado, cantos de visor, anel graduado da permanência, diafragma fechado | Arena do circuito | Antigravity | `antigravity/20261209-171020_escrever_e6-circuito` |
+| `visor.png`, `anel.png`, `meta_fechada.png` | Cantos de visor, anel graduado da permanência, diafragma fechado | Arena do circuito | Antigravity (os nós desta geração, `no_apagado.png` e `no_aceso.png`, foram substituídos pelos sóis a 14 de dezembro) | `antigravity/20261209-171020_escrever_e6-circuito` |
 | `meta_aberta.png` | Diafragma aberto (a meta quando passa a ser o alvo e depois de concluída) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
 | `esfera.png` | Pequeno planeta com anel: a peça que o jogador move | Arena do circuito | Antigravity | `antigravity/20261209-171649_escrever_e6-icones` |
 | `icone_certo.png`, `icone_errado.png`, `icone_jogador.png`, `icone_criador.png`, `icone_sair.png` | Ícones | Resultado da ronda, lista de jogadores, aviso de quem criou a sala, botões de sair | Antigravity (reduzidos de 512 para 192 píxeis) | o mesmo |
@@ -142,7 +142,7 @@ A Cinzel nunca leva algarismos: nela o 1 é igual à letra I e o 0 quase igual �
 |---|---|---|
 | Campo de texto | Rótulo em versaletes por cima da caixa; em foco, os quatro cantos de um visor fecham-se sobre ela, como no alvo do circuito | `visor.png` |
 | Botão principal | Placa de cantos cortados, cheia com o destaque, com um filete por dentro e uma estrela de cada lado; inativo, sem cor e com o filete a tracejado | `estrela.png` |
-| Opção de resposta, nível a escolher | Etiqueta de papel com um astro por acender; a escolhida acende-o | `no_apagado.png`, `no_aceso.png` |
+| Opção de resposta, nível a escolher | Etiqueta de papel com um sol apagado; a escolhida acende-o (sol a cores, ver a terceira passagem) | `sol_apagado.png`, `sol_aceso.png` |
 | Interruptor de som | Uma órbita com o altifalante calado numa ponta e o altifalante a soar na outra; o planeta desliza de uma para a outra | `icone_sem_som.png`, `icone_som.png`, `esfera.png` |
 | Caixa de visto | Um pequeno quadro com um visto feito à pena | `visto.png` |
 | Moldura (avisos, lobby, classificação, diálogo) | Filete duplo, com estrelas ou quadrantes de astrolábio nos cantos. No diálogo, a resposta que não estraga nada («Ficar na sala») tem contorno e a outra é só texto | `estrela.png`, `ornato_canto.png`, `icone_aviso.png` |
@@ -183,4 +183,20 @@ Cada momento tem um som só: uma resposta confirmada no mesmo instante em que é
 O que a proposta previa e não entrou: um som durante o tempo de permanência num nó. O anel a encher já o mostra, e um som contínuo por cima da ronda cansava.
 
 Todos os sons usam as mesmas cinco notas, para soarem bem uns com os outros, e a música é o mais baixo de todos. Quando há som e quando não há está na decisão n.º 52.
+
+## Terceira passagem: sóis, camadas e movimento (14 de dezembro de 2026)
+
+Pedido do Carlos: os sóis estavam «planos, sem pormenor» ao lado do resto; os ecrãs obrigavam a deslocar; o fundo e a interface deviam ser camadas separadas (como na aplicação de revisões de fotografia dele), com animações, sem mudar a direção artística. Decisões n.º 60 e 61.
+
+**Sóis a cores.** Os nós do circuito e o astro das escolhas são agora dois sóis de gravura, gerados pelo Codex: o apagado em estanho (cinzento-azulado) e o aceso em ouro, com contorno a tinta `#1C2633`, disco com dois anéis e dezasseis raios (oito retos, oito em chama). São a exceção à regra das imagens a uma só cor: as cores fazem parte do desenho e leem-se no papel e no céu noturno. Geraram-se sobre verde puro; `scripts/recortar_fundo_verde.py` tira o verde e aplica o mesmo recorte às duas, que ficam a 256 × 256 píxeis.
+
+| Ficheiro | O que é | Gerada por | Registo |
+|---|---|---|---|
+| `sol_apagado.png`, `sol_aceso.png` | Sol apagado e aceso, com o mesmo desenho | Codex | `codex/20261214-145625_escrever_sois` |
+
+**Camadas.** De trás para a frente: a cor do tema; o padrão de órbitas; uma grande rosa dos ventos meio fora do ecrã, no canto de cima (a mesma imagem da roda de espera); a interface. Padrão e rosa usam a mesma cor de traço do fundo, já medida para o texto manter 4,5 para 1 em cima de uma linha; onde se cruzam não ficam mais escuros. O fundo não muda com o ecrã: a cada mudança, o padrão desliza um pouco e a rosa roda 22,5 graus, devagar, enquanto o ecrã novo aparece por cima. É essa diferença de movimento que dá a profundidade.
+
+**Movimento.** Curto e com função: o ecrã novo sobe um pouco ao aparecer; as linhas das listas chegam uma a uma; o sinal de certo ou errado e a coroa do pódio aparecem a crescer; um sol acende-se com um ressalto e um oitavo de volta e, no circuito, solta o anel graduado. As opções de resposta não são animadas: com o tempo a contar, aparecem logo inteiras. Com «Remover animações» ligado no Android, tudo aparece logo no sítio final.
+
+**Sem deslocar.** As ilustrações ocupam o espaço que sobra, encolhem quando falta e desaparecem abaixo de 72 dp; o botão de sair desce para o fundo do ecrã. O interruptor do som está ao lado do nome da aplicação.
 

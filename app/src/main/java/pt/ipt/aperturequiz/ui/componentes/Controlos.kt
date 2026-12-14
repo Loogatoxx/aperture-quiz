@@ -1,7 +1,11 @@
 package pt.ipt.aperturequiz.ui.componentes
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -41,8 +45,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -67,6 +74,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.ipt.aperturequiz.R
@@ -290,21 +298,55 @@ fun OpcaoDeResposta(texto: String, escolhida: Boolean, ativa: Boolean, aoEscolhe
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Astro(aceso = escolhida, cor = if (escolhida) cores.onPrimary else if (ativa) cores.outline else cores.outlineVariant)
+            Astro(aceso = escolhida, tenue = !ativa && !escolhida)
             Text(texto, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         }
     }
 }
 
-/** O astro que marca uma escolha: por acender (um círculo com mira) ou aceso (um disco com raios). */
+/** Quanto o sol roda ao acender: um oitavo de volta, o intervalo entre dois raios iguais. */
+private const val VOLTA_DO_SOL_AO_ACENDER = 45f
+
+/**
+ * O sol que marca uma escolha: apagado (cor de estanho) ou aceso (ouro). São duas imagens geradas,
+ * a cores, com o mesmo desenho: ao acender, a acesa aparece por cima da apagada enquanto o sol dá
+ * um ressalto e roda um oitavo de volta (como os raios são iguais de oito em oito, acaba com o
+ * mesmo aspeto com que começou). `tenue` é para as opções que já não se podem escolher.
+ *
+ * Ao contrário dos ícones, os sóis não são pintados com a cor do tema: as cores fazem parte do
+ * desenho e funcionam nos dois temas (decisão n.º 60).
+ */
 @Composable
-fun Astro(aceso: Boolean, modifier: Modifier = Modifier, cor: Color = if (aceso) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline) {
-    Image(
-        painter = painterResource(if (aceso) R.drawable.no_aceso else R.drawable.no_apagado),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(cor),
-        modifier = modifier.size(28.dp),
-    )
+fun Astro(aceso: Boolean, modifier: Modifier = Modifier, tenue: Boolean = false, tamanho: Dp = 30.dp) {
+    val reduzidas = LocalAnimacoesReduzidas.current
+    val luz by animateFloatAsState(if (aceso) 1f else 0f, animationSpec = if (reduzidas) snap() else tween(durationMillis = 320), label = "sol")
+    // O ressalto só quando o sol se acende diante do jogador, não quando o ecrã já abre com ele aceso.
+    val impulso = remember { Animatable(1f) }
+    var estavaAceso by remember { mutableStateOf(aceso) }
+    LaunchedEffect(aceso) {
+        if (aceso && !estavaAceso && !reduzidas) {
+            impulso.snapTo(0.6f)
+            impulso.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow))
+        }
+        estavaAceso = aceso
+    }
+    Box(modifier = modifier.size(tamanho).graphicsLayer { alpha = if (tenue) 0.55f else 1f }) {
+        Image(
+            painter = painterResource(R.drawable.sol_apagado),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().graphicsLayer { alpha = 1f - luz },
+        )
+        Image(
+            painter = painterResource(R.drawable.sol_aceso),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().graphicsLayer {
+                alpha = luz
+                scaleX = impulso.value
+                scaleY = impulso.value
+                rotationZ = luz * VOLTA_DO_SOL_AO_ACENDER
+            },
+        )
+    }
 }
 
 // ------------------------------------------------------------------------------------------

@@ -14,7 +14,8 @@
     "17": "Afonso",
     "18": "Carlos",
     "19": "Carlos",
-    "20": "Carlos"
+    "20": "Carlos",
+    "21": "Carlos"
   },
   "traducoes": {
     "2": "Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9.",
@@ -23,7 +24,8 @@
     "6": "Libertei um pouco de espaço e já está, o meu telemóvel está ligado.",
     "13": "Podes tirar esta barra? Acho que não fica centrada e acho-a a mais.",
     "14": "Depois faz-me uma prancha com todos os ecrãs.",
-    "17": "Acho que agora já há o código. Como é que faço agora na minha aplicação?"
+    "17": "Acho que agora já há o código. Como é que faço agora na minha aplicação?",
+    "21": "Várias coisas a perguntar: o que falta concretamente do que é pedido no trabalho? Podemos acrescentar coisas ou o enunciado impede-nos? Pensei, por exemplo, num histórico de partidas ou numa conta. Também quero melhorar o design, porque às vezes é preciso fazer scroll; seria bom evitar o scroll e ter tudo apresentável num ecrã fixo. Portanto, sobretudo no design: as imagens de fundo e tudo isso, podes ter várias camadas, por exemplo uma camada da interface e outra camada do fundo, etc. Vê como fizemos na aplicação de revisões de fotografia, em que geriste bastante bem essa parte das camadas, mas não alteres a direção artística atual. Seria bom também acrescentar animações. Tudo isto fazes em autonomia, sem testes no meu telemóvel, e depois instalas tudo no telemóvel. Vês os pequenos sóis para marcar uma opção, e o mesmo sol quando completas um círculo no minijogo com o sensor? São vetoriais e não... vou pedir-te que geres um tipo de sol, aceso e apagado, para a cor quando se marca e o outro quando se completa o círculo, porque agora está demasiado plano, parece-me sem pormenor, enquanto tudo o resto tem uma direção artística mesmo bonita."
   },
   "resumos_injetados": {}
 }

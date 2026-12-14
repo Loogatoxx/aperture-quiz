@@ -385,3 +385,26 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - A partida no Pocophone do Afonso.
 - Decidir a visibilidade do repositório para a entrega.
 
+### Sóis a cores, ecrãs sem deslocar, camadas e animações — 14:53 às 15:40
+
+**Feito**
+
+- Dois sóis a cores gerados pelo Codex (apagado e aceso), recortados do fundo verde por um script novo, nas opções, nos níveis e nos nós do circuito (decisão n.º 60).
+- Ecrãs que cabem sem deslocar, fundo em camadas com paralaxe, transições e pequenas animações (decisão n.º 61).
+- Revisão do Codex em duas rondas; o achado mais sério (uma resposta podia passar para a ronda seguinte durante a transição) ficou corrigido no redutor e verificado por mutação.
+
+**Decisões**
+
+- Os sóis são a exceção à regra das imagens a uma só cor (n.º 44): as cores fazem parte do desenho.
+- As opções de resposta e as rondas novas não são animadas: com o tempo a contar, aparecem logo inteiras.
+
+**Problemas encontrados**
+
+- O telemóvel estava desligado do Mac durante o trabalho: a verificação dos ecrãs ficou para depois da instalação.
+- O disco do Mac desceu para cerca de 2,7 GB livres (memória de troca do macOS), o que impediu acrescentar testes de captura de ecrã no computador.
+
+**Por fazer**
+
+- Ver os ecrãs novos no telemóvel (instalar quando estiver ligado).
+- Responder às perguntas da equipa sobre funcionalidades extra (histórico de partidas, conta).
+

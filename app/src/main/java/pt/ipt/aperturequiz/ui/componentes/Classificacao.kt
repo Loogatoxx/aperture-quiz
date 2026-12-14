@@ -64,6 +64,8 @@ fun Classificacao(pontuacoes: List<Pontuacao>, meuNome: String?, modifier: Modif
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // As linhas chegam uma a uma, de cima para baixo.
+                    .entrada(indice)
                     .drawBehind {
                         if (sou) drawRect(cores.secondaryContainer)
                         // O pontilhado separa esta linha da anterior (menos na primeira).

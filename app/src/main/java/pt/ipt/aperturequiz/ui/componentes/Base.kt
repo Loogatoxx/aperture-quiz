@@ -1,12 +1,24 @@
 package pt.ipt.aperturequiz.ui.componentes
 
 import android.graphics.Matrix
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -56,8 +68,17 @@ import pt.ipt.aperturequiz.ui.tema.LocalCoresDeDecoracao
 val ALTURA_DE_TOQUE = 56.dp
 
 /**
- * A estrutura comum a todos os ecrãs: uma coluna centrada, com margens, que se pode deslocar quando
- * o conteúdo não cabe (letra grande, teclado aberto, telemóvel pequeno).
+ * A estrutura comum a todos os ecrãs: uma coluna centrada, com margens, que ocupa o ecrã inteiro.
+ *
+ * Os ecrãs estão pensados para caber num só ecrã, sem deslocar: o espaço que sobra vai para as
+ * peças flexíveis (`IlustracaoFlexivel`, `Modifier.weight`), que encolhem ou desaparecem quando o
+ * espaço falta. Só quando nem assim cabe (letra do telemóvel muito grande, teclado aberto, ecrã
+ * pequeno) é que a coluna passa a deslocar-se: nada fica cortado nem escondido.
+ *
+ * Como funciona: dentro de uma coluna que se desloca, a altura disponível é infinita e os pesos
+ * (`weight`) não teriam espaço a repartir. Por isso a coluna de dentro tem como altura mínima a do
+ * ecrã: os pesos repartem o que sobra até essa altura (é o que o Compose faz quando a altura máxima
+ * é infinita), e para lá dela a coluna cresce e desloca-se.
  */
 @Composable
 fun ColunaDoEcra(
@@ -65,20 +86,61 @@ fun ColunaDoEcra(
     centrada: Boolean = false,
     conteudo: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, if (centrada) Alignment.CenterVertically else Alignment.Top),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // Num ecrã largo o texto não se estica de ponta a ponta.
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val alturaUtil = (maxHeight - MARGEM_VERTICAL * 2).coerceAtLeast(0.dp)
         Column(
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = conteudo,
-        )
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = MARGEM_VERTICAL),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // Num ecrã largo o texto não se estica de ponta a ponta.
+            Column(
+                modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(min = alturaUtil),
+                verticalArrangement = Arrangement.spacedBy(ESPACO_ENTRE_PECAS, if (centrada) Alignment.CenterVertically else Alignment.Top),
+                content = conteudo,
+            )
+        }
+    }
+}
+
+/** A margem por cima e por baixo de cada ecrã. */
+private val MARGEM_VERTICAL = 20.dp
+
+/** O espaço entre duas peças seguidas de um ecrã. */
+val ESPACO_ENTRE_PECAS = 16.dp
+
+/** Abaixo desta altura uma ilustração já não se percebe: em vez de a mostrar minúscula, não se mostra. */
+private val ALTURA_MINIMA_DA_ILUSTRACAO = 72.dp
+
+/**
+ * Uma ilustração que ocupa o espaço que sobra no ecrã, até `tamanho`: encolhe quando o espaço é
+ * pouco e desaparece quando é menos do que o necessário para se perceber. É o que deixa cada ecrã
+ * caber sem deslocar: quem cede espaço é a decoração, nunca o conteúdo.
+ *
+ * Com `ocupaOQueSobra`, a ilustração fica com todo o espaço livre (e o que vem depois dela desce
+ * até ao fundo do ecrã); sem ele, fica só com o tamanho dela, e num ecrã centrado o conjunto
+ * continua ao centro.
+ */
+@Composable
+fun ColumnScope.IlustracaoFlexivel(
+    @DrawableRes imagem: Int,
+    tamanho: Dp = 200.dp,
+    cor: Color = MaterialTheme.colorScheme.outline,
+    alinhamento: Alignment = Alignment.Center,
+    ocupaOQueSobra: Boolean = true,
+) {
+    BoxWithConstraints(modifier = Modifier.weight(1f, fill = ocupaOQueSobra).fillMaxWidth(), contentAlignment = alinhamento) {
+        val lado = minOf(maxHeight, maxWidth, tamanho)
+        if (lado >= ALTURA_MINIMA_DA_ILUSTRACAO) {
+            Image(
+                painter = painterResource(imagem),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(cor),
+                modifier = Modifier.size(lado).entrada(),
+            )
+        }
     }
 }
 
@@ -148,26 +210,69 @@ fun Ilustracao(@DrawableRes imagem: Int, modifier: Modifier = Modifier, tamanho:
 /** O lado de cada mosaico do padrão do fundo: o padrão tem o mesmo tamanho em todos os telemóveis. */
 private val LADO_DO_MOSAICO = 384.dp
 
+/** Quanto o padrão do fundo desliza (para o lado e para baixo) de um ecrã para o seguinte. */
+private val PASSO_DO_PADRAO_X = 56.dp
+private val PASSO_DO_PADRAO_Y = 32.dp
+
+/** Quanto a rosa dos ventos do fundo roda de um ecrã para o seguinte, em graus. */
+private const val PASSO_DA_ROSA = 22.5f
+
 /**
- * O fundo de todos os ecrãs: a cor de base do tema (papel ou céu) com um padrão muito discreto de
- * órbitas e estrelas por cima. O padrão é uma imagem gerada, só com o traço, repetida em mosaico e
- * pintada com a cor de traço do tema. Essa cor é ténue de propósito: há texto por cima do padrão, e
- * o contraste tem de chegar mesmo em cima de uma linha (ver `CoresDeDecoracao`).
+ * O fundo de todos os ecrãs, em camadas, por baixo da interface:
+ *
+ * 1. a cor de base do tema (papel ou céu);
+ * 2. um padrão muito discreto de órbitas e estrelas, repetido em mosaico;
+ * 3. uma grande rosa dos ventos, meio fora do ecrã, no canto de cima.
+ *
+ * As duas imagens são geradas, só com o traço, e pintadas com a cor de traço do tema. Essa cor é
+ * ténue de propósito: há texto por cima delas, e o contraste tem de chegar mesmo em cima de uma linha
+ * (ver `CoresDeDecoracao`). Como as duas usam a mesma cor opaca, onde se cruzam não ficam mais
+ * escuras: o contraste medido continua a valer.
+ *
+ * O fundo não muda com o ecrã: os ecrãs trocam por cima dele, e ele só se mexe um pouco a cada mudança
+ * (`cena` conta as mudanças): o padrão desliza e a rosa roda, devagar, como um plano mais distante.
+ * É o efeito de profundidade (paralaxe) que separa a interface do fundo. Sem animações no Android,
+ * o fundo salta logo para a posição nova.
  */
 @Composable
-fun FundoDaAplicacao(modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
+fun FundoDaAplicacao(cena: Int, modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
     val padrao = ImageBitmap.imageResource(R.drawable.fundo_orbitas)
-    val ladoDoMosaico = with(LocalDensity.current) { LADO_DO_MOSAICO.toPx() }
+    val rosa = ImageBitmap.imageResource(R.drawable.rosa_dos_ventos)
+    val densidade = LocalDensity.current
+    val ladoDoMosaico = with(densidade) { LADO_DO_MOSAICO.toPx() }
     val mosaico = remember(padrao, ladoDoMosaico) { Mosaico(padrao, ladoDoMosaico / padrao.width) }
     val cores = MaterialTheme.colorScheme
     val traco = LocalCoresDeDecoracao.current.tracoDoFundo
     val tinta = remember(traco) { ColorFilter.tint(traco) }
+    val reduzidas = LocalAnimacoesReduzidas.current
+    val posicao by animateFloatAsState(
+        targetValue = cena.toFloat(),
+        animationSpec = if (reduzidas) snap() else tween(durationMillis = 900, easing = FastOutSlowInEasing),
+        label = "paralaxe",
+    )
     Box(
         modifier = modifier
             .fillMaxSize()
             .drawBehind {
                 drawRect(color = cores.surface)
-                drawRect(brush = mosaico, colorFilter = tinta)
+                // O padrão: desliza um passo por cada ecrã novo (sem sair do primeiro mosaico, para
+                // as contas nunca crescerem).
+                val dx = (posicao * PASSO_DO_PADRAO_X.toPx()) % ladoDoMosaico
+                val dy = (posicao * PASSO_DO_PADRAO_Y.toPx()) % ladoDoMosaico
+                translate(left = dx, top = dy) {
+                    drawRect(brush = mosaico, topLeft = Offset(-dx, -dy), size = size, colorFilter = tinta)
+                }
+                // A rosa dos ventos: maior do que a largura do ecrã, com o centro perto do canto de cima.
+                val ladoDaRosa = size.width * 1.3f
+                val centro = Offset(size.width * 0.9f, size.height * 0.08f)
+                rotate(degrees = posicao * PASSO_DA_ROSA, pivot = centro) {
+                    drawImage(
+                        image = rosa,
+                        dstOffset = IntOffset((centro.x - ladoDaRosa / 2).roundToInt(), (centro.y - ladoDaRosa / 2).roundToInt()),
+                        dstSize = IntSize(ladoDaRosa.roundToInt(), ladoDaRosa.roundToInt()),
+                        colorFilter = tinta,
+                    )
+                }
             },
     ) {
         // Quem desenha por cima deste fundo escreve com a cor de texto do tema. (Sem isto, um

@@ -123,7 +123,12 @@ class PartidasReaisTest {
         assertTrue(Efeito.AgendarPrazo(0, 20_000) in aoComecar)
         assertEquals(FaseDaRonda.AJogar, ronda.fase)
 
-        banco.dar(Evento.EscolherOpcao("a"), 2_000)
+        // Um toque que vem do ecrã de outra ronda (ainda a desaparecer) não responde a esta, mesmo
+        // com um id de opção que também existe aqui.
+        assertEquals(emptyList<Efeito>(), banco.dar(Evento.EscolherOpcao("a", indiceDaRonda = 7), 1_500))
+        assertEquals(FaseDaRonda.AJogar, banco.estadoComo<EstadoJogo.EmRonda>().ronda.fase)
+
+        banco.dar(Evento.EscolherOpcao("a", indiceDaRonda = 0), 2_000)
         assertEquals(FaseDaRonda.RespostaEnviada("a"), banco.estadoComo<EstadoJogo.EmRonda>().ronda.fase)
         banco.receber(recebidas.first { it.t == "answer_ack" }.texto!!)
         assertEquals(FaseDaRonda.RespostaEnviada("a", Envio.ACEITE), banco.estadoComo<EstadoJogo.EmRonda>().ronda.fase)

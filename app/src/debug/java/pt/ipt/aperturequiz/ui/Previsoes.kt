@@ -95,7 +95,7 @@ private annotation class LetraGrande
 
 @Composable
 private fun Moldura(conteudo: @Composable () -> Unit) {
-    TemaApertureQuiz { FundoDaAplicacao(conteudo = conteudo) }
+    TemaApertureQuiz { FundoDaAplicacao(cena = 0, conteudo = conteudo) }
 }
 
 @Composable

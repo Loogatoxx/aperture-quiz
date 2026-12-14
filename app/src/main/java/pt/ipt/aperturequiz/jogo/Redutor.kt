@@ -463,9 +463,10 @@ private fun naRonda(estado: EstadoJogo.EmRonda, evento: Evento, agoraMs: Long): 
     return when (evento) {
         is Evento.EscolherOpcao -> {
             val desafio = ronda.desafio as? DesafioEscolha
-            val podeResponder = desafio != null && ronda.fase == FaseDaRonda.AJogar && aTempo && estado.sala.religacao == null && desafio.opcoes.any { it.id == evento.idDaOpcao }
+            val daRondaAtual = evento.indiceDaRonda == null || evento.indiceDaRonda == ronda.indice
+            val podeResponder = desafio != null && daRondaAtual && ronda.fase == FaseDaRonda.AJogar && aTempo && estado.sala.religacao == null && desafio.opcoes.any { it.id == evento.idDaOpcao }
             if (!podeResponder) {
-                Transicao(estado) // segundo toque, tempo esgotado ou sem ligação: ignorado
+                Transicao(estado) // segundo toque, toque de uma ronda anterior, tempo esgotado ou sem ligação: ignorado
             } else {
                 // A resposta segue uma única vez e os botões ficam logo bloqueados (a fase muda já,
                 // sem esperar pela confirmação do servidor).

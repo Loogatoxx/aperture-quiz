@@ -27,8 +27,12 @@ sealed interface Evento {
     /** Começar o jogo (só para quem criou a sala). */
     data object PedirArranque : Evento
 
-    /** Tocar numa opção de resposta. */
-    data class EscolherOpcao(val idDaOpcao: String) : Evento
+    /**
+     * Tocar numa opção de resposta. `indiceDaRonda` é a ronda do ecrã onde se tocou: um toque que
+     * chegue depois de a ronda mudar (o ecrã antigo ainda se vê enquanto desaparece) é ignorado, mesmo
+     * que a ronda nova tenha uma opção com o mesmo `id`. Sem ele (só nos testes antigos), não se confere.
+     */
+    data class EscolherOpcao(val idDaOpcao: String, val indiceDaRonda: Int? = null) : Evento
 
     /** Sair da sala e voltar ao início. Se for caso disso, a interface já pediu confirmação. */
     data object Sair : Evento

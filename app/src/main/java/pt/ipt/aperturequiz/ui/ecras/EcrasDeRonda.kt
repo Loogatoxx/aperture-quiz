@@ -3,6 +3,7 @@ package pt.ipt.aperturequiz.ui.ecras
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import pt.ipt.aperturequiz.ui.componentes.Icone
 import pt.ipt.aperturequiz.ui.componentes.OpcaoDeResposta
 import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
 import pt.ipt.aperturequiz.ui.componentes.Temporizador
+import pt.ipt.aperturequiz.ui.componentes.aparecerACrescer
 import pt.ipt.aperturequiz.ui.tema.comAlgarismosLegiveis
 
 /** «Ronda 2 de 5» (os índices do servidor começam em zero; para as pessoas, em um). */
@@ -73,6 +75,9 @@ fun EcraRonda(
             is DesafioCircuito -> Circuito(desafio, ronda, quadrosDoCircuito, temAcelerometro, pecasDoCircuito)
         }
 
+        // O botão de sair fica sempre no fundo do ecrã, longe das opções: um toque a mais numa
+        // resposta não o apanha.
+        Spacer(Modifier.weight(1f))
         BotaoDeSair(stringResource(R.string.sair_do_jogo), aoSair)
     }
 }
@@ -92,6 +97,8 @@ private fun Pergunta(desafio: DesafioEscolha, ronda: RondaEmCurso, ligado: Boole
     // ecrã diz-se o mesmo por palavras: o texto da opção e «a tua resposta».
     val aTuaResposta = stringResource(R.string.ronda_a_tua_resposta)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // As opções aparecem logo, inteiras e no sítio: com o tempo a contar e uma só resposta, nada
+        // pode estar por ler (ou meio transparente) no instante em que se toca.
         desafio.opcoes.forEach { opcao ->
             OpcaoDeResposta(
                 texto = opcao.texto,
@@ -149,8 +156,8 @@ fun EcraFimDeRonda(estado: EstadoJogo.FimDeRonda, aoSair: () -> Unit) {
                 val errou = desfecho.escolhida != null && !desfecho.recusada && desfecho.acertou == false
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     // O ícone repete o que o texto diz (certo ou errado): a cor nunca é a única pista.
-                    if (acertou) Icone(R.drawable.icone_certo, cor = MaterialTheme.colorScheme.secondary, tamanho = 40.dp)
-                    if (errou) Icone(R.drawable.icone_errado, cor = MaterialTheme.colorScheme.error, tamanho = 40.dp)
+                    if (acertou) Icone(R.drawable.icone_certo, cor = MaterialTheme.colorScheme.secondary, tamanho = 40.dp, modifier = Modifier.aparecerACrescer())
+                    if (errou) Icone(R.drawable.icone_errado, cor = MaterialTheme.colorScheme.error, tamanho = 40.dp, modifier = Modifier.aparecerACrescer())
                     Text(
                         text = when {
                             desfecho.escolhida == null -> stringResource(R.string.fim_nao_respondeste)
@@ -197,6 +204,7 @@ fun EcraFimDeRonda(estado: EstadoJogo.FimDeRonda, aoSair: () -> Unit) {
         Classificacao(resultado.classificacao, meuNome = estado.sala.sessao.nome)
 
         val ultima = resultado.total != null && resultado.indice + 1 >= resultado.total
+        Spacer(Modifier.weight(1f))
         Text(
             stringResource(if (ultima) R.string.fim_ultima else R.string.fim_proxima),
             style = MaterialTheme.typography.bodyMedium,

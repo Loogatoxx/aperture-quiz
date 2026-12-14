@@ -1,6 +1,7 @@
 package pt.ipt.aperturequiz.ui.ecras
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,17 +12,25 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -40,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.Aviso
 import pt.ipt.aperturequiz.modelo.Nivel
@@ -58,13 +70,12 @@ import pt.ipt.aperturequiz.ui.componentes.CaixaDeVisto
 import pt.ipt.aperturequiz.ui.componentes.CampoDeTexto
 import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
 import pt.ipt.aperturequiz.ui.componentes.Icone
-import pt.ipt.aperturequiz.ui.componentes.Ilustracao
+import pt.ipt.aperturequiz.ui.componentes.IlustracaoFlexivel
 import pt.ipt.aperturequiz.ui.componentes.Interruptor
 import pt.ipt.aperturequiz.ui.componentes.Moldura
 import pt.ipt.aperturequiz.ui.componentes.OrnamentoDaMoldura
 import pt.ipt.aperturequiz.ui.componentes.RodaDeEspera
 import pt.ipt.aperturequiz.ui.componentes.Seletor
-import pt.ipt.aperturequiz.ui.componentes.Titulo
 import pt.ipt.aperturequiz.ui.componentes.TomDaMoldura
 import pt.ipt.aperturequiz.ui.tema.LetraDeCodigo
 import pt.ipt.aperturequiz.ui.tema.ZERO_CORTADO
@@ -91,7 +102,20 @@ fun EcraInicial(
     aoDispensarAviso: () -> Unit,
 ) {
     ColunaDoEcra {
-        Titulo(stringResource(R.string.app_name), estilo = MaterialTheme.typography.headlineLarge)
+        // O nome da aplicação e, ao lado, o interruptor do som: fica sempre à mão, sem ocupar uma
+        // linha própria. Se o nome não couber ao lado do interruptor, a letra encolhe um pouco.
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val estiloDoNome = MaterialTheme.typography.headlineLarge
+            Text(
+                text = stringResource(R.string.app_name),
+                style = estiloDoNome,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = estiloDoNome.fontSize, stepSize = 1.sp),
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            InterruptorDeSom(somLigado, aoAlternarSom)
+        }
 
         if (aviso != null) CartaoDeAviso(textoDoAviso(aviso), aoDispensarAviso)
 
@@ -116,16 +140,11 @@ fun EcraInicial(
 
         when (formulario.modo) {
             ModoDeEntrada.COM_CODIGO -> EntrarComCodigo(formulario, aoEntrar)
-            ModoDeEntrada.CRIAR_SALA -> {
-                Text(stringResource(R.string.inicio_criar_explicacao), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                CriarSala(formulario, niveis, aoEscolherNivel, aoCarregarNiveis, aoCriar)
-            }
+            ModoDeEntrada.CRIAR_SALA -> CriarSala(formulario, niveis, aoEscolherNivel, aoCarregarNiveis, aoCriar)
         }
 
-        InterruptorDeSom(somLigado, aoAlternarSom)
-
-        // Por baixo do que interessa, onde sobra espaço: um observatório, a dar o tom.
-        if (formulario.modo == ModoDeEntrada.COM_CODIGO) Ilustracao(R.drawable.ilustracao_entrada, modifier = Modifier.padding(top = 8.dp), tamanho = 200.dp)
+        // Por baixo do que interessa, no espaço que sobra: um observatório, a dar o tom.
+        if (formulario.modo == ModoDeEntrada.COM_CODIGO) IlustracaoFlexivel(R.drawable.ilustracao_entrada, tamanho = 220.dp)
     }
 }
 
@@ -133,34 +152,57 @@ fun EcraInicial(
  * Liga ou desliga o som da aplicação (efeitos e música). A escolha fica guardada no telemóvel. Numa
  * sala de aula com trinta telemóveis, o som tem de se poder desligar antes de entrar.
  *
+ * É só o interruptor, ao lado do nome da aplicação: as duas pontas (o altifalante calado e o
+ * altifalante a soar) dizem de que é. A explicação («com o telemóvel em silêncio, a aplicação não
+ * faz som») aparece numa pequena dica por cima do ecrã quando se liga o som e quando se carrega
+ * longamente no interruptor, sem empurrar nada; o leitor de ecrã lê-a sempre, com o nome («Som»).
+ *
  * `escolha` vale `null` no primeiro instante, enquanto a escolha guardada ainda não foi lida: o
  * interruptor já ocupa o seu lugar (para o resto do ecrã não saltar quando ele aparece), mas ainda
  * não se vê nem se pode tocar.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InterruptorDeSom(escolha: Boolean?, aoAlternar: () -> Unit) {
     val jaSeSabe = escolha != null
     val ligado = escolha ?: true
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = ALTURA_DE_TOQUE)
-            .alpha(if (jaSeSabe) 1f else 0f)
-            .clip(MaterialTheme.shapes.medium)
-            // O bloco inteiro é o interruptor, com a explicação incluída: o leitor de ecrã lê tudo
-            // de uma vez («Som. Com o telemóvel em silêncio… Interruptor, ligado»).
-            .then(if (jaSeSabe) Modifier.toggleable(value = ligado, onValueChange = { aoAlternar() }, role = Role.Switch) else Modifier.clearAndSetSemantics { })
-            .padding(horizontal = 4.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    val ajuda = stringResource(R.string.som_ajuda)
+    val descricao = stringResource(R.string.som_titulo) + ". " + ajuda
+    val dica = rememberTooltipState()
+    val ambito = rememberCoroutineScope()
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+        tooltip = { PlainTooltip(containerColor = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) { Text(ajuda) } },
+        state = dica,
+        enableUserInput = jaSeSabe,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.som_titulo).comAlgarismosLegiveis(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            // Nas pontas, o altifalante calado e o altifalante a soar: diz-se de que é o interruptor.
+        Box(
+            modifier = Modifier
+                .heightIn(min = ALTURA_DE_TOQUE)
+                .alpha(if (jaSeSabe) 1f else 0f)
+                .clip(MaterialTheme.shapes.medium)
+                .then(
+                    if (jaSeSabe) {
+                        Modifier
+                            .toggleable(
+                                value = ligado,
+                                onValueChange = { ligar ->
+                                    aoAlternar()
+                                    // Quem liga o som fica a saber porque é que pode não o ouvir.
+                                    if (ligar) ambito.launch { dica.show() }
+                                },
+                                role = Role.Switch,
+                            )
+                            .semantics { contentDescription = descricao }
+                    } else {
+                        Modifier.clearAndSetSemantics { }
+                    },
+                )
+                .padding(horizontal = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             Interruptor(ligado, imagemDesligado = R.drawable.icone_sem_som, imagemLigado = R.drawable.icone_som)
         }
-        // A explicação fica por baixo, a toda a largura: ao lado do interruptor, com a letra do
-        // telemóvel grande, ficava espremida numa coluna estreita.
-        Text(stringResource(R.string.som_ajuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -231,7 +273,11 @@ private fun CriarSala(
     aoCarregarNiveis: () -> Unit,
     aoCriar: () -> Unit,
 ) {
-    Cabecalho(stringResource(R.string.inicio_nivel))
+    // O cabeçalho do nível e, na mesma linha, o aviso de que as salas criadas aqui são de teste.
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
+        Cabecalho(stringResource(R.string.inicio_nivel))
+        Text(stringResource(R.string.inicio_criar_explicacao), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     when (niveis) {
         EstadoDosNiveis.PorCarregar, EstadoDosNiveis.ACarregar ->
             Row(
@@ -308,7 +354,8 @@ private fun LinhaDeNivel(nivel: Nivel, escolhido: Boolean, aoEscolher: () -> Uni
         Astro(aceso = escolhido)
         Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
             // Nome e descrição vêm do servidor: texto simples.
-            Text(nivel.nome, style = MaterialTheme.typography.bodyLarge)
+            // O escolhido também se distingue pela letra mais carregada, não só pela cor do sol.
+            Text(nivel.nome, style = MaterialTheme.typography.bodyLarge, fontWeight = if (escolhido) FontWeight.SemiBold else FontWeight.Normal)
             val pormenores = listOfNotNull(
                 nivel.rondas?.let { if (it == 1) stringResource(R.string.inicio_nivel_uma_ronda) else stringResource(R.string.inicio_nivel_rondas, it) },
                 nivel.descricao,

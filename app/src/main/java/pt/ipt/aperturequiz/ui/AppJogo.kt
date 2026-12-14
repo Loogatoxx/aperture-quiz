@@ -1,5 +1,21 @@
 package pt.ipt.aperturequiz.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import pt.ipt.aperturequiz.ui.componentes.LocalAnimacoesReduzidas
+import pt.ipt.aperturequiz.ui.componentes.animacoesReduzidasNoSistema
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +33,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -144,65 +161,94 @@ fun AppJogo(modelo: JogoViewModel) {
 
     val pecasDoCircuito by modelo.pecasDoCircuito.collectAsStateWithLifecycle()
 
+    // Cada mudança de ecrã faz andar o fundo um passo (ver `FundoDaAplicacao`).
+    val chave = chaveDoEcra(estado)
+    var cena by remember { mutableIntStateOf(0) }
+    LaunchedEffect(chave) { cena++ }
+    val animacoesReduzidas = animacoesReduzidasNoSistema()
+
     // O Scaffold é transparente: por trás dele fica o fundo da aplicação, que ocupa o ecrã todo
     // (também por baixo das barras do sistema).
-    FundoDaAplicacao {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = Color.Transparent,
-            // Com um contentor transparente, a cor do texto tem de ser dita: é a do tema.
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            // As margens contam com as barras do sistema e com o teclado. Com o teclado aberto, o
-            // conteúdo encolhe (o botão principal continua à vista) e os avisos discretos aparecem
-            // por cima do teclado, em vez de ficarem tapados por ele.
-            contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = {
-                SnackbarHost(avisos) { dados ->
-                    // O aviso discreto é uma pequena placa escura, com a estrela do tema antes do texto.
-                    Snackbar(
-                        shape = FormaDePlaca,
-                        containerColor = MaterialTheme.colorScheme.inverseSurface,
-                        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                        modifier = Modifier.padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icone(R.drawable.estrela, cor = MaterialTheme.colorScheme.inversePrimary, tamanho = 12.dp)
-                            Text(dados.visuals.message, style = MaterialTheme.typography.bodyMedium)
+    CompositionLocalProvider(LocalAnimacoesReduzidas provides animacoesReduzidas) {
+        FundoDaAplicacao(cena) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                // Com um contentor transparente, a cor do texto tem de ser dita: é a do tema.
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                // As margens contam com as barras do sistema e com o teclado. Com o teclado aberto, o
+                // conteúdo encolhe (o botão principal continua à vista) e os avisos discretos aparecem
+                // por cima do teclado, em vez de ficarem tapados por ele.
+                contentWindowInsets = WindowInsets.safeDrawing,
+                snackbarHost = {
+                    SnackbarHost(avisos) { dados ->
+                        // O aviso discreto é uma pequena placa escura, com a estrela do tema antes do texto.
+                        Snackbar(
+                            shape = FormaDePlaca,
+                            containerColor = MaterialTheme.colorScheme.inverseSurface,
+                            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                            modifier = Modifier.padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icone(R.drawable.estrela, cor = MaterialTheme.colorScheme.inversePrimary, tamanho = 12.dp)
+                                Text(dados.visuals.message, style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
-                }
-            },
-        ) { margens ->
-            Box(modifier = Modifier.fillMaxSize().padding(margens).consumeWindowInsets(margens)) {
-                when (val atual = estado) {
-                    is EstadoJogo.Inicio ->
-                        EcraInicial(
-                            formulario = modelo.formulario,
-                            aviso = atual.aviso,
-                            niveis = niveis,
-                            somLigado = somLigado,
-                            aoAlternarSom = modelo::alternarSom,
-                            aoEscolherModo = modelo::escolherModo,
-                            aoEscolherNivel = modelo::escolherNivel,
-                            aoCarregarNiveis = modelo::carregarNiveis,
-                            aoEntrar = modelo::entrar,
-                            aoCriar = modelo::criar,
-                            aoDispensarAviso = { modelo.enviar(Evento.DispensarAviso) },
-                        )
-                    is EstadoJogo.AEntrar -> EcraAEntrar(atual, aoCancelar = { modelo.enviar(Evento.CancelarEntrada) })
-                    is EstadoJogo.NoLobby -> EcraLobby(atual, aoComecar = { modelo.enviar(Evento.PedirArranque) }, aoSair = pedirSaida)
-                    is EstadoJogo.EmRonda ->
-                        EcraRonda(
-                            estado = atual,
-                            quadrosDoCircuito = modelo.quadrosDoCircuito,
-                            temAcelerometro = modelo.temAcelerometro,
-                            pecasDoCircuito = pecasDoCircuito,
-                            aoEscolher = { modelo.enviar(Evento.EscolherOpcao(it)) },
-                            aoSair = pedirSaida,
-                        )
-                    is EstadoJogo.FimDeRonda -> EcraFimDeRonda(atual, aoSair = pedirSaida)
-                    is EstadoJogo.AEsperaDeRonda -> EcraEspera(atual, aoSair = pedirSaida)
-                    is EstadoJogo.Podio -> EcraPodio(atual, aoSair = { modelo.enviar(Evento.Sair) })
+                },
+            ) { margens ->
+                // A camada da interface: quando muda o ecrã, o novo aparece por cima do fundo parado
+                // (a subir um pouco) e o antigo desvanece-se. Dentro do mesmo ecrã (o lobby a receber
+                // um jogador, o tempo a passar) não há transição: o ecrã atualiza-se no sítio.
+                AnimatedContent(
+                    targetState = estado,
+                    contentKey = ::chaveDoEcra,
+                    // Uma ronda nova aparece logo, inteira: com o tempo a contar e uma só resposta, nada
+                    // pode estar meio transparente no instante em que se toca. (O fundo mexe-se na mesma.)
+                    transitionSpec = { if (animacoesReduzidas || targetState is EstadoJogo.EmRonda) TRANSICAO_NENHUMA else TRANSICAO_ENTRE_ECRAS },
+                    label = "ecras",
+                    modifier = Modifier.fillMaxSize().padding(margens).consumeWindowInsets(margens),
+                ) { atual ->
+                    // O ecrã que está de saída já não age: as ações dele só seguem se ele ainda for o
+                    // ecrã em vigor no instante em que acontecem. Apanha o toque que começou antes da
+                    // mudança e acabou durante ela, e a tecla de ação do teclado. (Lê-se `estado` no
+                    // momento da ação, e não quando o ecrã foi desenhado.)
+                    val emVigor = { chaveDoEcra(estado) == chaveDoEcra(atual) }
+                    fun seEmVigor(acao: () -> Unit): () -> Unit = { if (emVigor()) acao() }
+                    // Por cima dele, uma película apanha os toques novos.
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        when (atual) {
+                            is EstadoJogo.Inicio ->
+                                EcraInicial(
+                                    formulario = modelo.formulario,
+                                    aviso = atual.aviso,
+                                    niveis = niveis,
+                                    somLigado = somLigado,
+                                    aoAlternarSom = seEmVigor(modelo::alternarSom),
+                                    aoEscolherModo = { modo -> if (emVigor()) modelo.escolherModo(modo) },
+                                    aoEscolherNivel = { nivel -> if (emVigor()) modelo.escolherNivel(nivel) },
+                                    aoCarregarNiveis = seEmVigor(modelo::carregarNiveis),
+                                    aoEntrar = seEmVigor(modelo::entrar),
+                                    aoCriar = seEmVigor(modelo::criar),
+                                    aoDispensarAviso = seEmVigor { modelo.enviar(Evento.DispensarAviso) },
+                                )
+                            is EstadoJogo.AEntrar -> EcraAEntrar(atual, aoCancelar = seEmVigor { modelo.enviar(Evento.CancelarEntrada) })
+                            is EstadoJogo.NoLobby -> EcraLobby(atual, aoComecar = seEmVigor { modelo.enviar(Evento.PedirArranque) }, aoSair = seEmVigor(pedirSaida))
+                            is EstadoJogo.EmRonda ->
+                                EcraRonda(
+                                    estado = atual,
+                                    quadrosDoCircuito = modelo.quadrosDoCircuito,
+                                    temAcelerometro = modelo.temAcelerometro,
+                                    pecasDoCircuito = pecasDoCircuito,
+                                    aoEscolher = { id -> if (emVigor()) modelo.enviar(Evento.EscolherOpcao(id, atual.ronda.indice)) },
+                                    aoSair = seEmVigor(pedirSaida),
+                                )
+                            is EstadoJogo.FimDeRonda -> EcraFimDeRonda(atual, aoSair = seEmVigor(pedirSaida))
+                            is EstadoJogo.AEsperaDeRonda -> EcraEspera(atual, aoSair = seEmVigor(pedirSaida))
+                            is EstadoJogo.Podio -> EcraPodio(atual, aoSair = seEmVigor { modelo.enviar(Evento.Sair) })
+                        }
+                        if (transition.targetState != EnterExitState.Visible) BloqueioDeToques()
+                    }
                 }
             }
         }
@@ -221,4 +267,40 @@ fun AppJogo(modelo: JogoViewModel) {
             aoDesistir = { saidaPedida = null },
         )
     }
+}
+
+/**
+ * O que identifica um ecrã para efeitos de transição: muda quando o jogador passa para outro ecrã
+ * (e a cada ronda nova), não quando o mesmo ecrã recebe dados novos.
+ */
+private fun chaveDoEcra(estado: EstadoJogo): String = when (estado) {
+    is EstadoJogo.Inicio -> "inicio"
+    is EstadoJogo.AEntrar -> "a-entrar"
+    is EstadoJogo.NoLobby -> "lobby"
+    is EstadoJogo.EmRonda -> "ronda-${estado.ronda.indice}"
+    is EstadoJogo.FimDeRonda -> "fim-de-ronda-${estado.resultado.indice}"
+    is EstadoJogo.AEsperaDeRonda -> "espera"
+    is EstadoJogo.Podio -> "podio"
+}
+
+/** O ecrã novo aparece a subir um pouco, logo a seguir ao antigo começar a desvanecer-se. */
+private val TRANSICAO_ENTRE_ECRAS: ContentTransform =
+    (fadeIn(tween(durationMillis = 260, delayMillis = 80)) + slideInVertically(tween(durationMillis = 340, easing = FastOutSlowInEasing)) { altura -> altura / 28 })
+        .togetherWith(fadeOut(tween(durationMillis = 160)))
+
+/** Sem animações no Android, ou ao começar uma ronda: o ecrã novo substitui o antigo de uma vez. */
+private val TRANSICAO_NENHUMA: ContentTransform = EnterTransition.None togetherWith ExitTransition.None
+
+/** Uma película invisível que apanha todos os toques, por cima do ecrã que está de saída. */
+@Composable
+private fun BloqueioDeToques() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                }
+            },
+    )
 }

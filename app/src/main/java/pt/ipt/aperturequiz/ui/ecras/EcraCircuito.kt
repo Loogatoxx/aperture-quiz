@@ -1,5 +1,6 @@
 package pt.ipt.aperturequiz.ui.ecras
 
+import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -23,6 +24,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -37,8 +40,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlinx.coroutines.flow.StateFlow
 import pt.ipt.aperturequiz.R
 import pt.ipt.aperturequiz.jogo.FaseDaRonda
@@ -53,6 +58,7 @@ import pt.ipt.aperturequiz.jogo.circuito.dicas
 import pt.ipt.aperturequiz.jogo.circuito.fracaoDePermanencia
 import pt.ipt.aperturequiz.modelo.DesafioCircuito
 import pt.ipt.aperturequiz.modelo.comoPontos
+import pt.ipt.aperturequiz.ui.componentes.LocalAnimacoesReduzidas
 import pt.ipt.aperturequiz.ui.componentes.PecasDoCircuito
 import pt.ipt.aperturequiz.ui.tema.LocalCoresDeDecoracao
 import pt.ipt.aperturequiz.ui.tema.comAlgarismosLegiveis
@@ -161,10 +167,17 @@ private fun textoDaDica(dica: Dica): String = when (dica) {
 
 /*
  * Medidas das imagens das peças (em fração de metade do lado da imagem), tiradas dos próprios
- * ficheiros. Servem para as desenhar à escala: o círculo da imagem de um nó tem de coincidir com o
- * círculo que conta para o jogo.
+ * ficheiros. Servem para as desenhar à escala.
+ *
+ * Os nós são sóis (o disco ocupa 0,45 e as pontas dos raios chegam a 0,98). O círculo que conta
+ * para o jogo passa a meio dos raios, a 0,716: o sol tem assim o tamanho que tinha a imagem antiga
+ * do nó, e quem leva a esfera «para dentro do sol» está dentro do círculo. No alvo atual, o anel
+ * graduado marca o círculo exato.
  */
-private const val CIRCULO_DO_NO = 0.614f
+private const val CIRCULO_DO_NO = 0.716f
+
+/** Quanto dura o acender de um nó (o sol cresce, roda um oitavo de volta e solta um anel). */
+private const val DURACAO_DO_ACENDER_MS = 650L
 private const val ANEL_DA_META = 0.839f
 private const val DISCO_DA_ESFERA = 0.57f
 private const val CIRCULO_DO_ANEL = 0.60f
@@ -199,6 +212,9 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
     val tintaDaEsfera = remember(cores) { ColorFilter.tint(cores.onSurface) }
     val tintaDaCarta = remember(decoracao) { ColorFilter.tint(decoracao.tracoDaArena) }
     val recorte = remember { Path() }
+    // Quando se acendeu cada nó, para a animação do acender. Um circuito novo começa do zero.
+    val reduzidas = LocalAnimacoesReduzidas.current
+    val acendimentos = remember(desafio, indiceDaRonda, reduzidas) { Acendimentos(desafio.nos.size, semAnimacao = reduzidas) }
 
     // O lado da arena: a largura toda, mas nunca mais do que uma parte da altura do ecrã.
     val alturaDoEcra = with(densidade) { LocalWindowInfo.current.containerSize.height.toDp() }
@@ -306,14 +322,17 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
             }
 
             val cantosDasEtiquetas = cantos.para(lado)
+            val agora = SystemClock.uptimeMillis()
             for (indice in nos.indices) {
                 val no = nos[indice]
                 val centro = ponto(no.x, no.y)
                 val raio = (no.raio * lado).toFloat()
                 val ativo = indice < ativados
                 val eOAtual = no === alvoAtual
-                // A imagem é esticada até o círculo dela ter o raio que o servidor deu ao nó.
-                peca(if (ativo) pecas.noAceso else pecas.noApagado, centro, raio / CIRCULO_DO_NO, if (ativo) tintaAtiva else if (eOAtual) tintaDoAlvo else tintaApagada)
+                // O sol é esticado até o círculo dele ter o raio que o servidor deu ao nó. Apagado
+                // enquanto falta; ao ser ativado, acende-se diante do jogador (ver `solDoNo`).
+                val acesoHa = if (ativo) acendimentos.desde(indice, agora) else null
+                solDoNo(pecas, centro, raio / CIRCULO_DO_NO, raio, acesoHa, tintaDoAlvo)
                 // A etiqueta com o número de ordem encosta-se ao círculo do nó, na diagonal; no alvo
                 // atual passa para fora do canto do visor e acompanha-o enquanto ele fecha.
                 val encosto = if (eOAtual) alvo(centro, no.raio, lado, fracao, pecas, tintaDoAlvo, tintaAtiva, recorte) else raio * DIAGONAL.toFloat()
@@ -348,6 +367,9 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
             // separa do que estiver por baixo. Para as regras só conta o centro dele.
             drawCircle(color = cores.surface, radius = raioDaEsfera * HALO_DA_ESFERA, center = centroDaEsfera)
             peca(pecas.esfera, centroDaEsfera, raioDaEsfera / DISCO_DA_ESFERA, tintaDaEsfera)
+            // Só um quadro verdadeiro conta como «primeiro desenho»: antes dele o percurso está vazio,
+            // e os nós que o primeiro quadro já traga acesos não são animados.
+            if (quadro != null) acendimentos.desenhou()
         }
     }
 }
@@ -370,15 +392,72 @@ private class CantosDasEtiquetas(private val desafio: DesafioCircuito, private v
     }
 }
 
-/** Desenha uma imagem quadrada centrada num ponto, com `meioLado` de metade do lado, pintada com uma cor. */
-private fun DrawScope.peca(imagem: ImageBitmap, centro: Offset, meioLado: Float, tinta: ColorFilter) {
+/**
+ * Desenha uma imagem quadrada centrada num ponto, com `meioLado` de metade do lado, pintada com uma
+ * cor (ou com as cores dela, sem `tinta`).
+ */
+private fun DrawScope.peca(imagem: ImageBitmap, centro: Offset, meioLado: Float, tinta: ColorFilter?, alfa: Float = 1f) {
     val lado = (meioLado * 2).roundToInt().coerceAtLeast(1)
     drawImage(
         image = imagem,
         dstOffset = IntOffset((centro.x - meioLado).roundToInt(), (centro.y - meioLado).roundToInt()),
         dstSize = IntSize(lado, lado),
+        alpha = alfa,
         colorFilter = tinta,
     )
+}
+
+/**
+ * O momento em que cada nó de um circuito se acendeu, para animar o acender. É só memória do
+ * desenho: não é estado do jogo nem obriga a redesenhar (a arena já se redesenha a cada quadro).
+ */
+private class Acendimentos(quantos: Int, private val semAnimacao: Boolean) {
+    private val desde = LongArray(quantos) { -1L }
+    private var primeiroDesenho = true
+
+    /**
+     * Há quanto tempo o nó `indice` está aceso, em milissegundos. Um nó que já estava aceso no
+     * primeiro desenho (quem entra a meio de um circuito) não é animado, e sem animações no Android
+     * nenhum é.
+     */
+    fun desde(indice: Int, agora: Long): Long {
+        if (indice !in desde.indices) return Long.MAX_VALUE
+        if (desde[indice] < 0) desde[indice] = if (primeiroDesenho || semAnimacao) 0L else agora
+        return if (desde[indice] == 0L) Long.MAX_VALUE else agora - desde[indice]
+    }
+
+    /** Chama-se no fim de cada desenho. */
+    fun desenhou() {
+        primeiroDesenho = false
+    }
+}
+
+/**
+ * Um nó: o sol apagado ou aceso, centrado em `centro`, com `meioLado` de metade do lado. `acesoHa`
+ * é há quanto tempo se acendeu (`null` enquanto está apagado). Nos primeiros instantes, o sol
+ * aceso aparece por cima do apagado, cresce e volta ao tamanho, roda um oitavo de volta (os raios
+ * repetem-se de oito em oito, por isso acaba igual) e solta o anel graduado do alvo, na cor do
+ * destaque, que se alarga e desaparece.
+ */
+private fun DrawScope.solDoNo(pecas: PecasDoCircuito, centro: Offset, meioLado: Float, raio: Float, acesoHa: Long?, tintaDoAnel: ColorFilter) {
+    if (acesoHa == null) {
+        peca(pecas.solApagado, centro, meioLado, tinta = null)
+        return
+    }
+    val p = (acesoHa.toFloat() / DURACAO_DO_ACENDER_MS).coerceIn(0f, 1f)
+    if (p >= 1f) {
+        peca(pecas.solAceso, centro, meioLado, tinta = null)
+        return
+    }
+    val suave = 1f - (1f - p) * (1f - p)
+    peca(pecas.solApagado, centro, meioLado, tinta = null, alfa = 1f - suave)
+    rotate(degrees = 45f * suave, pivot = centro) {
+        scale(scale = 1f + 0.3f * sin(p * PI.toFloat()), pivot = centro) {
+            peca(pecas.solAceso, centro, meioLado, tinta = null, alfa = suave)
+        }
+    }
+    // O anel solto: a mesma imagem do anel graduado que marca o alvo, já aberta ao arrancar.
+    peca(pecas.anel, centro, raio * (1f + 1.4f * suave) / CIRCULO_DO_ANEL, tintaDoAnel, alfa = 0.7f * (1f - p))
 }
 
 /**

@@ -44,10 +44,13 @@ import pt.ipt.aperturequiz.ui.componentes.ColunaDoEcra
 import pt.ipt.aperturequiz.ui.componentes.FaixaDeLigacao
 import pt.ipt.aperturequiz.ui.componentes.Icone
 import pt.ipt.aperturequiz.ui.componentes.Ilustracao
+import pt.ipt.aperturequiz.ui.componentes.IlustracaoFlexivel
 import pt.ipt.aperturequiz.ui.componentes.Moldura
 import pt.ipt.aperturequiz.ui.componentes.OrnamentoDaMoldura
 import pt.ipt.aperturequiz.ui.componentes.RodaDeEspera
 import pt.ipt.aperturequiz.ui.componentes.Titulo
+import pt.ipt.aperturequiz.ui.componentes.aparecerACrescer
+import pt.ipt.aperturequiz.ui.componentes.entrada
 import pt.ipt.aperturequiz.ui.tema.EstiloDeNumero
 import pt.ipt.aperturequiz.ui.tema.LetraDeCodigo
 import pt.ipt.aperturequiz.ui.tema.ZERO_CORTADO
@@ -57,7 +60,7 @@ import pt.ipt.aperturequiz.ui.tema.ZERO_CORTADO
 fun EcraAEntrar(estado: EstadoJogo.AEntrar, aoCancelar: () -> Unit) {
     ColunaDoEcra(centrada = true) {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Ilustracao(R.drawable.ilustracao_espera, tamanho = 140.dp)
+            Ilustracao(R.drawable.ilustracao_espera, tamanho = 140.dp, modifier = Modifier.entrada())
             Column(
                 // O leitor de ecrã lê a roda e o texto como uma coisa só, e anuncia cada passo novo.
                 modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -129,13 +132,13 @@ private fun Jogadores(nomes: List<String>, meuNome: String) {
         // O servidor só envia nomes: se houver dois jogadores com o mesmo, não há como saber qual
         // deles é este, e nenhum fica assinalado (como na classificação).
         val eu = nomes.inequivoco(meuNome)
-        nomes.forEach { nome ->
+        nomes.forEachIndexed { ordem, nome ->
             val sou = nome == eu
             // O leitor de ecrã lê a linha de uma vez («Ana (tu)»).
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.semantics(mergeDescendants = true) { },
+                modifier = Modifier.entrada(ordem).semantics(mergeDescendants = true) { },
             ) {
                 Icone(R.drawable.icone_jogador, cor = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Um nome comprido encurta-se com reticências; a marca «(tu)» fica sempre inteira.
@@ -173,8 +176,10 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
             Text(stringResource(R.string.lobby_a_espera), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Jogadores(sala.jogadores, sala.sessao.nome)
+        // A esfera armilar ocupa o espaço que sobra e encolhe à medida que a lista cresce; o botão
+        // de sair fica sempre no fundo do ecrã.
+        IlustracaoFlexivel(R.drawable.ilustracao_espera, tamanho = 168.dp)
         BotaoDeSair(stringResource(R.string.sair_da_sala), aoSair)
-        Ilustracao(R.drawable.ilustracao_espera, modifier = Modifier.padding(top = 16.dp))
     }
 }
 
@@ -183,7 +188,7 @@ fun EcraLobby(estado: EstadoJogo.NoLobby, aoComecar: () -> Unit, aoSair: () -> U
 fun EcraEspera(estado: EstadoJogo.AEsperaDeRonda, aoSair: () -> Unit) {
     ColunaDoEcra(centrada = true) {
         FaixaDeLigacao(estado.sala.religacao)
-        Ilustracao(R.drawable.ilustracao_espera, tamanho = 140.dp)
+        IlustracaoFlexivel(R.drawable.ilustracao_espera, tamanho = 140.dp, ocupaOQueSobra = false)
         Titulo(stringResource(R.string.espera_titulo), estilo = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.espera_texto), style = MaterialTheme.typography.bodyLarge)
         Jogadores(estado.sala.jogadores, estado.sala.sessao.nome)
@@ -194,8 +199,9 @@ fun EcraEspera(estado: EstadoJogo.AEsperaDeRonda, aoSair: () -> Unit) {
 /** Ecrã final: a classificação e um botão que sai de forma limpa. */
 @Composable
 fun EcraPodio(estado: EstadoJogo.Podio, aoSair: () -> Unit) {
-    ColunaDoEcra {
-        Ilustracao(R.drawable.ilustracao_podio, tamanho = 160.dp, cor = MaterialTheme.colorScheme.onSurfaceVariant)
+    ColunaDoEcra(centrada = true) {
+        // O pódio de astros por cima do título: com muitos jogadores, encolhe ou sai.
+        IlustracaoFlexivel(R.drawable.ilustracao_podio, tamanho = 160.dp, cor = MaterialTheme.colorScheme.onSurfaceVariant, ocupaOQueSobra = false)
         Titulo(stringResource(if (estado.origem == OrigemDoPodio.SALA_JA_TERMINADA) R.string.podio_sessao_terminada else R.string.podio_titulo))
         val terminadaEVazia = estado.origem == OrigemDoPodio.SALA_JA_TERMINADA && estado.classificacao.isEmpty()
         when (estado.origem) {
@@ -232,7 +238,7 @@ private fun LugarDoJogador(lugar: Int) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.aparecerACrescer()) {
             Image(
                 painter = painterResource(R.drawable.louros),
                 contentDescription = null,

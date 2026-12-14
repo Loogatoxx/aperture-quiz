@@ -7,11 +7,12 @@ import pt.ipt.aperturequiz.R
 
 /**
  * As imagens das peças do Circuito de Energia, já abertas e prontas a desenhar. São imagens geradas,
- * a uma só cor e com fundo transparente: quem as desenha é que lhes dá a cor do tema.
+ * com fundo transparente. Quase todas são a uma só cor, e quem as desenha é que lhes dá a cor do
+ * tema; os sóis dos nós (apagado e aceso) já vêm com as suas cores (decisão n.º 60).
  */
 class PecasDoCircuito(
-    val noApagado: ImageBitmap,
-    val noAceso: ImageBitmap,
+    val solApagado: ImageBitmap,
+    val solAceso: ImageBitmap,
     val visor: ImageBitmap,
     val anel: ImageBitmap,
     val metaFechada: ImageBitmap,
@@ -26,8 +27,8 @@ class PecasDoCircuito(
  * entrar numa ronda, que tem o tempo contado.
  */
 fun carregarPecasDoCircuito(recursos: Resources): PecasDoCircuito = PecasDoCircuito(
-    noApagado = ImageBitmap.imageResource(recursos, R.drawable.no_apagado),
-    noAceso = ImageBitmap.imageResource(recursos, R.drawable.no_aceso),
+    solApagado = ImageBitmap.imageResource(recursos, R.drawable.sol_apagado),
+    solAceso = ImageBitmap.imageResource(recursos, R.drawable.sol_aceso),
     visor = ImageBitmap.imageResource(recursos, R.drawable.visor),
     anel = ImageBitmap.imageResource(recursos, R.drawable.anel),
     metaFechada = ImageBitmap.imageResource(recursos, R.drawable.meta_fechada),
