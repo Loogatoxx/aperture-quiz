@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 15:32
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 15:35
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 22, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 23, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -4765,3 +4765,36 @@ Os 296 testes passam e o lint não dá erros.
 > *Ação (Bash): Ver o que se sabe do nível Sensores*
 
 > *Ação (Bash): Registar a pergunta e fazer commit*
+
+> *Caixa de seguimento — resumo: A mensagem «não suportado» na pergunta da temperatura é o comportamento previsto: é uma ronda de verdadeiro ou falso, tratada como tipo desconhecido (decisão n.º 29). Ficou registado no histórico (6946b38). O pequeno problema do teu ecrã continua por ver. | pergunta: Passo a aceitar as rondas de verdadeiro ou falso?*
+
+Sim, é normal: a aplicação está a fazer exatamente o que decidimos.
+
+A pergunta da temperatura («A água ferve a 100 °C ao nível do mar.») é a 3.ª ronda do nível «Fundamentos». É do tipo `true_false` (verdadeiro ou falso). O enunciado só descreve dois tipos de ronda: escolha múltipla e Circuito de Energia. Para qualquer outro tipo, manda mostrar «Tipo não suportado nesta versão». A 9 de dezembro decidiste seguir essa regra à letra (decisão n.º 29). A aplicação mostra a mensagem e passa à ronda seguinte sem perder a ligação.
+
+Confirmei também os níveis que o servidor do docente tem hoje: continuam a ser só «Fundamentos» e «Sensores».
+
+**Podemos mudar, se quiseres.** No servidor, o verdadeiro ou falso funciona como uma escolha múltipla de duas opções. Aceitá-lo seria pouco trabalho: deixar entrar esse tipo, mostrar as duas opções e testar contra a mensagem real. A troca é esta:
+- **ficar assim** é seguir o enunciado ao pé da letra, e o docente pode estar à espera de ver essa mensagem;
+- **aceitá-lo** deixa jogar a partida inteira, mas afasta-se do que o enunciado pede.
+
+Eu deixava ficar como está.
+
+Registei a pergunta no histórico (commit `6946b38`).
+
+O pequeno problema que querias mostrar no teu ecrã continua por ver: abre-o com o telemóvel ligado e diz «olha agora», ou descreve-o numa frase.
+
+Passo a aceitar as rondas de verdadeiro ou falso (não, fica assim / sim, aceita-as)?
+
+🎯 Próxima etapa: mostrares-me o pequeno problema do ecrã e decidires sobre o verdadeiro ou falso.
+⚡ Potência recomendada para a próxima etapa: Moyen - tanto a correção visual como o verdadeiro ou falso são alterações pequenas e localizadas.
+
+---
+
+## Prompt 24 — Carlos — 15:35
+
+> Não, fica assim
+
+### Resposta do Claude — 15:35
+
+> *Ação (Bash): Registar a confirmação da decisão 29 e fazer commit*
