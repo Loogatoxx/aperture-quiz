@@ -1,17 +1,17 @@
 
 
-### Prompt 28 — 14 de dezembro de 2026
+### Prompt 29 — 14 de dezembro de 2026
 
 **Prompt:**
 
-> c bon le tel est branché
+> le dernier cercle a pas eu de animation et c'est allumer trop tot
 
 **Tradução (PT):**
 
-> Pronto, o telemóvel está ligado.
+> O último círculo não teve animação e acende-se cedo demais.
 
-**Resposta (resumo):** Instalada a 0.2.0 no Honor e experimentado o segredo com sete toques no observatório. A cúpula abria-se, mas o telemóvel mostrou dois defeitos que a revisão estática não podia ver: o aviso «Falta 1 toque» (um `Toast` do Android) ficava por cima do cartão, mesmo cancelado; as estrelas cadentes eram pequenas. O aviso passou a ser desenhado pela aplicação, em baixo, e desaparece quando a cúpula abre; as estrelas ficaram maiores e são 18. O Codex reviu a correção (dois achados baixos, corrigidos: o aviso antigo podia ficar à vista numa sequência nova; o prazo do aviso respeita agora o tempo de leitura das definições de acessibilidade). Visto de novo no telemóvel. Publicada a pré-release **0.2.1**, que substitui a 0.2.0. A meta a cores e o pódio animado ficam por ver numa partida.
+**Resposta (resumo):** Duas causas. (1) A meta abria-se, em ouro, logo que passava a ser o alvo: agora fica fechada, em estanho, até o circuito estar concluído. (2) A animação não corria: depois da conclusão o simulador deixa de publicar quadros e a arena só se redesenhava a cada quadro, por isso ficava parada no primeiro instante. Agora um relógio redesenha a arena enquanto a meta se acende. A animação dos sóis foi generalizada para a meta (roda um sexto de volta, porque o diafragma tem seis lâminas, dura 950 ms e solta dois anéis). Revisão do Codex em duas rondas: uma conclusão recusada pelo servidor já não acende a meta; o relógio acompanha o desenho e tem um limite; sem imagens ou sem animações, não corre. Versão 0.2.2 publicada. Não verificado no telemóvel por Claude: exige jogar um circuito, inclinando o telemóvel.
 
-**Modificações:** `ui/ecras/CupulaDoObservatorio.kt`, `app/build.gradle.kts` (0.2.1, código 4); release `v0.2.1` no GitHub; registos em `historico-ia/`.
+**Modificações:** `ui/ecras/EcraCircuito.kt`, `app/build.gradle.kts` (0.2.2, código 5); `docs/decisoes.md` (n.º 63), `docs/direcao-artistica.md`; release `v0.2.2`; registos em `historico-ia/`.
 
-**Objetivo:** Confirmar no telemóvel o que só tinha sido revisto no código, corrigir o que lá apareceu e publicar a versão corrigida.
+**Objetivo:** A meta só se acende como recompensa do fim do circuito, com a mesma festa dos sóis.

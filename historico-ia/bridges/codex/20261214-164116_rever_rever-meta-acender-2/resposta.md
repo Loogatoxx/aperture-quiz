@@ -1,0 +1,8 @@
+A recusa ficou corrigida nos dois desenhos da arena. Com imagens disponíveis, quem entra com a meta já concluída vê-a aberta desde o primeiro desenho. A revisão estática identificou dois casos pendentes no relógio.
+
+| Gravidade | Ponto | Ficheiro e linha | Correção proposta |
+|---|---|---|---|
+| Médio | Se a arena já mostrou o circuito incompleto e o primeiro desenho da conclusão só ocorre aos 2,5 s, restam 500 ms para uma animação de 950 ms. Ao atingir o limite de 3 s, a meta pode ficar parcialmente aberta até outro redesenho. | [EcraCircuito.kt:244](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt:244) | Ao atingir o limite, marcar a animação como terminada e pedir um último desenho da meta totalmente aberta. |
+| Baixo | Ao entrar com a meta já concluída e `pecas == null`, o desenho provisório termina antes de registar a conclusão em `Acendimentos`. O relógio pode redesenhar os mesmos círculos durante 3 s, inclusive com animações reduzidas. | [EcraCircuito.kt:351](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt:351), [EcraCircuito.kt:465](/Users/carlos/Projets/aperture-quiz/app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt:465) | Condicionar o arranque do relógio à disponibilidade das imagens e às animações estarem ativas. Reavaliar o efeito quando as imagens chegarem. |
+
+**Resumo por gravidade** — Crítico 0 · Alto 0 · Médio 1 · Baixo 1.

@@ -48,3 +48,5 @@ Gerado automaticamente por `scripts/codex_bridge.sh` e `scripts/agy_bridge.sh`. 
 | 2026-12-14 16:10 | codex | escrever | `gpt-6.2-astra` | high | meta-e-cadente | 183 s | 27343 | concluído | [codex/20261214-161025_escrever_meta-e-cadente](codex/20261214-161025_escrever_meta-e-cadente/) |
 | 2026-12-14 16:14 | codex | rever | `gpt-6.2-astra` | high | rever-meta-cupula | 50 s | 31039 | concluído | [codex/20261214-161426_rever_rever-meta-cupula](codex/20261214-161426_rever_rever-meta-cupula/) |
 | 2026-12-14 16:33 | codex | rever | `gpt-6.2-astra` | high | rever-aviso-cupula | 24 s | 13645 | concluído | [codex/20261214-163312_rever_rever-aviso-cupula](codex/20261214-163312_rever_rever-aviso-cupula/) |
+| 2026-12-14 16:38 | codex | rever | `gpt-6.2-astra` | high | rever-meta-acender | 31 s | 23322 | concluído | [codex/20261214-163834_rever_rever-meta-acender](codex/20261214-163834_rever_rever-meta-acender/) |
+| 2026-12-14 16:41 | codex | rever | `gpt-6.2-astra` | high | rever-meta-acender-2 | 543 s | 22730 | concluído | [codex/20261214-164116_rever_rever-meta-acender-2](codex/20261214-164116_rever_rever-meta-acender-2/) |

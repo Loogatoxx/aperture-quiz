@@ -22,7 +22,8 @@
     "25": "Carlos",
     "26": "Carlos",
     "27": "Carlos",
-    "28": "Carlos"
+    "28": "Carlos",
+    "29": "Carlos"
   },
   "traducoes": {
     "2": "Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9.",
@@ -37,7 +38,8 @@
     "25": "O «Criar sala» continua com um erro, é normal?",
     "26": "Agora os sóis estão mesmo bons. Podes gerar o último círculo a condizer? Põe um easter egg (um segredo escondido) na aplicação, uma coisa original que não se vê, mas em que é preciso carregar um certo número de vezes seguidas num botão, um pouco como as opções de programador no telemóvel.",
     "27": "Não te esqueças de fazer as releases.",
-    "28": "Pronto, o telemóvel está ligado."
+    "28": "Pronto, o telemóvel está ligado.",
+    "29": "O último círculo não teve animação e acende-se cedo demais."
   },
   "resumos_injetados": {}
 }

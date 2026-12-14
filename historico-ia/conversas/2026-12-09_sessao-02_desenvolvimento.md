@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:34
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:51
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 27, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 28, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -5087,3 +5087,97 @@ A versão 0.2.0 está instalada. Toco 7 vezes no observatório da nossa aplicaç
 Confirmado no telemóvel. Agora registo, faço o commit e publico a 0.2.1.
 
 > *Ação (Bash): Registar e fazer commit da 0.2.1*
+
+> *Ação (Bash): Verificar o APK da 0.2.1*
+
+> *Ação (Bash): Publicar a release 0.2.1*
+
+> *Caixa de seguimento — resumo: Vi o segredo do observatório no Honor e corrigi dois defeitos: o aviso por cima do cartão e as estrelas pequenas demais. A 0.2.1 está publicada no GitHub e instalada no telemóvel. Falta ver a meta a cores e o pódio animado numa partida.*
+
+A versão 0.2.1 está instalada no teu telemóvel e publicada no GitHub: https://github.com/Loogatoxx/aperture-quiz/releases/tag/v0.2.1. Testei o segredo no Honor e o telemóvel mostrou dois defeitos que a revisão do código não podia ver. Corrigi-os, por isso a 0.2.1 substitui a 0.2.0.
+
+**Defeitos encontrados no telemóvel:**
+- **O aviso «Falta 1 toque» ficava por cima do cartão da cúpula.** Era um aviso do Android, e o teu Honor deixava-o à vista mesmo depois de a aplicação o mandar apagar. Agora é a própria aplicação que desenha o aviso, em baixo, com o aspeto das molduras. Desaparece quando a cúpula se abre, ou 1,5 s depois do último toque. Se as definições de acessibilidade pedirem mais tempo de leitura, fica mais tempo.
+- **As estrelas cadentes eram pequenas demais.** Agora são o dobro do tamanho e caem 18 em vez de 14.
+
+Repeti os 7 toques no telemóvel depois da correção. O aviso conta os toques que faltam, desaparece sozinho, e a chuva e o cartão aparecem bem.
+
+**Verificações:**
+- O Codex reviu a correção e encontrou dois pormenores, ambos corrigidos.
+- Os 296 testes passam e o lint não dá erros.
+- O APK só pede a permissão `INTERNET` e não contém nenhum termo reservado nem email.
+
+Na página da 0.2.0 acrescentei uma nota a dizer que foi substituída pela 0.2.1.
+
+**Ainda não vi no telemóvel:** a meta a cores e o pódio animado. Só aparecem durante uma partida, e jogar uma não era para fazer sozinho no teu telemóvel.
+
+🎯 Próxima etapa: jogares uma partida no nível «Sensores» para veres a meta a cores e o pódio animado, e depois reiniciar o Mac para libertar disco (só 1,3 GB livres).
+⚡ Potência recomendada para a próxima etapa: Moyen - só ajustes pequenos, se a meta ou o pódio precisarem de algum.
+
+---
+
+## Prompt 29 — Carlos — 16:37
+
+> le dernier cercle a pas eu de animation et c'est allumer trop tot
+
+**Tradução (PT):**
+
+> O último círculo não teve animação e acende-se cedo demais.
+
+### Resposta do Claude — 16:37
+
+> *Plano apresentado — Passos: Ler o desenho da meta e do acender; Meta acende só ao concluir, com animação; Revisão do Codex e testes; Registo, commit e release 0.2.2.*
+
+> *Ação (Bash): Localizar o acender e a meta no circuito*
+
+> *Ação (Bash): Ler o desenho dos nós, da meta e do acender*
+
+> *Ação (Bash): Meta só acende ao concluir, com animação própria*
+
+> *Ação (Bash): Ver o que faz a arena redesenhar-se*
+
+> *Ação (Bash): Encontrar quem produz os quadros do circuito*
+
+Je vérifie que l'arène continue de se redessiner après la fin du circuit, sinon l'animation de la meta resterait figée.
+
+> *Ação (Bash): Ver se os quadros continuam após concluir*
+
+> *Ação (Bash): Ver se os quadros continuam após concluir*
+
+> *Ação (Bash): Procurar a definição do fluxo de quadros*
+
+> *Ação (Bash): Ler quando o simulador para de emitir quadros*
+
+> *Ação (Bash): Ler o fim da simulação*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Encontrei a causa: quando o circuito acaba, o simulador para de enviar quadros e a arena deixa de se redesenhar. Vou fazer com que a arena se redesenhe sozinha durante o acender.
+
+> *Ação (Bash): Ler o início da arena*
+
+> *Ação (Bash): Redesenhar a arena durante o acender da meta*
+
+Compila. Peço a revisão ao Codex.
+
+> *Ação (Bash): Revisão do Codex com testes e lint*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O Codex achou três problemas sobre a meta, dois médios e um baixo, e estou a corrigi-los: fecho a meta quando o servidor recusa a conclusão, faço o relógio do acender seguir o desenho e evito redesenhar a arena para quem entra com o circuito já concluído.
+
+> *Ação (Bash): Localizar a chamada da arena e os usos de concluído*
+
+> *Ação (Bash): Aplicar as três correções e testar*
+
+Compila, testes e lint passam. Faço uma segunda volta curta com o Codex para confirmar as correções.
+
+> *Ação (Bash): Segunda revisão do Codex*
+
+> *Ação (Bash): Corrigir os dois últimos achados e testar*
+
+> *Ação (Bash): Procurar descrições antigas da meta*
+
+> *Ação (Bash): Ler a frase da decisão 63*
+
+> *Ação (Bash): Documentar, subir para 0.2.2 e fazer commit*

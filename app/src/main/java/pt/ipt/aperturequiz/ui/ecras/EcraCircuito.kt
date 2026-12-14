@@ -9,7 +9,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -100,7 +106,7 @@ fun Circuito(desafio: DesafioCircuito, ronda: RondaEmCurso, quadros: StateFlow<Q
     // A arena é um desenho: quem usa leitor de ecrã ouve, em vez dela, para que lado inclinar o
     // telemóvel. Só enquanto se joga.
     val dica = if (fase == FaseDaRonda.AJogar) dicaDoCircuito(desafio, ronda.indice, quadros) else null
-    Arena(desafio, ronda.indice, quadros, pecas, descricao = when {
+    Arena(desafio, ronda.indice, quadros, pecas, recusado = recusado, descricao = when {
         concluido -> stringResource(R.string.circuito_arena_concluida)
         dica != null -> textoDaDica(dica)
         else -> stringResource(R.string.circuito_arena_descricao, ronda.nosAtivados, total)
@@ -176,6 +182,9 @@ private fun textoDaDica(dica: Dica): String = when (dica) {
  */
 private const val CIRCULO_DO_NO = 0.716f
 
+/** Segurança: o relógio do acender da meta nunca corre mais do que isto. */
+private const val LIMITE_DO_RELOGIO_DO_ACENDER_MS = 3_000L
+
 /** Quanto dura o acender de um nó (o sol cresce, roda um oitavo de volta e solta um anel). */
 private const val DURACAO_DO_ACENDER_MS = 650L
 /**
@@ -201,7 +210,7 @@ private const val CANTOS_DO_VISOR = 0.824f
  * quadro só é lido dentro do desenho: quando muda, repete-se o desenho e mais nada.
  */
 @Composable
-private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFlow<QuadroDoCircuito?>, pecas: PecasDoCircuito?, descricao: String) {
+private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFlow<QuadroDoCircuito?>, pecas: PecasDoCircuito?, recusado: Boolean, descricao: String) {
     val quadroAtual = quadros.collectAsStateWithLifecycle()
     val cores = MaterialTheme.colorScheme
     val decoracao = LocalCoresDeDecoracao.current
@@ -217,7 +226,29 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
     val recorte = remember { Path() }
     // Quando se acendeu cada nó, para a animação do acender. Um circuito novo começa do zero.
     val reduzidas = LocalAnimacoesReduzidas.current
-    val acendimentos = remember(desafio, indiceDaRonda, reduzidas) { Acendimentos(desafio.nos.size, semAnimacao = reduzidas) }
+    // Um lugar por nó e mais um, o último, para a meta.
+    val acendimentos = remember(desafio, indiceDaRonda, reduzidas) { Acendimentos(desafio.nos.size + 1, semAnimacao = reduzidas) }
+    // Ao concluir o circuito, a simulação para e deixam de chegar quadros: sem mais nada, a arena não
+    // se voltava a desenhar e a meta ficava parada no primeiro instante do acender. Durante o acender
+    // da meta, este relógio pede um desenho novo a cada imagem do ecrã, até o desenho dizer que a
+    // animação acabou. Uma conclusão que o servidor recusou não acende a meta.
+    val concluido by remember(quadros, desafio, indiceDaRonda, recusado) {
+        derivedStateOf { !recusado && quadroAtual.value?.takeIf { it.indiceDaRonda == indiceDaRonda && it.desafio == desafio }?.percurso?.concluido == true }
+    }
+    var relogioDoAcender by remember { mutableLongStateOf(0L) }
+    // Sem imagens (desenho provisório) ou sem animações não há acender para acompanhar.
+    LaunchedEffect(concluido, acendimentos, pecas != null, reduzidas) {
+        if (!concluido || pecas == null || reduzidas) return@LaunchedEffect
+        val limite = SystemClock.uptimeMillis() + LIMITE_DO_RELOGIO_DO_ACENDER_MS
+        do {
+            withFrameMillis { relogioDoAcender = it }
+        } while (acendimentos.aAcender(desafio.nos.size, SystemClock.uptimeMillis(), ACENDER_DA_META.duracaoMs) && SystemClock.uptimeMillis() < limite)
+        // Se o limite chegou primeiro, a meta passa a acesa de vez e desenha-se uma última vez.
+        if (acendimentos.aAcender(desafio.nos.size, SystemClock.uptimeMillis(), ACENDER_DA_META.duracaoMs)) {
+            acendimentos.acabar(desafio.nos.size)
+            withFrameMillis { relogioDoAcender = it }
+        }
+    }
 
     // O lado da arena: a largura toda, mas nunca mais do que uma parte da altura do ecrã.
     val alturaDoEcra = with(densidade) { LocalWindowInfo.current.containerSize.height.toDp() }
@@ -246,6 +277,8 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
                     liveRegion = LiveRegionMode.Polite
                 },
         ) {
+            // Lido aqui só para o desenho se repetir enquanto a meta se acende (ver `relogioDoAcender`).
+            relogioDoAcender
             // Só serve o quadro desta ronda e deste desafio (o de um circuito anterior fica guardado
             // até este começar). Antes de chegar o primeiro, a esfera aparece no centro; e uma posição
             // que não seja um número nunca chega ao desenho.
@@ -318,7 +351,7 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
                         style = if (ativo) Fill else tracoFino,
                     )
                 }
-                drawCircle(color = if (percurso.concluido) cores.secondary else if (metaEOAlvo) cores.primary else cores.outline, radius = raioDaMeta, center = centroDaMeta, style = tracoFino)
+                drawCircle(color = if (percurso.concluido && !recusado) cores.secondary else if (metaEOAlvo) cores.primary else cores.outline, radius = raioDaMeta, center = centroDaMeta, style = tracoFino)
                 drawCircle(color = cores.surface, radius = raioDaEsfera * HALO_DA_ESFERA, center = centroDaEsfera)
                 drawCircle(color = cores.onSurface, radius = raioDaEsfera, center = centroDaEsfera)
                 return@Canvas
@@ -333,9 +366,9 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
                 val ativo = indice < ativados
                 val eOAtual = no === alvoAtual
                 // O sol é esticado até o círculo dele ter o raio que o servidor deu ao nó. Apagado
-                // enquanto falta; ao ser ativado, acende-se diante do jogador (ver `solDoNo`).
+                // enquanto falta; ao ser ativado, acende-se diante do jogador (ver `acender`).
                 val acesoHa = if (ativo) acendimentos.desde(indice, agora) else null
-                solDoNo(pecas, centro, raio / CIRCULO_DO_NO, raio, acesoHa, tintaDoAlvo)
+                acender(pecas.solApagado, pecas.solAceso, centro, raio / CIRCULO_DO_NO, raio, acesoHa, ACENDER_DO_SOL, pecas.anel, tintaDoAlvo)
                 // A etiqueta com o número de ordem encosta-se ao círculo do nó, na diagonal; no alvo
                 // atual passa para fora do canto do visor e acompanha-o enquanto ele fecha.
                 val encosto = if (eOAtual) alvo(centro, no.raio, lado, fracao, pecas, tintaDoAlvo, tintaAtiva, recorte) else raio * DIAGONAL.toFloat()
@@ -356,15 +389,12 @@ private fun Arena(desafio: DesafioCircuito, indiceDaRonda: Int, quadros: StateFl
                 }
             }
 
-            // A meta: o diafragma de uma objetiva, a cores como os sóis dos nós. Está fechado, em
-            // estanho, enquanto faltam nós; abre-se, em ouro, quando passa a ser o alvo, e fica aberto
-            // depois de concluída (decisão n.º 63). As cores já vêm na imagem: não leva tinta.
-            peca(
-                imagem = if (metaEOAlvo || percurso.concluido) pecas.metaAberta else pecas.metaFechada,
-                centro = centroDaMeta,
-                meioLado = raioDaMeta / ANEL_DA_META,
-                tinta = null,
-            )
+            // A meta: o diafragma de uma objetiva, a cores como os sóis dos nós. Fica fechado, em
+            // estanho, até o circuito estar concluído (mesmo quando já é o alvo: o visor e o anel
+            // graduado mostram-no); só então se abre, em ouro, com a mesma festa dos sóis, um pouco
+            // maior (decisão n.º 63). As cores já vêm na imagem: não leva tinta.
+            val metaAcesaHa = if (percurso.concluido && !recusado) acendimentos.desde(nos.size, agora) else null
+            acender(pecas.metaFechada, pecas.metaAberta, centroDaMeta, raioDaMeta / ANEL_DA_META, raioDaMeta, metaAcesaHa, ACENDER_DA_META, pecas.anel, tintaDoAlvo)
             if (metaEOAlvo) alvo(centroDaMeta, meta.raio, lado, fracao, pecas, tintaDoAlvo, tintaAtiva, recorte)
 
             // A esfera, por cima de tudo: um pequeno planeta, sobre um disco da cor do fundo que o
@@ -430,38 +460,78 @@ private class Acendimentos(quantos: Int, private val semAnimacao: Boolean) {
         return if (desde[indice] == 0L) Long.MAX_VALUE else agora - desde[indice]
     }
 
+    /**
+     * Se a peça `indice` ainda está a meio do acender (ou concluída mas ainda por desenhar): serve
+     * para manter a arena a redesenhar-se quando já não chegam quadros. Falso para uma peça que
+     * apareceu já acesa ou sem animações.
+     */
+    fun aAcender(indice: Int, agora: Long, duracaoMs: Long): Boolean {
+        if (indice !in desde.indices) return false
+        val inicio = desde[indice]
+        return inicio < 0 || (inicio > 0 && agora - inicio < duracaoMs)
+    }
+
+    /** Dá o acender da peça `indice` por terminado: daqui em diante desenha-se acesa, sem animação. */
+    fun acabar(indice: Int) {
+        if (indice in desde.indices) desde[indice] = 0L
+    }
+
     /** Chama-se no fim de cada desenho. */
     fun desenhou() {
         primeiroDesenho = false
     }
 }
 
+/** Como se acende uma peça: quanto dura, quanto roda (uma simetria da imagem, para acabar igual) e quanto incha. */
+private class ComoAcende(val duracaoMs: Long, val volta: Float, val inchaco: Float, val aneis: Int)
+
+/** Os sóis têm raios que se repetem de oito em oito: um oitavo de volta. */
+private val ACENDER_DO_SOL = ComoAcende(duracaoMs = DURACAO_DO_ACENDER_MS, volta = 45f, inchaco = 0.3f, aneis = 1)
+
+/** O diafragma tem seis lâminas: um sexto de volta, mais devagar e com dois anéis, porque é o fim do circuito. */
+private val ACENDER_DA_META = ComoAcende(duracaoMs = 950L, volta = 60f, inchaco = 0.35f, aneis = 2)
+
 /**
- * Um nó: o sol apagado ou aceso, centrado em `centro`, com `meioLado` de metade do lado. `acesoHa`
- * é há quanto tempo se acendeu (`null` enquanto está apagado). Nos primeiros instantes, o sol
- * aceso aparece por cima do apagado, cresce e volta ao tamanho, roda um oitavo de volta (os raios
- * repetem-se de oito em oito, por isso acaba igual) e solta o anel graduado do alvo, na cor do
- * destaque, que se alarga e desaparece.
+ * Uma peça que se acende (um nó ou a meta): `apagada` ou `acesa`, centrada em `centro`, com
+ * `meioLado` de metade do lado. `acesaHa` é há quanto tempo se acendeu (`null` enquanto está
+ * apagada). Nos primeiros instantes, a imagem acesa aparece por cima da apagada, cresce e volta ao
+ * tamanho, roda uma simetria da imagem (acaba igual) e solta o anel graduado do alvo, na cor do
+ * destaque, que se alarga e desaparece; a meta solta dois, um atrás do outro.
  */
-private fun DrawScope.solDoNo(pecas: PecasDoCircuito, centro: Offset, meioLado: Float, raio: Float, acesoHa: Long?, tintaDoAnel: ColorFilter) {
-    if (acesoHa == null) {
-        peca(pecas.solApagado, centro, meioLado, tinta = null)
+private fun DrawScope.acender(
+    apagada: ImageBitmap,
+    acesa: ImageBitmap,
+    centro: Offset,
+    meioLado: Float,
+    raio: Float,
+    acesaHa: Long?,
+    como: ComoAcende,
+    anel: ImageBitmap,
+    tintaDoAnel: ColorFilter,
+) {
+    if (acesaHa == null) {
+        peca(apagada, centro, meioLado, tinta = null)
         return
     }
-    val p = (acesoHa.toFloat() / DURACAO_DO_ACENDER_MS).coerceIn(0f, 1f)
+    val p = (acesaHa.toFloat() / como.duracaoMs).coerceIn(0f, 1f)
     if (p >= 1f) {
-        peca(pecas.solAceso, centro, meioLado, tinta = null)
+        peca(acesa, centro, meioLado, tinta = null)
         return
     }
     val suave = 1f - (1f - p) * (1f - p)
-    peca(pecas.solApagado, centro, meioLado, tinta = null, alfa = 1f - suave)
-    rotate(degrees = 45f * suave, pivot = centro) {
-        scale(scale = 1f + 0.3f * sin(p * PI.toFloat()), pivot = centro) {
-            peca(pecas.solAceso, centro, meioLado, tinta = null, alfa = suave)
+    peca(apagada, centro, meioLado, tinta = null, alfa = 1f - suave)
+    rotate(degrees = como.volta * suave, pivot = centro) {
+        scale(scale = 1f + como.inchaco * sin(p * PI.toFloat()), pivot = centro) {
+            peca(acesa, centro, meioLado, tinta = null, alfa = suave)
         }
     }
-    // O anel solto: a mesma imagem do anel graduado que marca o alvo, já aberta ao arrancar.
-    peca(pecas.anel, centro, raio * (1f + 1.4f * suave) / CIRCULO_DO_ANEL, tintaDoAnel, alfa = 0.7f * (1f - p))
+    // Os anéis soltos: a mesma imagem do anel graduado que marca o alvo. O segundo parte a meio.
+    for (n in 0 until como.aneis) {
+        val q = ((p - n * 0.3f) / (1f - n * 0.3f)).coerceIn(0f, 1f)
+        if (q <= 0f || q >= 1f) continue
+        val solto = 1f - (1f - q) * (1f - q)
+        peca(anel, centro, raio * (1f + 1.4f * solto) / CIRCULO_DO_ANEL, tintaDoAnel, alfa = 0.7f * (1f - q))
+    }
 }
 
 /**

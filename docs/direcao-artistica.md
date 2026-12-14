@@ -108,7 +108,7 @@ Todas estão em `app/src/main/res/drawable-nodpi/`. O pedido exato e a resposta 
 | Ficheiro | O que é | Onde aparece | Gerada por | Registo |
 |---|---|---|---|---|
 | `visor.png`, `anel.png`, `meta_fechada.png` | Cantos de visor, anel graduado da permanência, diafragma fechado (este, substituído a 14 de dezembro pela versão a cores) | Arena do circuito | Antigravity (os nós desta geração, `no_apagado.png` e `no_aceso.png`, foram substituídos pelos sóis a 14 de dezembro) | `antigravity/20261209-171020_escrever_e6-circuito` |
-| `meta_aberta.png` | Diafragma aberto (a meta quando passa a ser o alvo e depois de concluída; substituído a 14 de dezembro pela versão a cores) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
+| `meta_aberta.png` | Diafragma aberto (a meta depois de concluída; substituído a 14 de dezembro pela versão a cores) | Arena do circuito | Codex, com a meta fechada em anexo como referência | `codex/20261209-172800_escrever_e6-meta-aberta` |
 | `esfera.png` | Pequeno planeta com anel: a peça que o jogador move | Arena do circuito | Antigravity | `antigravity/20261209-171649_escrever_e6-icones` |
 | `icone_certo.png`, `icone_errado.png`, `icone_jogador.png`, `icone_criador.png`, `icone_sair.png` | Ícones | Resultado da ronda, lista de jogadores, aviso de quem criou a sala, botões de sair | Antigravity (reduzidos de 512 para 192 píxeis) | o mesmo |
 | `ilustracao_entrada.png`, `ilustracao_espera.png`, `ilustracao_podio.png`, `icone_app.png` | Observatório, esfera armilar, pódio de astros, ícone da aplicação | Ecrã inicial, ecrãs de espera e lobby, pódio (substituída a 14 de dezembro pelas peças do pódio animado), ícone | Antigravity | `antigravity/20261209-172822_escrever_e6-ilustracoes` |
@@ -208,7 +208,7 @@ Pedido do Carlos: os sóis estavam «planos, sem pormenor» ao lado do resto; os
 
 As peças passaram de tinta sobre branco a traço com transparência com `scripts/traco_para_alfa.py`.
 
-**Meta a cores e estrelas cadentes.** A meta acompanha os sóis: o diafragma fechado em estanho e aberto em ouro, com o mesmo contorno a tinta. As estrelas cadentes só aparecem no segredo do ecrã inicial (decisão n.º 63).
+**Meta a cores e estrelas cadentes.** A meta acompanha os sóis: o diafragma fechado em estanho e aberto em ouro, com o mesmo contorno a tinta. Só se abre ao concluir o circuito, com a mesma animação dos sóis. As estrelas cadentes só aparecem no segredo do ecrã inicial (decisão n.º 63).
 
 | Ficheiro | O que é | Gerada por | Registo |
 |---|---|---|---|

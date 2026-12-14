@@ -1,0 +1,11 @@
+A meta fica fechada enquanto é apenas o alvo. No percurso normal, a animação continua depois do último quadro do simulador. Encontrei dois casos em que o resultado visual pode falhar.
+
+| Gravidade | Ponto | Ficheiro e linha | Correção proposta |
+|---|---|---|---|
+| Médio | Se o servidor recusar `CircuitoConcluido`, o texto indica a recusa, mas a arena continua a usar `percurso.concluido` do último quadro local. A meta pode continuar a animar e ficar dourada após a recusa. | [EcraCircuito.kt:104](app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt#L104), [EcraCircuito.kt:384](app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt#L384) | Passar `recusado` à arena. Quando for verdadeiro, cancelar o efeito e desenhar a meta fechada, incluindo no desenho provisório sem imagens. |
+| Médio | O efeito conta 1050 ms desde o arranque da corrotina, mas os 950 ms da animação contam desde o primeiro desenho da conclusão. Se esse desenho se atrasar mais de 100 ms, o relógio pode parar com a meta ainda em transição. | [EcraCircuito.kt:237](app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt#L237), [EcraCircuito.kt:447](app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt#L447) | Usar o mesmo instante inicial para o efeito e para o desenho, garantindo uma última invalidação com o progresso a 100%. |
+| Baixo | Ao entrar com o circuito já concluído, a meta aparece logo aberta, como pedido, mas o efeito redesenha a arena durante 1050 ms sem alteração visual. | [EcraCircuito.kt:235](app/src/main/java/pt/ipt/aperturequiz/ui/ecras/EcraCircuito.kt#L235) | Iniciar o relógio apenas quando a arena tiver observado a passagem de um quadro válido incompleto para um concluído. |
+
+Na revisão estática, confirmei que o `derivedStateOf` acompanha o fluxo, a ronda e o desafio. O relógio é lido dentro do `Canvas`, pelo que cada imagem invalida apenas o desenho. Com «Remover animações», o efeito termina de imediato e a meta passa diretamente a aberta. O diff preserva as regras de permanência e o envio de `progress` e `circuit_result`. Não executei a aplicação no telemóvel.
+
+**Resumo por gravidade** — Crítico 0 · Alto 0 · Médio 2 · Baixo 1.
