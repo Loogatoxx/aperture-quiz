@@ -94,3 +94,19 @@ Os prompts do Afonso nesta sessão são o 11.º e o 12.º da transcrição (`his
 **Modificações:** Só este registo.
 
 **Objetivo:** Perceber de onde vem o código de criação e como se usa na aplicação.
+
+### Prompt 17 — 14 de dezembro de 2026
+
+**Prompt:**
+
+> je crois maintenant il y a le code comment je fais maintenant sur mon app
+
+**Tradução (PT):**
+
+> Acho que agora já há o código. Como é que faço agora na minha aplicação?
+
+**Resposta (resumo):** O Claude confirmou que o anexo do enunciado tem o código de criação, sem o mostrar, e que a release v0.1.0 no GitHub já tem a última versão da aplicação. O telemóvel não estava ligado por USB, por isso não deu para ver que versão está instalada. Explicou os passos: abrir o anexo do enunciado, escrever o nome, escolher «Criar sala» e o nível, escrever o código no campo «Código de criação», criar a sala, passar o código da sala (5 caracteres) aos outros jogadores e carregar em «Começar Jogo» quando todos estiverem no lobby. Explicou também o que fazer se aparecer «Código de criação inválido».
+
+**Modificações:** Só este registo.
+
+**Objetivo:** Criar uma sala no servidor real a partir da aplicação.

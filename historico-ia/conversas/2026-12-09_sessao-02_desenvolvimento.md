@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-10 14:58
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 11:34
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 15, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 16, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -3443,3 +3443,50 @@ Os dois pedidos (tirar a barra e a prancha dos ecrãs) ficam em nome do Afonso, 
 > *Ação (Bash): Registar o pedido no histórico e na ficha da sessão*
 
 > *Ação (Bash): Exportar a transcrição da sessão*
+
+> *Ação (Bash): Ler a parte nova da transcrição*
+
+Estou a confirmar que o registo não tem o código secreto e a publicá-lo; respondo já a seguir.
+
+> *Ação (Bash): Corrigir o prompt literal, fazer commit e push*
+
+> *Caixa de seguimento — resumo: Expliquei de onde vem o código de criação e como se usa na aplicação; o código em si não aparece em lado nenhum. A pergunta ficou registada no histórico do Afonso e foi publicada no commit f2a05b2.*
+
+O código de criação **não se faz**: é o docente que o dá. Está no anexo do enunciado, na secção «10. Anexos» de `docs/enunciado/enunciado_v1.1.txt`. Esse ficheiro só existe nos vossos computadores e não está no Git. Não o escrevo aqui de propósito: é um segredo, por isso nunca entra no código, na documentação, nos commits nem nos registos de IA.
+
+**Como se usa na aplicação**
+
+1. No ecrã inicial, escolhem «Criar sala» e um nível.
+2. Escrevem o código no campo **«Código de criação»**. Fica escondido com pontos por omissão; a caixa «mostrar» deixa vê-lo. Assim não aparece se o ecrã estiver a ser projetado numa aula.
+3. A aplicação envia-o ao servidor no pedido que cria a sala, `POST /api/sessions`, junto com o nível: `{"level_id": "…", "code": "…"}`. Um *pedido POST* é uma mensagem HTTP que pede ao servidor para criar alguma coisa.
+4. Se o código estiver errado, o servidor responde **403** (o código HTTP de «proibido») e a aplicação mostra «Código de criação inválido».
+5. Assim que a sala é criada, o campo esvazia-se sozinho. O código também nunca é gravado no telemóvel, só fica na memória enquanto a aplicação está aberta. Assim não fica esquecido no aparelho.
+
+**Não confundir com o código da sala.** O código da sala tem 5 caracteres, por exemplo `KB7R7`, e é o servidor que o gera e devolve quando a sala é criada. É esse que se passa aos outros jogadores para entrarem com «Entrar com código». Esses jogadores não precisam do código de criação.
+
+🎯 Próxima etapa: jogar a partida completa contra o servidor real com esta versão (nível «Sensores») e vê-la no Pocophone do Afonso.
+⚡ Potência recomendada para a próxima etapa: Élevé - é acompanhar a partida no telemóvel e afinar pormenores; só passa a Extra se o servidor real se portar de maneira diferente do servidor de ensaio.
+
+---
+
+## Prompt 17 — Afonso — 11:34
+
+> je crois maintenant il y a le code comment je fais maintenant sur mon app
+
+**Tradução (PT):**
+
+> Acho que agora já há o código. Como é que faço agora na minha aplicação?
+
+### Resposta do Claude — 11:34
+
+> *Plano apresentado — Passos: Ver se o código está no enunciado e a app no telemóvel; Explicar os passos na aplicação; Registar o pedido, exportar e publicar.*
+
+> *Ação (Bash): Verificar enunciado, repositório e telemóvel ligado*
+
+> *Ação (Bash): Ver as releases publicadas e a última alteração da app*
+
+> *Ação (Bash): Confirmar que a release tem a última versão da app*
+
+Agora registo o pedido no histórico do Afonso.
+
+> *Ação (Bash): Registar o pedido e exportar a transcrição*
