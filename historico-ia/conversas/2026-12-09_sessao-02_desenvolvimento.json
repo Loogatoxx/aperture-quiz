@@ -21,7 +21,8 @@
     "24": "Carlos",
     "25": "Carlos",
     "26": "Carlos",
-    "27": "Carlos"
+    "27": "Carlos",
+    "28": "Carlos"
   },
   "traducoes": {
     "2": "Acabei de ver que não estavas em «ultracode» desde o início desta sessão. Não faz mal, o «max» já serve, mas garante que estás mesmo em «ultracode» durante a realização da E1 à E9.",
@@ -35,7 +36,8 @@
     "22": "Uns pequenos problemas, olha para o meu ecrã. De resto, podes acrescentar outras animações, por exemplo no som, em que vais recortar o planeta, porque se vê um pouco o fundo branco, e a animação é o planeta a rolar sobre si próprio; o mesmo para o cronómetro. Seria bom acrescentar uma animação para o pódio com as imagens, por exemplo os planetas a flutuar e muitos pormenores animados.",
     "25": "O «Criar sala» continua com um erro, é normal?",
     "26": "Agora os sóis estão mesmo bons. Podes gerar o último círculo a condizer? Põe um easter egg (um segredo escondido) na aplicação, uma coisa original que não se vê, mas em que é preciso carregar um certo número de vezes seguidas num botão, um pouco como as opções de programador no telemóvel.",
-    "27": "Não te esqueças de fazer as releases."
+    "27": "Não te esqueças de fazer as releases.",
+    "28": "Pronto, o telemóvel está ligado."
   },
   "resumos_injetados": {}
 }

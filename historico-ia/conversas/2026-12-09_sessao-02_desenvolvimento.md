@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:29
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:34
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 26, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 27, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -5002,3 +5002,88 @@ O telemóvel não se ligou em 18 minutos. Como pediste a release, publico-a já 
 > *Ação (Bash): Procurar referências à versão anterior*
 
 > *Ação (Bash): Registar a release e fazer commit*
+
+> *Ação (Bash): Ler a menção à v0.1.1 no plano*
+
+> *Ação (Bash): Atualizar o plano com a nova release*
+
+> *Caixa de seguimento — resumo: A meta do circuito está a cores e o segredo do observatório (sete toques seguidos) está pronto; os dois foram revistos pelo Codex e publicados na pré-release 0.2.0 no GitHub. Ainda não os vi no telemóvel, que esteve desligado; o disco do Mac está com 1,3 GB livres.*
+
+Publiquei a pré-release 0.2.0 no GitHub, com o APK: https://github.com/Loogatoxx/aperture-quiz/releases/tag/v0.2.0
+
+**Ainda não vi no telemóvel a meta a cores, o pódio animado nem o segredo.** O Honor esteve desligado do Mac mais de 18 minutos. Escrevi isso nas notas da release. Liga-o e eu instalo a versão e verifico os três.
+
+**A meta a cores.** O «último círculo» é a meta do circuito, o diafragma de uma objetiva. O Codex gerou-a no estilo dos sóis, com eles como modelo:
+- fechada em estanho enquanto faltam nós;
+- aberta em ouro quando passa a ser o alvo e depois de concluída.
+
+Só mudou o desenho: a zona que conta para o jogo é a mesma de antes.
+
+**O segredo.** Toca 7 vezes seguidas no observatório do ecrã inicial, sem parar mais de 1,2 s entre toques:
+- a partir do 3.º toque, aparece «Faltam 4 toques para abrir a cúpula», como nas opções de programador;
+- ao 7.º, cai uma chuva de estrelas cadentes durante uns 5 s, com um cartão a dizer quem fez a aplicação (tu e o Afonso);
+- com «Remover animações» ligado no Android, só aparece o cartão.
+
+Não mexe no jogo nem fala com o servidor.
+
+**Verificações:**
+- O Codex reviu tudo e encontrou três problemas pequenos. Corrigi dois: o aviso «falta 1 toque» ficava por cima da chuva; a chuva demorava mais quando o Android tinha as animações mais lentas. Deixei o terceiro: um toque noutro sítio a meio da sequência não reinicia a contagem, e as opções de programador do Android também não o fazem.
+- Os testes da aplicação apanharam um texto novo mal formatado (`%d` em vez de `%1$d`), já corrigido.
+- No fim: 296 testes a passar, lint sem erros, só a permissão `INTERNET`. Procurei no APK os termos que não podem sair do Mac e emails pessoais: nada.
+
+**Disco do Mac: só 1,3 GB livres.** Por isso compilei o APK no repositório, que estava igual ao commit `59f472f`, e não num clone limpo à parte como na 0.1.1. Reinicia o Mac quando puderes para recuperar espaço; é sobretudo a memória de troca do macOS.
+
+🎯 Próxima etapa: ligares o Honor por USB para eu instalar a 0.2.0 e ver a meta, o pódio e o segredo; depois, reiniciar o Mac para libertar disco.
+⚡ Potência recomendada para a próxima etapa: Moyen - instalar e conferir três ecrãs, com uma pequena correção se algum falhar.
+
+---
+
+## Prompt 28 — Carlos — 16:31
+
+> c bon le tel est branché
+
+**Tradução (PT):**
+
+> Pronto, o telemóvel está ligado.
+
+### Resposta do Claude — 16:31
+
+> *Plano apresentado — Passos: Instalar a 0.2.0 no Honor; Ver o segredo do observatório; Dizer o que ficou por ver.*
+
+> *Ação (Bash): Instalar a 0.2.0 e abrir a aplicação*
+
+> *Leitura de ficheiro: `e1_peq.png`*
+
+A versão 0.2.0 está instalada. Toco 7 vezes no observatório da nossa aplicação para ver o segredo.
+
+> *Ação (Bash): Tocar 7 vezes no observatório e capturar*
+
+> *Leitura de ficheiro: `egg.png`*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O segredo funciona: a cúpula abre-se e o cartão aparece. No telemóvel, o aviso «Falta 1 toque» do Android fica por cima do cartão, por isso vou trocá-lo por um aviso da própria aplicação e aumentar as estrelas cadentes.
+
+> *Ação (Bash): Reler a parte da contagem*
+
+> *Ação (Bash): Aviso dentro da aplicação e estrelas maiores*
+
+> *Ação (Bash): Instalar e repetir os sete toques*
+
+> *Leitura de ficheiro: `egg.png`*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Agora funciona bem no telemóvel, e as estrelas cadentes já se veem bem. Peço ao Codex que reveja a correção do aviso «Faltam 3 toques», que ainda vem na 0.2.0, e depois publico uma 0.2.1.
+
+> *Ação (Bash): Pedir e ler a revisão do Codex*
+
+> *Ação (Bash): Corrigir os dois achados, subir para 0.2.1 e testar*
+
+> *Ação (Bash): Confirmar que o aviso aparece e desaparece*
+
+> *Leitura de ficheiro: `f.png`*
+
+Confirmado no telemóvel. Agora registo, faço o commit e publico a 0.2.1.
+
+> *Ação (Bash): Registar e fazer commit da 0.2.1*

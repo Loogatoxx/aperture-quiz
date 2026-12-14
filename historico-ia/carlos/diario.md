@@ -1,14 +1,7 @@
 
 
-### Meta a cores e segredo do observatório — 16:05
+### Segredo visto no telemóvel e release 0.2.1 — 16:30
 
-**Feito**
-
-- Meta do circuito a cores, no estilo dos sóis (decisão n.º 63).
-- Segredo: sete toques seguidos no observatório abrem a cúpula e fazem cair uma chuva de estrelas cadentes com os nomes da equipa.
-- Revisão do Codex: três achados baixos, dois corrigidos e um aceite.
-
-**Por fazer**
-
-- Ver a meta nova numa ronda de circuito no telemóvel.
+- No Honor, o `Toast` cancelado continuava por cima do cartão da cúpula: trocado por um aviso desenhado pela aplicação. Estrelas cadentes maiores. Publicada a 0.2.1.
+- Por ver numa partida: a meta a cores e o pódio animado.
 

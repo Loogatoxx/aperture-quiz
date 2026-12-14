@@ -1,16 +1,15 @@
 package pt.ipt.aperturequiz.ui.ecras
 
 import android.os.SystemClock
-import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -26,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -61,17 +60,26 @@ private const val INTERVALO_MAXIMO_ENTRE_TOQUES_MS = 1_200L
 /** Quanto tempo dura a chuva de estrelas, com o cartão de quem fez a aplicação. */
 private const val DURACAO_DA_CHUVA_MS = 5_200
 
+/** Quanto tempo fica à vista o aviso «faltam N toques» depois do último toque. */
+private const val DURACAO_DO_AVISO_MS = 1_500L
+
 /**
- * O estado do segredo: a contagem dos toques e quantas vezes a cúpula já se abriu (cada abertura
- * é uma chuva nova, com outras estrelas). `aberta` diz se a chuva está a decorrer.
+ * O estado do segredo: a contagem dos toques, o aviso de quantos faltam e quantas vezes a cúpula
+ * já se abriu (cada abertura é uma chuva nova, com outras estrelas). `aberta` diz se a chuva está
+ * a decorrer.
  */
 @Stable
-class CupulaDoObservatorio internal constructor(
-    private val avisar: (faltam: Int) -> Unit,
-    private val calarAviso: () -> Unit,
-) {
+class CupulaDoObservatorio internal constructor() {
     private var toques = 0
     private var ultimoToqueMs = 0L
+
+    /** Quantos toques faltam, para o aviso; 0 quando não há aviso à vista. */
+    var faltam by mutableIntStateOf(0)
+        private set
+
+    /** Muda a cada toque com aviso, para o aviso ficar à vista um pouco mais a partir desse toque. */
+    var toqueDoAviso by mutableIntStateOf(0)
+        private set
 
     /** Quantas vezes a cúpula se abriu; 0 enquanto o segredo não foi descoberto. */
     var aberturas by mutableIntStateOf(0)
@@ -87,21 +95,28 @@ class CupulaDoObservatorio internal constructor(
         if (aberta) return
         toques = if (agoraMs - ultimoToqueMs <= INTERVALO_MAXIMO_ENTRE_TOQUES_MS) toques + 1 else 1
         ultimoToqueMs = agoraMs
-        val faltam = TOQUES_PARA_ABRIR_A_CUPULA - toques
+        val restam = TOQUES_PARA_ABRIR_A_CUPULA - toques
         when {
-            faltam <= 0 -> {
-                // O «falta 1 toque» do sexto toque não fica por cima da chuva.
-                calarAviso()
+            restam <= 0 -> {
+                // O aviso sai no mesmo instante em que a chuva começa.
+                faltam = 0
                 toques = 0
                 aberturas++
                 aberta = true
             }
-            toques >= TOQUES_ATE_AVISAR -> avisar(faltam)
+            toques >= TOQUES_ATE_AVISAR -> {
+                faltam = restam
+                toqueDoAviso++
+            }
+            // Uma sequência nova (ou ainda curta) não deixa à vista o aviso da anterior.
+            else -> faltam = 0
         }
     }
 
-    /** Tira o aviso «faltam N toques» que estiver à vista. */
-    fun calar() = calarAviso()
+    /** O aviso já esteve à vista o tempo suficiente. */
+    internal fun calar() {
+        faltam = 0
+    }
 
     /** A chuva acabou: a cúpula fecha-se e o segredo pode repetir-se. */
     fun fechar() {
@@ -110,34 +125,13 @@ class CupulaDoObservatorio internal constructor(
 }
 
 /**
- * O segredo do observatório, com os avisos «faltam N toques» num `Toast` do Android. O aviso
- * desaparece ao sair do ecrã inicial: não acompanha o jogador para dentro da sala.
+ * O segredo do observatório. O aviso «faltam N toques» é desenhado pela própria aplicação (ver
+ * `ChuvaDeEstrelas`) e não num `Toast` do Android: alguns telemóveis deixam um `Toast` à vista mesmo
+ * depois de a aplicação o cancelar, e ele ficava por cima do cartão. Ao sair do ecrã inicial, o
+ * aviso vai com ele.
  */
 @Composable
-fun rememberCupulaDoObservatorio(): CupulaDoObservatorio {
-    val contexto = LocalContext.current
-    val recursos = contexto.resources
-    val cupula = remember(contexto) {
-        var avisoAnterior: Toast? = null
-        CupulaDoObservatorio(
-            avisar = { faltam ->
-                // Um aviso substitui o anterior, para não ficarem em fila depois de o jogador parar.
-                avisoAnterior?.cancel()
-                avisoAnterior = Toast.makeText(
-                    contexto,
-                    if (faltam == 1) recursos.getString(R.string.cupula_faltam_toques_um) else recursos.getString(R.string.cupula_faltam_toques, faltam),
-                    Toast.LENGTH_SHORT,
-                ).also { it.show() }
-            },
-            calarAviso = {
-                avisoAnterior?.cancel()
-                avisoAnterior = null
-            },
-        )
-    }
-    DisposableEffect(cupula) { onDispose { cupula.calar() } }
-    return cupula
-}
+fun rememberCupulaDoObservatorio(): CupulaDoObservatorio = remember { CupulaDoObservatorio() }
 
 /**
  * A chuva de estrelas cadentes por cima do ecrã inicial, com o cartão de quem fez a aplicação em
@@ -146,6 +140,7 @@ fun rememberCupulaDoObservatorio(): CupulaDoObservatorio {
  */
 @Composable
 fun ChuvaDeEstrelas(cupula: CupulaDoObservatorio, modifier: Modifier = Modifier) {
+    AvisoDosToques(cupula, modifier)
     if (!cupula.aberta) return
     val reduzidas = LocalAnimacoesReduzidas.current
     val vez = cupula.aberturas
@@ -219,16 +214,40 @@ fun ChuvaDeEstrelas(cupula: CupulaDoObservatorio, modifier: Modifier = Modifier)
     }
 }
 
+/** O aviso «faltam N toques», em baixo, como o do Android, mas com o aspeto da aplicação. */
+@Composable
+private fun AvisoDosToques(cupula: CupulaDoObservatorio, modifier: Modifier = Modifier) {
+    val faltam = cupula.faltam
+    // O prazo respeita o tempo de leitura escolhido nas definições de acessibilidade do Android.
+    val acessibilidade = LocalAccessibilityManager.current
+    LaunchedEffect(cupula.toqueDoAviso) {
+        delay(acessibilidade?.calculateRecommendedTimeoutMillis(DURACAO_DO_AVISO_MS, containsText = true) ?: DURACAO_DO_AVISO_MS)
+        cupula.calar()
+    }
+    if (faltam <= 0) return
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Moldura(
+            margens = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.padding(bottom = 32.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            Text(
+                if (faltam == 1) stringResource(R.string.cupula_faltam_toques_um) else stringResource(R.string.cupula_faltam_toques, faltam),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
 /** Uma estrela cadente: onde começa (em fração do ecrã), quando, quanto tempo cai e o tamanho. */
 private class EstrelaCadente(val x: Float, val y: Float, val inicioMs: Float, val duracaoMs: Float, val tamanho: Float)
 
-/** Catorze estrelas, espalhadas no tempo e pela metade de cima do ecrã. */
-private fun estrelasCadentes(sorte: Random): List<EstrelaCadente> = List(14) { indice ->
+/** Dezoito estrelas, espalhadas no tempo e pela metade de cima do ecrã. */
+private fun estrelasCadentes(sorte: Random): List<EstrelaCadente> = List(18) { indice ->
     EstrelaCadente(
         x = 0.35f + sorte.nextFloat() * 0.75f,
         y = -0.05f + sorte.nextFloat() * 0.45f,
-        inicioMs = indice * 260f + sorte.nextFloat() * 200f,
+        inicioMs = indice * 210f + sorte.nextFloat() * 180f,
         duracaoMs = 800f + sorte.nextFloat() * 500f,
-        tamanho = 0.16f + sorte.nextFloat() * 0.14f,
+        tamanho = 0.34f + sorte.nextFloat() * 0.22f,
     )
 }
