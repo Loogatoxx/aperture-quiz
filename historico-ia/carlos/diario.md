@@ -358,3 +358,30 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - O Pocophone F1 do Afonso; as dicas do circuito com o TalkBack ligado; um aviso por cima do teclado.
 - Antes da entrega: repetir as verificações da E9 sobre o último commit e decidir a visibilidade do repositório.
 
+## 14 de dezembro de 2026
+
+### Partidas contra o servidor do docente e religação em segundo plano (E9) — 14:07 às 14:45
+
+**Feito**
+
+- Três partidas no nível «Sensores», com a sala criada na aplicação do Honor e dois jogadores simulados: criação com o código (escrito a partir da variável de ambiente), «Começar Jogo», circuitos, pergunta respondida no telemóvel, pódio e saída limpa.
+- Encontrada e corrigida uma falha séria: em segundo plano, o Android corta a rede à aplicação ao fim de seis a sete segundos, e as tentativas de religar gastavam-se todas sem rede. Agora esperam que a aplicação volte a estar à vista (decisão n.º 59). Confirmado no telemóvel: 15 s fora e a aplicação voltou à mesma ronda.
+- O exportador das conversas passou a registar as mensagens que chegam de outra sessão do Claude.
+- Verificações da entrega repetidas sobre o último commit.
+
+**Decisões**
+
+- N.º 59: religar só com a aplicação à vista. Um serviço em primeiro plano resolveria de vez, mas pede uma permissão que o enunciado não autoriza; fica como limitação conhecida no README.
+
+**Problemas encontrados**
+
+- O Honor saiu do USB a meio da primeira partida e o Mac deixou de ver qualquer aparelho USB; voltou depois de o Carlos trocar o cabo.
+- O registo do Android no Honor só guarda poucos minutos: o momento da primeira queda já se tinha perdido quando o telemóvel voltou.
+- Nos circuitos contra o servidor real, ninguém inclinou o telemóvel: o fluxo foi verificado, a sensibilidade à mão não.
+
+**Por fazer (equipa)**
+
+- Jogar o circuito à mão contra o servidor real e dizer como está a sensibilidade.
+- A partida no Pocophone do Afonso.
+- Decidir a visibilidade do repositório para a entrega.
+

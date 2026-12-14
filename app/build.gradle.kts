@@ -15,8 +15,8 @@ android {
         // Android 8.0. O telemóvel mais antigo da equipa (Pocophone F1) saiu com o 8.1.
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     buildTypes {

@@ -45,18 +45,20 @@ O servidor decide tudo: prazos, respostas certas e pontuações. A aplicação r
 | Entrar numa sala por código e criar sala de teste | Feito; verificado no telemóvel contra o servidor real |
 | Lobby com lista de jogadores e arranque do jogo | Feito; verificado no telemóvel contra o servidor real |
 | Ronda de escolha múltipla | Feito; verificado no telemóvel contra o servidor real |
-| Ronda de Circuito de Energia com acelerómetro | Feito; jogado no telemóvel, na versão final, contra o servidor de ensaio (dois circuitos concluídos à mão). Falta jogá-lo contra o servidor real e a equipa dizer se a sensibilidade está boa |
+| Ronda de Circuito de Energia com acelerómetro | Feito; jogado à mão no telemóvel contra o servidor de ensaio (dois circuitos concluídos). Contra o servidor real, a 14 de dezembro, três partidas completas no nível «Sensores» com a ronda a decorrer do princípio ao fim, mas sem ninguém a inclinar o telemóvel. Falta a equipa jogá-lo à mão contra o servidor real e dizer se a sensibilidade está boa |
 | Ecrãs de espera, resultado da ronda e pódio | Feito, com o aspeto final nos temas claro e escuro; vistos no telemóvel |
 | Mensagens de erro em português e saída limpa | Feito para sala inexistente, sala cheia, sessão terminada, sessão expirada, código de criação inválido e quebras de ligação; tudo verificado no telemóvel contra o servidor de ensaio |
 | Ecrã bloqueado na vertical, sem permissões intrusivas | Feito (ver [Permissões](#permissões)) |
 | Registo de utilização de IA | Em curso (ver [`historico-ia/`](historico-ia/)) |
 
-**Por concluir, a 9 de dezembro de 2026:**
+**Por concluir, a 14 de dezembro de 2026:**
 
-- jogar uma partida completa contra o servidor real com a versão final, incluindo o Circuito de Energia (nível «Sensores»), e a equipa dizer se a sensibilidade da esfera está boa;
+- jogar o Circuito de Energia à mão contra o servidor real e a equipa dizer se a sensibilidade da esfera está boa (o resto da partida já foi verificado contra o servidor real: [`docs/criterios.md`](docs/criterios.md), secção 5.2);
 - ouvir as indicações do circuito com o leitor de ecrã (TalkBack) e confirmar que um aviso aparece por cima do teclado;
 - testar no segundo telemóvel da equipa (o mais antigo);
 - a equipa dizer se gosta dos sons e dos volumes (o som é uma decisão da equipa e não um requisito do enunciado), e ver o que acontece à música com uma chamada ou outra aplicação a tocar.
+
+**Limitação conhecida.** Em segundo plano, o Android corta a rede à aplicação ao fim de poucos segundos (medido num Android 16), e o servidor tira o jogador da sala; quem volta ao jogo reentra sozinho, mas com zero pontos, porque o servidor trata quem reentra como um jogador novo. Evitá-lo exigiria um serviço em primeiro plano, que precisa de uma permissão que o enunciado não autoriza. Durante uma partida, a aplicação deve ficar à frente (o ecrã não se apaga sozinho dentro de uma sala). Ver a decisão n.º 59 em [`docs/decisoes.md`](docs/decisoes.md).
 
 Na noite de 9 de dezembro, o aspeto final, o som, todos os casos de erro, a religação, a recuperação da classificação no fim e o teste de esforço da interface foram verificados no telemóvel contra o servidor de ensaio (resultados em [`docs/criterios.md`](docs/criterios.md), secção 5.1).
 

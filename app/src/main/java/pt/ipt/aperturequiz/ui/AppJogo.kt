@@ -125,7 +125,9 @@ fun AppJogo(modelo: JogoViewModel) {
     }
 
     // Com a aplicação fora de vista o circuito não lê o acelerómetro (um telemóvel no bolso não
-    // joga sozinho) e o som cala-se. A ligação ao servidor mantém-se. Não conta como «fora de vista»
+    // joga sozinho) e o som cala-se. O Android corta a rede às aplicações em segundo plano ao fim de
+    // poucos segundos; se a ligação cair, a aplicação só tenta religar quando voltar a estar à vista
+    // (ver `MotorJogo.definirAVista`). Não conta como «fora de vista»
     // quando o Android só está a refazer o ecrã (ao mudar de tema, por exemplo): a música não tem
     // de parar e recomeçar por causa disso.
     val atividade = LocalActivity.current

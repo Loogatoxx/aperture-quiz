@@ -1,10 +1,10 @@
 # Sessão 01 — Preparação (perguntas, decisões, bridges e repositório)
 
-- **Período (hora de Lisboa):** 2026-12-09 11:34 a 13:42
+- **Período (hora de Lisboa):** 2026-12-09 11:34 a 2026-12-14 14:14
 - **Ferramenta:** Claude Code (aplicação de secretária)
-- **Modelo:** claude-fable-5-2
+- **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 14
+- **Prompts da equipa:** 16
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -1090,3 +1090,170 @@ A aplicação Claude guarda algumas das minhas mensagens curtas de progresso com
 
 🎯 Próxima etapa: a sessão nova começa pela captura do protocolo real; quando chegar ao primeiro ecrã, ligas o Honor por USB ou preferes que avance antes com a geração dos assets?
 ⚡ Potência recomendada para a próxima etapa: Max - a captura do protocolo e o esqueleto Android fixam a base de que todas as etapas seguintes dependem.
+
+*Neste ponto a aplicação resumiu automaticamente a conversa anterior, por ter atingido o limite de memória de trabalho do modelo. Esse resumo é escrito pela aplicação para uso do próprio modelo, não pela equipa, por isso não é reproduzido aqui; o que foi dito antes e depois está nesta transcrição.*
+
+### Resposta do Claude — 18:23
+
+You've hit your 5-hour limit · resets 8:10pm (Europe/Lisbon)
+
+*O utilizador executou um comando local da aplicação: `/model claude-opus-5-5`. Não é um pedido ao modelo.*
+
+---
+
+## Prompt 15 — Carlos — 14:44
+
+> fais une release sur github
+
+**Tradução (PT):**
+
+> Faz uma release no GitHub.
+
+### Resposta do Claude — 14:44
+
+> *Plano apresentado — Vou ver o estado do repositório antes de preparar a release. Passos: Ver estado do repositório e versão; Preparar e publicar a release; Verificar a release no GitHub.*
+
+> *Ação (Bash): Show repo status, recent commits, tags, version and releases*
+
+> *Ação (Bash): Look for release guidance in docs and build config*
+
+> *Ação (Bash): Check whether the creation code is baked into the build*
+
+> *Ação (Bash): Run unit tests and build the debug APK from the latest commit*
+
+> *Ação (Bash): Count tests, scan APK for reserved terms, check signature and version*
+
+Testes passam (291) e o APK não contém o código de criação; falta confirmar assinatura e versão.
+
+> *Ação (Bash): Recheck term scan exit code, signature and version*
+
+> *Ação (Bash): Read README structure for release notes*
+
+> *Escrita de ficheiro: `notas.md`*
+
+> *Ação (Bash): Check notes for reserved terms, then publish the GitHub pre-release*
+
+GitHub recusa o `--target` com hash curto; vou passar o hash completo.
+
+> *Ação (Bash): Publish the pre-release with the full commit hash*
+
+> *Ação (Bash): Verify the release, re-download the APK and compare its checksum, open it on the Mac*
+
+> *Ação (Bash): Read history format around session 01 end*
+
+> *Ação (Bash): Find the timestamp of the release prompt*
+
+> *Edição de ficheiro: `historico-ia/carlos/historico_prompts.md`*
+
+> *Ação (Bash): Commit the history entry with team authorship and push*
+
+> *Caixa de seguimento — resumo: A pré-release v0.1.0 está publicada no GitHub, com o APK de depuração anexado. O APK descarregado do GitHub tem a mesma soma SHA-256 que o ficheiro enviado, e os 291 testes passam. O pedido ficou registado no histórico (commit d220931). Ainda não foi instalado em nenhum telemóvel.*
+
+A release está publicada: [Aperture Quiz 0.1.0 (pré-lançamento)](https://github.com/Loogatoxx/aperture-quiz/releases/tag/v0.1.0). Abri-a no teu Mac.
+
+**Porquê «pré-lançamento» e não versão final:** o plano ainda tem um passo por fazer, a partida completa contra o servidor do docente nos dois telemóveis, com esta versão e o Circuito de Energia incluído. A versão de entrega sai depois disso.
+
+**O que tem:**
+- **Etiqueta `v0.1.0`** no último commit (`c8797b0`). Uma etiqueta (*tag*) é um nome fixo que aponta para um commit, para se saber exatamente que código deu esta versão.
+- **O APK em anexo**, `aperture-quiz-0.1.0-debug.apk` (15 MB, Android 8.0 ou mais recente), com notas em português: o que a aplicação faz, como instalar e a soma SHA-256 do ficheiro.
+
+**Verificado antes e depois de publicar:**
+- **Testes:** os 291 testes unitários passam.
+- **APK:** corresponde ao último commit; versão `0.1.0`, pacote `pt.ipt.aperturequiz`.
+- **Segredos:** procurei o código de criação de salas dentro do APK e não aparece.
+- **Ficheiro no GitHub:** voltei a descarregá-lo e a soma SHA-256 é igual à do ficheiro enviado.
+
+**Porquê um APK «de depuração»:** vem assinado com a chave de depuração que o Android Studio cria em cada máquina. Instala-se bem em qualquer telemóvel para testes, mas não serve para a Play Store. Uma versão assinada a sério precisava de uma chave nossa, guardada fora do Git, e para um trabalho escolar não faz falta. O APK fica só anexado à release: não entra no repositório.
+
+O pedido ficou no histórico de prompts (prompt 15 da sessão 01, commit `d220931`, já enviado). Ainda não instalei o APK em nenhum telemóvel.
+
+🎯 Próxima etapa: instalamos esta versão no Honor e no Pocophone do Afonso para a partida completa contra o servidor do docente, ou preferes acabar primeiro o que falta no registo de IA da sessão 02?
+⚡ Potência recomendada para a próxima etapa: Élevé - acompanhar uma partida real em dois aparelhos e corrigir o que aparecer pede atenção, mas não reescreve a arquitetura.
+
+---
+
+## Prompt 16 — Carlos — 14:07
+
+> j ai mis mon tel a disposition fait toute la suite
+
+**Tradução (PT):**
+
+> Pus o meu telemóvel à disposição, faz toda a continuação.
+
+### Resposta do Claude — 14:07
+
+> *Plano apresentado — Vou confirmar que o telemóvel está visível e passar a continuação à sessão de desenvolvimento, que tem o contexto todo. Passos: Confirmar o telemóvel ligado por USB; Passar a continuação à sessão de desenvolvimento.*
+
+> *Ação (Bash): List USB devices, installed app version, and repo state*
+
+> *Carregamento de ferramentas adicionais da aplicação.*
+
+> *Ação: SendMessage*
+
+> *Caixa de seguimento — resumo: A sessão de desenvolvimento recebeu a continuação e já começou: a partida completa no servidor do docente com o Honor, as verificações finais da entrega e o fecho do registo de IA. O Honor aparece ligado e tem a versão da release v0.1.0.*
+
+A sessão [Aperture Quiz — desenvolvimento da aplicação](#local_fb48c0e6-ca15-4163-adba-982463574c61) já está a tratar do resto. Passei-lhe o trabalho a ela porque conhece o código, os scripts de teste e o estado do plano. Se o fizesse eu aqui, as duas sessões iam mexer nos mesmos ficheiros ao mesmo tempo.
+
+**Antes de lhe passar o trabalho, confirmei duas coisas:**
+- **Telemóvel:** o teu Honor aparece ligado por USB.
+- **Versão instalada:** a 0.1.0, a mesma do APK da release `v0.1.0`.
+
+**O que ela vai fazer:**
+1. Jogar uma partida completa contra o servidor do docente, no nível «Sensores», para testar também o Circuito de Energia. Tu jogas no Honor e os scripts dela juntam jogadores simulados.
+2. Corrigir o que aparecer. Se mudar o código, reinstala a aplicação no telemóvel e publica uma nova pré-release.
+3. Repetir as verificações da entrega sobre o último commit: compilar o projeto num clone limpo e procurar segredos nos ficheiros e no histórico do Git.
+4. Fechar o registo de IA: históricos, diários e transcrições das duas sessões. A tua mensagem fica registada como prompt 16.
+
+**Duas coisas ficam para ti e para o Afonso:**
+- **Pocophone:** a partida no telemóvel do Afonso, que não está ligado.
+- **Visibilidade:** se o repositório continua privado na entrega.
+
+Quando ela acabar, a aplicação avisa-me e eu confirmo o resultado antes de to dar como feito.
+
+➡️ Próxima etapa: a sessão de desenvolvimento joga a partida real no Honor e fecha a entrega; da tua parte, só o Pocophone e a visibilidade do repositório.
+⚡ Réglage conseillé pour cette prochaine étape : Opus 5.5 · effort Élevé · Hypercode décoché — é acompanhar uma partida real e corrigir pormenores, sem partes independentes para dividir.
+
+---
+
+## Mensagem de outra sessão do Claude — 14:13
+
+*Mensagem enviada pela sessão do Claude «Aperture Quiz — desenvolvimento da aplicação», ligada a esta. Pode transmitir um pedido da equipa, mas não foi escrita por ela e não conta como prompt desta sessão.*
+
+> Pergunta para o Carlos: o Honor saiu do USB às 14:10, logo a seguir ao «Começar Jogo», e a aplicação perdeu a ligação ao servidor a meio do primeiro circuito (saiu e voltou a entrar três vezes). Desligaste o cabo ou mexeste no telemóvel? Para eu ver a causa, volta a ligá-lo por USB com a aplicação aberta. (PT/FR : « As-tu débranché le câble ou touché au téléphone ? Rebranche-le en USB, l'app ouverte. »)
+
+### Resposta do Claude — 14:13
+
+> *Ação (Bash): Check whether the phone is connected by USB now*
+
+A sessão de desenvolvimento precisa de uma resposta tua. O Honor deixou de aparecer no USB às 14:10, logo depois de «Começar Jogo». A seguir, a meio do primeiro Circuito de Energia, a aplicação perdeu a ligação ao servidor três vezes, saindo da sala e voltando a entrar. Confirmei agora, às 14:13: o telemóvel continua a não aparecer ligado.
+
+O que ela pergunta (PT/FR):
+
+- Desligaste o cabo ou mexeste no telemóvel? *(As-tu débranché le câble ou touché au téléphone ?)*
+- Volta a ligá-lo por USB, com a aplicação aberta, para ela ver a causa. *(Rebranche-le en USB, l'app ouverte.)*
+
+Responde-lhe diretamente, na sessão [Aperture Quiz — desenvolvimento da aplicação](#local_fb48c0e6-ca15-4163-adba-982463574c61), ou aqui, e eu passo-lhe a resposta.
+
+➡️ Próxima etapa: tu voltas a ligar o Honor por USB com a aplicação aberta e dizes se desligaste o cabo; depois a sessão de desenvolvimento procura a causa das quedas de ligação.
+⚡ Réglage conseillé pour cette prochaine étape : Opus 5.5 · effort Élevé · Hypercode décoché — perceber porque caiu a ligação a meio do circuito é depuração, mas numa só parte do código.
+
+> *Ação (Bash): Check phone connection and repo state*
+
+A sessão de desenvolvimento está parada à tua espera. A partida no servidor do docente arrancou bem, mas o Honor desligou-se do USB às 14:10 e perdeu a ligação ao servidor a meio do primeiro Circuito de Energia. Não chegou ao fim da partida. Às 14:14 continuava desligado.
+
+**O que funcionou:**
+- **Sala e arranque:** o Honor criou a sala EMBXG no nível «Sensores», e «Começar Jogo» arrancou o jogo.
+- **Jogadores simulados:** os dois jogaram as três rondas até ao fim (dois circuitos e uma pergunta).
+- **Clone limpo:** uma cópia nova do repositório compila do zero e os 291 testes passam.
+- **Segredos:** não apareceu nenhum nos 46 commits.
+
+**O que ela precisa de saber:**
+- **Pergunta:** desligaste o cabo ou mexeste no telemóvel? *(As-tu débranché le câble ou touché au téléphone ?)*
+- **O que fazer:** volta a ligar o Honor por USB, com a aplicação aberta.
+
+Com o telemóvel ligado, ela consegue ler o registo de falhas do Android, isto é, a lista de erros que o sistema guarda quando uma aplicação fecha à força. Assim fica a saber se a aplicação rebentou, se a rede móvel caiu (o Honor estava em 5G, sem Wi-Fi) ou se alguém mexeu na aplicação.
+
+Ainda não há commit desde `7ff3cc6`: o histórico de prompts está alterado mas não guardado. Responde-lhe diretamente na sessão [Aperture Quiz — desenvolvimento da aplicação](#local_fb48c0e6-ca15-4163-adba-982463574c61), ou aqui, e eu passo-lhe a resposta.
+
+➡️ Próxima etapa: voltas a ligar o Honor por USB com a aplicação aberta e dizes se desligaste o cabo; depois a sessão de desenvolvimento procura a causa e repete a partida.
+⚡ Réglage conseillé pour cette prochaine étape : Opus 5.5 · effort Élevé · Hypercode décoché — diagnosticar a perda de ligação toca numa só parte do código; sobe para Extra se a falha for difícil de reproduzir.

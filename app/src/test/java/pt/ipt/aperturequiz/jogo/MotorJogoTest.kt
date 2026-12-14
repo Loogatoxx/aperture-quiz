@@ -368,6 +368,108 @@ class MotorJogoTest {
     }
 
     @Test
+    fun `com a aplicacao fora de vista nao se gastam tentativas, e ao voltar religa logo`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.chega(pergunta(0, segundos = 120))
+        // O Android corta a rede seis segundos depois de a aplicação sair de vista.
+        cena.motor.definirAVista(false)
+        cena.passam(6_000)
+        val pedidosAntes = cena.pedidos.feitos.size
+        cena.acontece(EventoLigacao.Falhou(null))
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+
+        // Em segundo plano não sai nenhuma tentativa, por muito tempo que passe.
+        cena.passam(60_000)
+        assertEquals(1, cena.ligacoes.size)
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+        // Nem sequer se pergunta ao servidor como está a sala (é o primeiro passo de cada tentativa).
+        assertEquals(pedidosAntes, cena.pedidos.feitos.size)
+
+        // Ao voltar, a espera já passou: a primeira tentativa sai logo.
+        cena.motor.definirAVista(true)
+        cena.passam(0)
+        assertEquals(2, cena.ligacoes.size)
+        cena.acontece(EventoLigacao.Aberta)
+        cena.chega(ESTADO_ATIVO)
+        assertNull(cena.estado.salaAtual!!.religacao)
+        assertTrue(cena.estado is EstadoJogo.EmRonda)
+    }
+
+    @Test
+    fun `uma tentativa que chega a fila com a aplicacao ja fora de vista volta a esperar`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.motor.definirAVista(false)
+        val pedidosAntes = cena.pedidos.feitos.size
+        // O caso em que a espera acabou à vista e a aplicação saiu de vista antes de o evento ser tratado.
+        cena.dar(Evento.HoraDeReligar(1))
+        assertEquals(pedidosAntes, cena.pedidos.feitos.size)
+        assertEquals(Religacao(1), cena.estado.salaAtual!!.religacao)
+        cena.motor.definirAVista(true)
+        cena.passam(0)
+        assertEquals("verificar ABC12", cena.pedidos.feitos.last())
+        assertEquals(2, cena.ligacoes.size)
+    }
+
+    @Test
+    fun `sair da sala com uma tentativa a espera da aplicacao nao deixa nada pendurado`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.motor.definirAVista(false)
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.passam(5_000)
+        val pedidosAntes = cena.pedidos.feitos.size
+        cena.dar(Evento.Sair)
+        assertEquals(EstadoJogo.Inicio(), cena.estado)
+        cena.motor.definirAVista(true)
+        cena.passam(60_000)
+        assertEquals(pedidosAntes, cena.pedidos.feitos.size)
+        assertEquals(1, cena.ligacoes.size)
+    }
+
+    @Test
+    fun `uma hora de religar antiga, de antes de sair, nao mexe na tentativa seguinte`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.motor.definirAVista(false)
+        cena.dar(Evento.Sair)
+        // A hora da tentativa antiga chega depois de sair, com a aplicação fora de vista.
+        cena.dar(Evento.HoraDeReligar(1))
+        assertEquals(EstadoJogo.Inicio(), cena.estado)
+        cena.motor.definirAVista(true)
+
+        // Entra-se outra vez e a ligação cai: a tentativa nova guarda a sua espera de um segundo.
+        cena.entrarNoLobby()
+        cena.acontece(EventoLigacao.Falhou(null))
+        val ligacoesAntes = cena.ligacoes.size
+        val pedidosAntes = cena.pedidos.feitos.size
+        cena.passam(999)
+        assertEquals(ligacoesAntes, cena.ligacoes.size)
+        cena.passam(1)
+        assertEquals(ligacoesAntes + 1, cena.ligacoes.size)
+        assertEquals(pedidosAntes + 1, cena.pedidos.feitos.size)
+    }
+
+    @Test
+    fun `sair de vista por pouco tempo nao atrasa a tentativa que ja estava marcada`() = runTest {
+        val cena = Cena(this)
+        cena.entrarNoLobby()
+        cena.acontece(EventoLigacao.Falhou(null))
+        cena.passam(200)
+        cena.motor.definirAVista(false)
+        cena.passam(300)
+        cena.motor.definirAVista(true)
+        // A espera de um segundo conta desde a quebra, com ou sem a aplicação à vista.
+        cena.passam(499)
+        assertEquals(1, cena.ligacoes.size)
+        cena.passam(1)
+        assertEquals(2, cena.ligacoes.size)
+    }
+
+    @Test
     fun `as tentativas de religar acabam, e a classificacao final vem por HTTP`() = runTest {
         val cena = Cena(this)
         cena.entrarNoLobby()

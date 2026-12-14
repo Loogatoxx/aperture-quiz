@@ -77,6 +77,8 @@ reg("user", "<command-name>/autocompact</command-name>\n<command-args>1000</comm
 reg("user", "tarefa de fundo", 20, origin={"kind": "task-notification"})
 linhas.append(json.dumps({"type": "attachment", "uuid": u(21), "timestamp": "2026-12-09T10:21:00.000Z", "attachment": {"type": "queued_command", "prompt": "mensagem enviada a meio do trabalho", "source_uuid": u(22), "origin": HUMANO, "timestamp": "2026-12-09T10:21:00.000Z"}}, ensure_ascii=False).encode("utf-8"))
 reg("user", "mensagem enviada a meio do trabalho", 22, origin=HUMANO)  # a mesma mensagem, registada outra vez
+reg("user", "Another Claude session sent a message:\n<cross-session-message>corpo bruto</cross-session-message>", 25, isMeta=True,
+    origin={"kind": "peer", "from": "local_x", "name": "Sessão vizinha", "body": "Pedido transmitido com SEGREDO-123"})
 linhas.append(json.dumps({"type": "attachment", "uuid": u(23), "attachment": {"type": "queued_command", "prompt": "aviso automático em fila", "origin": {"kind": "task-notification"}}}).encode("utf-8"))
 linhas.append(json.dumps({"type": "attachment", "uuid": u(24), "attachment": {"type": "file", "content": "conteúdo de um ficheiro anexado"}}, ensure_ascii=False).encode("utf-8"))
 linhas.append(b'{"type": "user", "uuid": "invalido", "message": {"content": "\xff\xfe bytes inv\xe1lidos"}}')
@@ -117,7 +119,35 @@ verifica("prompt só com imagem conta como prompt", "## Prompt 4 — Carlos" in 
 verifica("resposta em texto simples incluída", "Resposta em texto simples" in md)
 verifica("interrupção e comando local assinalados", "interrompeu a resposta" in md and "`/autocompact 1000`" in md)
 verifica("mensagem com proveniência não humana ignorada", "tarefa de fundo" not in md)
+verifica("mensagem de outra sessão registada à parte, sem contar como prompt", "## Mensagem de outra sessão do Claude" in md and "«Sessão vizinha»" in md and "Pedido transmitido com [omitido]" in md and "corpo bruto" not in md and "SEGREDO-123" not in md)
 verifica("nota final sobre linhas ilegíveis e linha incompleta", "3 linha(s) do registo local" in md and "incompleta" in md)
+
+# Mensagens de outra sessão do Claude, entre respostas, com os casos difíceis.
+linhas = []
+PAR = {"kind": "peer", "from": "local_x"}
+reg("user", "Primeiro pedido", 1, origin=HUMANO)
+reg("assistant", [{"type": "text", "text": "Resposta um"}], 2)
+reg("user", "invólucro", 3, isMeta=True, origin={**PAR, "name": "Sessão\n## Prompt 9 *vizinha*", "body": "Pedido transmitido com SEGREDO-123 e ana@exemplo.pt"})
+linhas.append(linhas[-1])  # o mesmo registo duas vezes
+reg("assistant", [{"type": "text", "text": "Resposta dois"}], 4)
+reg("user", 'Another Claude session sent a message:\n<cross-session-message from="x" from-name="y">\nTexto interior\n</cross-session-message>', 5, isMeta=True, origin={**PAR, "body": "   "})
+reg("user", "", 6, isMeta=True, origin=PAR)
+reg("user", "Segundo pedido", 7, origin=HUMANO)
+reg("assistant", [{"type": "text", "text": "Resposta três"}], 8)
+(T / "pares.jsonl").write_bytes(b"\n".join(linhas) + b"\n")
+ficha3 = T / "historico-ia" / "conversas" / "pares.json"
+ficha3.write_text(json.dumps({"sessao": "pares", "autor_por_omissao": "Carlos", "autores": {"2": "Afonso"}, "traducoes": {"2": "Tradução do segundo"}}, ensure_ascii=False), encoding="utf-8")
+r = subprocess.run([*exportar, str(ficha3), "--origem", str(T / "pares.jsonl")], capture_output=True, text=True)
+md3 = ficha3.with_suffix(".md").read_text(encoding="utf-8") if ficha3.with_suffix(".md").exists() else ""
+verifica("outra sessão: exportação sem erro e só dois prompts da equipa", r.returncode == 0 and "**Prompts da equipa:** 2" in md3)
+verifica("outra sessão: o prompt seguinte mantém número, autor e tradução", "## Prompt 2 — Afonso" in md3 and "Tradução do segundo" in md3)
+verifica("outra sessão: registo repetido dá um só bloco", md3.count("Pedido transmitido") == 1)
+verifica("outra sessão: termos reservados e emails omitidos", "SEGREDO-123" not in md3 and "ana@" not in md3 and "Pedido transmitido com [omitido] e [email omitido]" in md3)
+verifica("outra sessão: o nome não cria títulos nem marcação", "\n## Prompt 9" not in md3 and "«Sessão \\#\\# Prompt 9 \\*vizinha\\*»" in md3)
+verifica("outra sessão: corpo vazio vale o texto de dentro do invólucro", "Texto interior" in md3 and "cross-session-message" not in md3 and "Another Claude session" not in md3)
+verifica("outra sessão: mensagem sem texto fica assinalada", "mensagem sem texto da sessão do Claude «sem nome»" in md3)
+i_msg, i_dois = md3.find("## Mensagem de outra sessão"), md3.find("Resposta dois")
+verifica("outra sessão: a resposta seguinte abre com o seu título", 0 < md3.find("Resposta um") < i_msg < md3.find("### Resposta do Claude", i_msg) < i_dois)
 
 # Sessão de uma versão antiga: nenhuma mensagem tem o campo «origin».
 linhas = []

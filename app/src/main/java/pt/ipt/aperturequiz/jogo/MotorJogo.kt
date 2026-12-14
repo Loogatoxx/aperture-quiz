@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import pt.ipt.aperturequiz.rede.EventoLigacao
@@ -89,6 +90,14 @@ class MotorJogo(
     // A ligação atual. Só a corrotina do motor a troca; `encerrar` pode tirá-la de outra thread.
     private val ligacao = AtomicReference<Ligacao?>(null)
 
+    /**
+     * Se a aplicação está à vista. Em segundo plano o Android corta a rede às aplicações ao fim de
+     * poucos segundos (visto num Honor com Android 16, a 14/12/2026: «Destroyed live tcp sockets»
+     * seis segundos depois de sair de vista), por isso uma tentativa de religar feita nessa altura
+     * falha sempre e gasta uma das poucas que há. As religações esperam que a aplicação volte.
+     */
+    private val aVista = MutableStateFlow(true)
+
     /** Passa a `true` em `encerrar`: a partir daí o motor não abre nem usa mais nenhuma ligação. */
     @Volatile
     private var encerrado = false
@@ -118,6 +127,14 @@ class MotorJogo(
     }
 
     /**
+     * Diz ao motor se a aplicação está à vista. Pode ser chamada de qualquer thread. Não muda o
+     * estado do jogo: só decide quando sai a próxima tentativa de religar.
+     */
+    fun definirAVista(estaAVista: Boolean) {
+        aVista.value = estaAVista
+    }
+
+    /**
      * Fecha a ligação atual com o código 1000 e para o circuito, sem passar pela fila. É para quando
      * a aplicação vai deixar de existir (o ecrã foi fechado de vez) e já não há quem trate eventos.
      * Pode ser chamada de qualquer thread: fechar só põe o fecho na fila de saída da ligação.
@@ -130,6 +147,16 @@ class MotorJogo(
 
     private fun tratar(entrada: Entrada) {
         if (encerrado) return
+        // A tentativa de religar só saiu da espera com a aplicação à vista, mas ela pode ter saído de
+        // vista enquanto o evento esperava na fila: volta a esperar, com a mesma tentativa por gastar.
+        if (entrada is Entrada.DeFora && entrada.evento is Evento.HoraDeReligar && !aVista.value && eDaTentativaEmCurso(entrada.evento)) {
+            religacao?.cancel()
+            religacao = ambito.launch {
+                aVista.first { it }
+                enviar(entrada.evento)
+            }
+            return
+        }
         val evento = when (entrada) {
             is Entrada.DeFora -> entrada.evento
             // O que vem de uma ligação que já foi trocada ou fechada não pode mexer no jogo.
@@ -143,6 +170,15 @@ class MotorJogo(
         estadoAtual.value = transicao.estado
         if (transicao.estado != antes) passagensPublicadas.tryEmit(Passagem(antes, transicao.estado))
         transicao.efeitos.forEach(::executar)
+    }
+
+    /**
+     * Se a hora de religar é a da tentativa marcada agora. Uma antiga (de antes de sair da sala,
+     * por exemplo) não pode mexer na espera em curso: segue para o redutor, que a ignora.
+     */
+    private fun eDaTentativaEmCurso(evento: Evento.HoraDeReligar): Boolean {
+        val religacao = estadoAtual.value.salaAtual?.religacao ?: return false
+        return !religacao.aRecuperarClassificacao && religacao.tentativa == evento.tentativa
     }
 
     /** Deixa de contar com a ligação atual: o que ainda vier dela, ou do prazo dela, é posto de parte. */
@@ -228,7 +264,15 @@ class MotorJogo(
             }
             is Efeito.AgendarReligacao -> {
                 religacao?.cancel()
-                religacao = daquiA(efeito.daquiAMs) { Evento.HoraDeReligar(efeito.tentativa) }
+                // A espera conta sempre, mas a tentativa só sai com a aplicação à vista: em segundo
+                // plano não há rede, e uma tentativa gasta aí deixava o jogador fora da sala quando
+                // voltasse. Assim, quem volta ao jogo religa logo (com zero pontos, como o servidor
+                // trata quem reentra) em vez de encontrar a sala perdida.
+                religacao = ambito.launch {
+                    delay(efeito.daquiAMs)
+                    aVista.first { it }
+                    enviar(Evento.HoraDeReligar(efeito.tentativa))
+                }
             }
             Efeito.CancelarPendentes -> {
                 prazoDaRonda?.cancel()

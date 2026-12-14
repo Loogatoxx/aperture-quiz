@@ -94,6 +94,11 @@ ACOES_IGNORADAS = {"mcp__visualize__read_me"}
 # Ferramentas em que o resultado devolvido é uma resposta da equipa: faz parte do registo.
 ACOES_COM_RESPOSTA_DA_EQUIPA = {"AskUserQuestion", "ExitPlanMode"}
 # Inícios de textos que a aplicação escreve sozinha (só se usam em mensagens sem proveniência humana).
+# O texto de uma mensagem de outra sessão, dentro do invólucro que a aplicação lhe põe.
+RE_MENSAGEM_DE_SESSAO = re.compile(r"<cross-session-message[^>]*>(.*?)</cross-session-message>", re.S)
+# Caracteres com significado no Markdown, escapados num nome que vai para dentro de uma linha.
+RE_MARCACAO = re.compile(r"[\\`*_#\[\]<>|]")
+
 MARCAS_AUTOMATICAS = (
     "<task-notification>",
     "[SYSTEM NOTIFICATION",
@@ -532,6 +537,21 @@ def ler_sessao(ficheiro: Path, termos: list[str], aberta_por: str | None = None,
         humano = isinstance(origem, dict) and origem.get("kind") == "human"
 
         if not humano:
+            if isinstance(origem, dict) and origem.get("kind") == "peer":
+                # Mensagem de outra sessão do Claude ligada a esta (por exemplo, a que a abriu). Não foi
+                # escrita pela equipa: fica registada à parte e não conta como prompt.
+                corpo = limpar(str(origem.get("body") or ""), termos).strip()
+                if not corpo:
+                    # Sem corpo à parte: vale o texto de dentro do invólucro, nunca o invólucro em si.
+                    interior = RE_MENSAGEM_DE_SESSAO.search(bruto)
+                    corpo = limpar(interior.group(1), termos).strip() if interior else ""
+                nome = limpar(" ".join(str(origem.get("name") or "").split()), termos)
+                nome = RE_MARCACAO.sub(r"\\\g<0>", nome) or "sem nome"
+                if corpo:
+                    juntar("sessao", corpo, quando, de=nome)
+                else:
+                    juntar("nota", f"*Chegou aqui uma mensagem sem texto da sessão do Claude «{nome}».*", quando)
+                continue
             if registo.get("isMeta"):
                 if not texto or texto.startswith(MARCAS_AUTOMATICAS):
                     continue
@@ -635,6 +655,19 @@ def compor(ficha: dict, blocos: list[dict], gerais: dict, nome_ficha: str) -> st
             if chave in resumos:
                 linhas += [f"**Resumo (PT):** {resumos[chave]}", ""]
             linhas += [recolhido("Texto integral", citar(texto)), ""]
+            em_resposta = False
+        elif bloco["tipo"] == "sessao":
+            linhas += [
+                "---",
+                "",
+                f"## Mensagem de outra sessão do Claude — {hora}",
+                "",
+                f"*Mensagem enviada pela sessão do Claude «{bloco['de']}», ligada a esta. Pode transmitir um pedido da equipa, "
+                "mas não foi escrita por ela e não conta como prompt desta sessão.*",
+                "",
+                citar(bloco["texto"]),
+                "",
+            ]
             em_resposta = False
         elif bloco["tipo"] == "nota":
             linhas += [bloco["texto"], ""]

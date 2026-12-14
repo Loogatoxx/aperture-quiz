@@ -61,13 +61,31 @@ Estado na noite de 9 de dezembro de 2026, depois dos testes da etapa E8 no telem
 | Toques repetidos | Seis toques em «Criar sala e entrar»: um pedido de criação e um `join`. Seis em «Começar Jogo»: um pedido de arranque. Seis em «Entrar na sala»: uma verificação, uma ligação, um `join`. Quatro em «Sair»: um fecho com o código 1000 |
 | Sair e voltar atrás | O botão de voltar do telemóvel pede confirmação no lobby de quem criou a sala e a meio do jogo; o diálogo abre e fecha quatro vezes seguidas sem o botão morrer; sair fecha sempre com 1000 |
 | Cancelar a entrada a meio | Com as respostas do servidor atrasadas 1,5 s: cancelar durante a verificação, com a ligação a abrir e à espera da sala volta sempre ao início; as respostas atrasadas são ignoradas e nada fica pendurado |
-| Segundo plano e ecrã apagado | A ligação mantém-se; a música cala-se e volta |
+| Segundo plano e ecrã apagado | Dentro de uma sala o ecrã não se apaga sozinho. A música cala-se e volta. **Corrigido a 14 de dezembro:** a ligação só se mantinha em segundo plano por poucos segundos (ver a secção 5.2 e a decisão n.º 59) |
 | Fecho pelo Android | Processo morto (`am kill`) com o jogador no lobby: reabre com o nome, o código e o aviso; quem criou a sala volta a ter «Começar Jogo» (decisão n.º 57) |
 | Som | Lido no estado de áudio do Android: a música toca no lobby, no fim de ronda e no pódio, para durante as rondas, em segundo plano e com o ecrã apagado; em modo de vibração e com o interruptor desligado não toca; a aplicação só tem a vez do som enquanto a música toca. O Carlos confirmou que se ouve. Vinte e um toques seguidos no interruptor: nenhum perdido nem a dobrar |
 | Texto estranho | Nome com marcas de HTML, «&» e aspas: aparece tal e qual no lobby e chega intacto ao servidor; nome só com espaços: o botão de entrar fica desativado |
 | Toques ao acaso | 240 toques dentro da área da aplicação: não rebentou nem bloqueou. **O teste foi interrompido**: alguns toques acertaram numa notificação e foram parar a outra aplicação do telemóvel; não se repete num telemóvel pessoal sem o prender primeiro à aplicação |
 
 Por verificar num telemóvel: as dicas do circuito ditas pelo TalkBack (o texto da dica está exposto e muda com a esfera, mas o leitor de ecrã não foi ligado), um aviso discreto por cima do teclado, chamadas e outras aplicações a tocar durante a música.
+
+## 5.2. Partidas contra o servidor real (14 de dezembro)
+
+Três partidas no nível «Sensores» (dois circuitos e uma pergunta), com a sala criada no Honor e dois jogadores simulados (`scripts/capturar_protocolo.py`, como clientes normais) a entrar pelo código. O código de criação foi escrito no telemóvel a partir da variável de ambiente, sem nunca aparecer.
+
+| O quê | Resultado |
+|---|---|
+| Criar a sala na aplicação, com o código de criação | Sala criada; «Começar Jogo» só aparece a quem a criou e arranca o jogo |
+| Circuito com a aplicação à frente, a 60 s inteiros, com o telemóvel a julgar-se só na bateria (`dumpsys battery unplug`, reposto no fim) | Sem quebras: o jogador aparece no `round_end`. A esfera não foi inclinada à mão (o telemóvel estava pousado), por isso não houve nós ativados |
+| Primeira partida: o telemóvel saiu do cabo e a aplicação foi para segundo plano a meio do primeiro circuito | O servidor tirou o jogador da sala; a aplicação reentrou duas vezes e desistiu. Não rebentou (o Android não registou nenhuma saída dela) |
+| Causa | No registo do Android, seis a sete segundos depois de a aplicação sair de vista: «Destroyed live tcp sockets» para a aplicação, com ou sem carregador. É o próprio Android 16 a cortar a rede às aplicações em segundo plano |
+| Antes da correção: 45 s em segundo plano | Ao voltar: «A ligação à sala caiu e não foi possível voltar a entrar», com o jogo ainda a decorrer (as cinco tentativas gastaram-se sem rede) |
+| Depois da correção (decisão n.º 59): 15 s em segundo plano a meio do segundo circuito | Ao voltar, a aplicação reentrou sozinha e continuou na mesma ronda; o servidor voltou a mostrá-la na sala |
+| Entrar numa sala com o jogo já a decorrer, pelo código | «O jogo já começou. Entras na próxima ronda.» |
+| Pergunta respondida no telemóvel | «Resposta recebida pelo servidor»; a correção só aparece no fim da ronda; 10 pontos dados pelo servidor e mostrados tal e qual |
+| Pódio e «Voltar ao início» | Classificação ordenada por pontos, «Ficaste em 3.º lugar», saída limpa (o servidor envia `player_left` aos outros) |
+
+Por verificar contra o servidor real: o circuito jogado à mão (sensibilidade) e o segundo telemóvel da equipa.
 
 ## 6. Entrega (secção 9.1 do enunciado)
 

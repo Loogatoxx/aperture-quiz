@@ -210,6 +210,26 @@ Feito na sessão 01 depois de a sessão 02 ter publicado a etapa E6 e as correç
 
 ---
 
+### Prompt 16 — 14 de dezembro de 2026
+
+Escrito na sessão 01, que o passou à sessão 02 para não haver duas sessões a mexer no repositório ao mesmo tempo.
+
+**Prompt:**
+
+> j ai mis mon tel a disposition fait toute la suite
+
+**Tradução (PT):**
+
+> Pus o meu telemóvel à disposição, faz toda a continuação.
+
+**Resposta (resumo):** A sessão 01 confirmou o estado (Honor visível no `adb`, aplicação 0.1.0 instalada a partir do APK da release `v0.1.0`, repositório limpo em `7ff3cc6`, Pocophone não ligado) e passou o trabalho à sessão 02: a partida completa contra o servidor do docente com o nível «Sensores», as correções que aparecerem, as verificações da entrega sobre o último commit e o fecho do registo de IA. O que a sessão 02 fez está na entrada «Prompts 18 a 20» dela, mais abaixo.
+
+**Modificações:** As da entrada «Prompts 18 a 20» da sessão 02.
+
+**Objetivo:** Fechar a etapa E9 no que não depende de decisões da equipa.
+
+---
+
 ## Sessão 02 — 9 de dezembro de 2026 — Desenvolvimento da aplicação
 
 Transcrição integral: [`2026-12-09_sessao-02_desenvolvimento.md`](../conversas/2026-12-09_sessao-02_desenvolvimento.md)
@@ -519,4 +539,32 @@ Ao ler no enunciado o que se pede para o README, a linha do anexo com o código 
 **Modificações:** Só o registo (este histórico, o diário e a transcrição).
 
 **Objetivo:** Fechar o incidente e combinar a partida contra o servidor real.
+
+
+### Prompts 18 a 20 — 14 de dezembro de 2026 (com a mensagem da sessão 01)
+
+Os prompts 11 a 17 desta sessão são do Afonso e estão no histórico dele. A sessão 01 transmitiu a esta sessão o pedido do Carlos «j ai mis mon tel a disposition fait toute la suite» (Prompt 16 da sessão 01). Na transcrição aparece como «Mensagem de outra sessão do Claude», sem número, porque não foi escrita pela equipa. Os três prompts seguintes são respostas do Carlos a perguntas do Claude.
+
+**Prompts:**
+
+> Já está ligado
+
+> Já troquei
+
+> Sim, podes usar
+
+(O primeiro e o segundo respondem às perguntas sobre o Honor, que tinha saído do USB; o terceiro autoriza o Claude a usar o telemóvel sozinho durante uns minutos para um ensaio.)
+
+**Resposta (resumo):**
+
+- **Primeira partida contra o servidor do docente (sala de teste no nível «Sensores»).** O Claude criou a sala na aplicação do Honor, com o código de criação escrito a partir da variável de ambiente (nunca visível), e juntou dois jogadores simulados. «Começar Jogo» funcionou. A meio do primeiro circuito, o telemóvel saiu do USB, a aplicação foi para segundo plano e perdeu a sala: o servidor viu-a sair e reentrar duas vezes, e depois desistir.
+- **Diagnóstico.** A aplicação não rebentou: o Android não registou nenhuma saída dela. O Mac deixou de ver qualquer aparelho USB; depois de o Carlos trocar o cabo, o Honor voltou. Num ensaio controlado, com o telemóvel a julgar-se só na bateria: 60 s de circuito com a aplicação à frente sem quebras; depois, seis a sete segundos de segundo plano bastaram para o próprio Android cortar a rede à aplicação («Destroyed live tcp sockets»), com ou sem carregador. As cinco tentativas de religar gastavam-se sem rede, e ao voltar (45 s depois) aparecia «A ligação à sala caiu e não foi possível voltar a entrar», com o jogo a decorrer.
+- **Correção (decisão n.º 59).** As tentativas de religar passam a esperar que a aplicação esteja à vista; o limite de cinco mantém-se. Manter a rede em segundo plano exigiria um serviço em primeiro plano, que precisa de uma permissão que o enunciado não autoriza; ficou como limitação conhecida no README. Quatro testes novos no motor (296 no total), dois verificados por mutação. Revisão do Codex em duas rondas: um achado médio e dois baixos na primeira, um médio na segunda (uma hora de religar antiga não pode mexer na espera em curso), todos tratados.
+- **Partida completa com a correção.** Com 15 s de segundo plano a meio do segundo circuito, a aplicação voltou à mesma ronda sozinha; a pergunta foi respondida no telemóvel (10 pontos dados pelo servidor); o pódio ordenou a classificação e «Voltar ao início» saiu de forma limpa.
+- **Registo de IA.** O exportador das conversas não mostrava mensagens de outra sessão do Claude; passou a registá-las à parte, sem contar como prompt (revisto pelo Codex: um achado médio e três baixos, tratados; 62 testes do exportador, dois verificados por mutação). O número de série do telemóvel foi acrescentado aos termos reservados locais.
+- **Entrega.** Clone limpo a compilar do zero, APK só com `INTERNET`, procura de segredos em todos os commits e mensagens (resultado na secção 6 de `docs/criterios.md`).
+
+**Modificações:** `jogo/MotorJogo.kt`, `ui/JogoViewModel.kt`, `ui/AppJogo.kt`, `jogo/MotorJogoTest.kt`, `scripts/exportar_conversa.py`, `scripts/testes/testar_exportador.py`, `docs/decisoes.md` (n.º 59 e nota na n.º 43), `docs/criterios.md` (secções 5.1, 5.2 e 6), `docs/plano.md`, `README.md`, registos em `historico-ia/`.
+
+**Objetivo:** Fechar a etapa E9 no que não depende da equipa: uma partida completa contra o servidor do docente, corrigir o que aparecesse e repetir as verificações da entrega.
 

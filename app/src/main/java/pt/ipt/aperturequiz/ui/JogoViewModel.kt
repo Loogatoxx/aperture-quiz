@@ -210,14 +210,20 @@ class JogoViewModel(
         }
     }
 
-    /** A aplicação deixou de estar à vista: o circuito para de ler o sensor e o som cala-se (a ligação mantém-se). */
+    /**
+     * A aplicação deixou de estar à vista: o circuito para de ler o sensor, o som cala-se e, se a
+     * ligação cair entretanto (o Android corta a rede às aplicações em segundo plano), as tentativas
+     * de religar esperam que ela volte.
+     */
     fun aplicacaoForaDeVista() {
+        motor.definirAVista(false)
         circuito.pausar()
         filaDoSom.launch { diretorDeSom.aVista(false) }
     }
 
     /** A aplicação voltou a estar à vista. */
     fun aplicacaoAVista() {
+        motor.definirAVista(true)
         circuito.retomar()
         filaDoSom.launch { diretorDeSom.aVista(true) }
     }
