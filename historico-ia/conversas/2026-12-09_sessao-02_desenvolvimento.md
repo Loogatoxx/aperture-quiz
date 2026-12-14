@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:18
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 16:29
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -4953,6 +4953,10 @@ Tudo está pronto e registado. Falta só ver o segredo a funcionar no telemóvel
 
 > oublie pas de faire les release
 
+**Tradução (PT):**
+
+> Não te esqueças de fazer as releases.
+
 *Mensagem enviada enquanto o Claude estava a trabalhar; ele responde-lhe sem interromper a tarefa.*
 
 ### Resposta do Claude — 16:18
@@ -4966,3 +4970,35 @@ Entendido: assim que confirmar o segredo no telemóvel, publico a release no Git
 O telemóvel continua desligado. Entretanto faço o commit e compilo a release num clone limpo. Só a publico depois de ver o segredo a funcionar no Honor.
 
 > *Ação (Bash): Exportar, verificar e fazer commit e push*
+
+> *Ação (Bash): Ver o uso do script de redação e o disco*
+
+O disco do Mac só tem 1,3 GB livres. Um clone limpo com nova compilação podia enchê-lo, por isso compilo a partir do repositório atual, que está igual ao commit.
+
+> *Ação (Bash): Compilar a release e verificar o APK*
+
+> *Ação (Bash): Ver de onde vêm os emails no APK (mascarados)*
+
+> *Ação (Bash): Ver o padrão de email do script*
+
+> *Ação (Bash): Identificar os dois emails no APK sem os mostrar*
+
+São dois falsos alarmes (lixo binário com um «@» no meio); não há nenhum email real no APK. Vejo se o telemóvel já se ligou.
+
+> *Ação (Bash): Ver se o telemóvel está ligado*
+
+> *Ação (Bash): Escrever as notas da release 0.2.0*
+
+As notas da release estão escritas. Espero que o telemóvel se ligue para ver o segredo a funcionar e depois publico.
+
+> *Ação (Bash): Esperar até 9 minutos pelo telemóvel*
+
+O telemóvel não se ligou em 18 minutos. Como pediste a release, publico-a já como pré-lançamento. Nas notas fica escrito o que ainda não foi visto no telemóvel.
+
+> *Ação (Bash): Publicar a release 0.2.0 no GitHub*
+
+> *Ação (Bash): Criar a etiqueta e publicar a release*
+
+> *Ação (Bash): Procurar referências à versão anterior*
+
+> *Ação (Bash): Registar a release e fazer commit*
