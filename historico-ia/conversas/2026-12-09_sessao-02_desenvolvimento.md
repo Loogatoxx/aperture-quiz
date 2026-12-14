@@ -1,11 +1,11 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 15:35
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 15:38
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
 - **Sessão aberta por:** sessão `84795473-2988-42ee-9e17-63aec526437d`
-- **Prompts da equipa:** 23, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
+- **Prompts da equipa:** 24, mais o pedido de abertura (prompt 1), redigido pelo Claude da sessão que abriu esta
 
 Este ficheiro é gerado por `scripts/exportar_conversa.py` a partir do registo local da sessão; não é
 editado à mão. Os prompts estão tal como foram escritos e as respostas do Claude estão completas.
@@ -4798,3 +4798,54 @@ Passo a aceitar as rondas de verdadeiro ou falso (não, fica assim / sim, aceita
 ### Resposta do Claude — 15:35
 
 > *Ação (Bash): Registar a confirmação da decisão 29 e fazer commit*
+
+Combinado: a pergunta da temperatura continua a mostrar «Tipo não suportado nesta versão», como manda o enunciado. Deixei isto escrito na decisão n.º 29 como confirmada hoje, e registei também a tua resposta no histórico (commit `5a96bae`, já no GitHub).
+
+Ainda me falta ver o pequeno problema do teu ecrã. Abre-o com o telemóvel ligado ao Mac e diz-me «olha agora», ou descreve-o numa frase.
+
+🎯 Próxima etapa: mostrares-me o pequeno problema do ecrã, para o corrigir.
+⚡ Potência recomendada para a próxima etapa: Moyen - deve ser uma correção visual localizada, num só ecrã.
+
+---
+
+## Prompt 25 — Carlos — 15:36
+
+> le criar sala reste encore bug c'est normal ?
+
+**Tradução (PT):**
+
+> O «Criar sala» continua com um erro, é normal?
+
+### Resposta do Claude — 15:36
+
+> *Plano apresentado — Passos: Ver o ecrã «Criar sala» no telemóvel; Encontrar a causa e corrigir; Revisão, testes, instalar e commit.*
+
+> *Ação (Bash): Capturar o ecrã atual do Honor*
+
+> *Leitura de ficheiro: `criar_peq.png`*
+
+> *Ação (Bash): Encontrar o código da linha «Nível»*
+
+> *Ação (Bash): Ler a linha do cabeçalho e o componente Cabecalho*
+
+Encontrei a causa: é um erro que eu introduzi hoje. Corrijo-o já.
+
+> *Ação (Bash): Corrigir a linha do nível, instalar e capturar*
+
+> *Leitura de ficheiro: `c1_peq.png`*
+
+A nossa aplicação está à frente. Toco uma única vez no separador «Criar sala» para verificar a correção.
+
+> *Ação (Bash): Tocar em «Criar sala» e capturar*
+
+> *Leitura de ficheiro: `c2_peq.png`*
+
+Corrigido e verificado no telemóvel. Faltam os testes e a revisão do Codex antes do commit.
+
+> *Ação (Bash): Testes, lint e revisão do Codex*
+
+> *Ação (Bash): Procurar o mesmo padrão noutros ecrãs*
+
+Só existia este caso. Registo, commit e push.
+
+> *Ação (Bash): Registar, fazer commit e push da correção*

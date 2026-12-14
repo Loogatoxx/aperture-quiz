@@ -1,18 +1,7 @@
 
 
-### Planeta a rolar e pódio animado — 15:19 às 15:45
+### Erro na linha «Nível» do «Criar sala» — 15:36
 
-**Feito**
-
-- O planeta do som e do tempo rola sobre si próprio e já não tem a mancha clara por baixo.
-- Pódio do fim do jogo montado a partir de cinco peças geradas pelo Codex, com subida, astros a flutuar, raios a rodar e estrelas a cintilar (decisão n.º 62).
-- Revisão do Codex: cinco achados (três médios), todos corrigidos.
-
-**Problemas encontrados**
-
-- O «pequeno problema» que o Carlos queria mostrar no ecrã não ficou visível na captura (o telemóvel estava nas definições): falta saber qual é.
-
-**Por fazer**
-
-- Ver o pódio animado no telemóvel no fim de uma partida.
+- O Carlos viu o modo «Criar sala» com o aviso das salas de teste escrito uma letra por linha. Causa: o cabeçalho «Nível» esticava-se à largura toda da linha (commit `81cd9e7`). Corrigido e visto no telemóvel.
+- Lição: as revisões estáticas e a estimativa de alturas não chegam para a disposição dos ecrãs; depois de mexer num ecrã, abri-lo no telemóvel antes do commit.
 

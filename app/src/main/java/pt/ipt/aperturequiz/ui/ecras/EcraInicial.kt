@@ -3,11 +3,13 @@ package pt.ipt.aperturequiz.ui.ecras
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -49,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -274,9 +277,18 @@ private fun CriarSala(
     aoCriar: () -> Unit,
 ) {
     // O cabeçalho do nível e, na mesma linha, o aviso de que as salas criadas aqui são de teste.
+    // O cabeçalho ocupa só a largura da palavra (o `Cabecalho` estica-se à largura toda e deixava o
+    // aviso com zero de largura, uma letra por linha); o aviso fica com o resto e parte em linhas se
+    // a letra do telemóvel for grande.
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
-        Cabecalho(stringResource(R.string.inicio_nivel))
-        Text(stringResource(R.string.inicio_criar_explicacao), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Cabecalho(stringResource(R.string.inicio_nivel), modifier = Modifier.width(IntrinsicSize.Max))
+        Text(
+            stringResource(R.string.inicio_criar_explicacao),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
     }
     when (niveis) {
         EstadoDosNiveis.PorCarregar, EstadoDosNiveis.ACarregar ->
