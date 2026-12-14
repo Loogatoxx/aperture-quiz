@@ -367,7 +367,7 @@ A lista completa, com o porquê de cada decisão, está em [`docs/decisoes.md`](
 - Três partidas no nível «Sensores», com a sala criada na aplicação do Honor e dois jogadores simulados: criação com o código (escrito a partir da variável de ambiente), «Começar Jogo», circuitos, pergunta respondida no telemóvel, pódio e saída limpa.
 - Encontrada e corrigida uma falha séria: em segundo plano, o Android corta a rede à aplicação ao fim de seis a sete segundos, e as tentativas de religar gastavam-se todas sem rede. Agora esperam que a aplicação volte a estar à vista (decisão n.º 59). Confirmado no telemóvel: 15 s fora e a aplicação voltou à mesma ronda.
 - O exportador das conversas passou a registar as mensagens que chegam de outra sessão do Claude.
-- Verificações da entrega repetidas sobre o último commit.
+- Verificações da entrega repetidas sobre o commit `9765a35`, e pré-release `v0.1.1` publicada com o APK (instalada no Honor).
 
 **Decisões**
 

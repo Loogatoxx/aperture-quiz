@@ -1,6 +1,6 @@
 # Sessão 02 — Desenvolvimento da aplicação
 
-- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 14:40
+- **Período (hora de Lisboa):** 2026-12-09 13:41 a 2026-12-14 14:43
 - **Ferramenta:** Claude Code (aplicação de secretária)
 - **Modelo:** claude-fable-5-2, claude-opus-5-5
 - **Identificador da sessão:** `e6c3d303-432e-415b-8974-cc2270ce0400`
@@ -4143,3 +4143,47 @@ O verificador encontrou dois pontos a corrigir:
 Subo também a versão para 0.1.1.
 
 > *Ação (Bash): Explicar o salto de prompts e subir a versão para 0.1.1*
+
+Exporto a transcrição da sessão 02 com o que se passou até agora, confiro a parte nova e faço o commit local, ainda sem enviar.
+
+> *Ação (Bash): Exportar a sessão 02 e procurar dados sensíveis na parte nova*
+
+> *Ação (Bash): Procurar menções sensíveis no texto novo da sessão 02*
+
+A parte nova não tem nada sensível: o código de criação só aparece referido, nunca escrito. Faço o commit local (autor Carlos, coautor Afonso).
+
+> *Ação (Bash): Fazer o commit local da correção e dos documentos*
+
+Commit local `9765a35` feito. Agora a verificação da entrega sobre ele, num clone limpo: compilar do zero, testes, lint, permissões dos APK e procura de segredos em todos os commits.
+
+> *Ação (Bash): Compilar e testar um clone limpo do commit novo*
+
+> *Ação (Bash): Procurar segredos no histórico inteiro e no APK*
+
+O verificador de termos devolveu um resultado ambíguo para o APK, provavelmente por estar a ler um binário. Confirmo extraindo o APK e verificando ficheiro a ficheiro.
+
+> *Ação (Bash): Verificar os termos reservados ficheiro a ficheiro no APK*
+
+> *Ação (Bash): Ver a origem dos emails encontrados no APK*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> Os dois "emails" apontados pelo verificador no APK são falsos positivos, sequências de código com @ no meio, e não há termos reservados. Vou atualizar a secção 6 dos critérios com estes resultados sobre `9765a35`.
+
+> *Ação (Bash): Ler a secção 6 dos critérios*
+
+> *Ação (Bash): Atualizar a secção 6 dos critérios*
+
+> *Ação (Bash): Fazer o commit da secção 6 e enviar os dois commits*
+
+Os dois commits estão no GitHub. Agora a pré-release v0.1.1: etiqueta sobre `9765a35` e o APK compilado no clone limpo desse commit.
+
+> *Ação (Bash): Publicar a pré-release v0.1.1 com o APK*
+
+> *Ação (Bash): Confirmar o APK publicado e instalá-lo no Honor*
+
+> *Resumo do raciocínio do Claude, mostrado pela aplicação:*
+>
+> O APK publicado bate com o enviado e o Honor já tem a 0.1.1 a partir da release. Falta registar a release no histórico e no plano, exportar a transcrição e publicar.
+
+> *Ação (Bash): Registar a release e exportar a transcrição final*
