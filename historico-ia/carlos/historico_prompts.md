@@ -15,3 +15,15 @@
 **Modificações:** `ui/ecras/EcraCircuito.kt`, `app/build.gradle.kts` (0.2.2, código 5); `docs/decisoes.md` (n.º 63), `docs/direcao-artistica.md`; release `v0.2.2`; registos em `historico-ia/`.
 
 **Objetivo:** A meta só se acende como recompensa do fim do circuito, com a mesma festa dos sóis.
+
+### Prompt 30 — 15 de dezembro de 2026
+
+**Prompt:**
+
+> podes dizer onde no enunciado esta escrito de fazer a pergunta da agua nao suport
+
+**Resposta (resumo):** A pergunta da água é uma ronda `true_false` (nível «Fundamentos»). O enunciado manda mostrar «Tipo não suportado nesta versão» perante tipos desconhecidos, na secção 8 («Sugestão de Ecrãs»), no ponto «Ecrã de Ronda». As secções 1 (objetivos) e 6 («Detalhe dos Tipos de Ronda a Implementar») só pedem `multiple_choice` e `energy_circuit`; `true_false` não aparece em lado nenhum. A decisão da equipa é a n.º 29 de `docs/decisoes.md`.
+
+**Modificações:** Nenhuma no código; só este registo e a ficha da sessão.
+
+**Objetivo:** Saber em que parte do enunciado se apoia a mensagem «Tipo não suportado», para a poder justificar.
