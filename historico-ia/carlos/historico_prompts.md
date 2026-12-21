@@ -244,6 +244,22 @@ Escrito na sessão 01, que o passou à sessão 02 para não haver duas sessões 
 
 **Objetivo:** O registo integral de IA é avaliado: não pode faltar o que foi escrito até 14/12, e a equipa precisa de saber o que ainda falta antes da entrega.
 
+### Prompt 18 — 21 de dezembro de 2026
+
+**Prompt:**
+
+> pour les prochaine question tu vas repondre le plsu rapidement possible
+
+**Tradução (PT):**
+
+> Nas próximas perguntas, vais responder o mais depressa possível.
+
+**Resposta (resumo):** O Claude confirmou numa frase que passa a responder às próximas perguntas da forma mais curta e rápida possível.
+
+**Modificações:** Nenhuma no código; só este registo.
+
+**Objetivo:** Respostas mais rápidas nas próximas perguntas.
+
 ---
 
 ## Sessão 02 — 9 de dezembro de 2026 — Desenvolvimento da aplicação
